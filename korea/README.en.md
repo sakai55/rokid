@@ -3,7 +3,7 @@
 [中文](README.md) | English | [日本語](README.ja.md)
 Translated from the Chinese version (as of 2026-11-28).
 
-Japan–Korea localization series · IDs KR01–KR48 · 49 agents. Agents localized for everyday scenes in Korea.
+Japan–Korea localization series · IDs KR01–KR49 · 50 agents. Agents localized for everyday scenes in Korea.
 
 - KR01 [samgyeop-flip](samgyeop-flip/) — A rhythm for flipping grilled pork belly; it calls out when to flip
 - KR02 [noise-diary](noise-diary/) — Logs only your own home's night sounds; replay in the morning to check
@@ -54,5 +54,6 @@ Japan–Korea localization series · IDs KR01–KR48 · 49 agents. Agents locali
 - KR46 [jeonju-trip-hub](jeonju-trip-hub/) — Jeonju trip: twenty tools in one notebook, worked through by nodding
 - KR47 [taekwondo-game](taekwondo-game/) — A taekwondo family: turn to pick a technique and nod to strike, ten rounds settle the match
 - KR48 [gangneung-trip-hub](gangneung-trip-hub/) — Gangneung trip: one handbook, nod through twenty travel tools
+- KR49 [samgyeop-fine](samgyeop-fine/) — Fine grilling: seven meats timed per side by a thickness-and-doneness formula, nod to confirm the flip
 
 For the full list, see the Agent index at the end of the [root README](../README.md).

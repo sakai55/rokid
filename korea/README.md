@@ -2,7 +2,7 @@
 
 中文 | [English](README.en.md) | [日本語](README.ja.md)
 
-日韩本地化系列 · 编号 KR01–KR48，共 49 个。韩国在地场景的本地化 Agent。
+日韩本地化系列 · 编号 KR01–KR49，共 50 个。韩国在地场景的本地化 Agent。
 
 - KR01 [samgyeop-flip](samgyeop-flip/) — 烤五花肉翻面节律，到点喊翻面
 - KR02 [noise-diary](noise-diary/) — 只记自家夜间声响，晨起回放自查
@@ -53,5 +53,6 @@
 - KR46 [jeonju-trip-hub](jeonju-trip-hub/) — 全州旅行：点头推进二十工具一本手账
 - KR47 [taekwondo-game](taekwondo-game/) — 跆拳道家庭：转头选招式点头出招十轮比拼
 - KR48 [gangneung-trip-hub](gangneung-trip-hub/) — 江陵旅行：一本手册点头推进20件旅行工具
+- KR49 [samgyeop-fine](samgyeop-fine/) — 烤肉精细版：七种肉按厚度熟度公式逐面计时，点头确认翻面
 
 完整清单见 [仓库根 README](../README.md) 文末的 Agent 清单。

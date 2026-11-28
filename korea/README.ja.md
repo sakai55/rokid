@@ -3,7 +3,7 @@
 [中文](README.md) | [English](README.en.md) | 日本語
 中国語版（2026-11-28 時点）の翻訳。
 
-日韓ローカライズシリーズ。KR01–KR48、全49件。韓国の生活シーンに合わせたローカライズ Agent。
+日韓ローカライズシリーズ。KR01–KR49、全50件。韓国の生活シーンに合わせたローカライズ Agent。
 
 - KR01 [samgyeop-flip](samgyeop-flip/) — サムギョプサルの返し時リズム、時間になったら声で知らせる
 - KR02 [noise-diary](noise-diary/) — 自宅の夜の音だけを記録し、朝に再生して確認
@@ -54,5 +54,6 @@
 - KR46 [jeonju-trip-hub](jeonju-trip-hub/) — 全州旅行：ツール20本を1冊の手帳に、うなずいて進める
 - KR47 [taekwondo-game](taekwondo-game/) — テコンドー家族：振り向いて技を選びうなずいて繰り出す、10ラウンドで対決
 - KR48 [gangneung-trip-hub](gangneung-trip-hub/) — 江陵旅行：ハンドブック1冊でうなずいて旅行ツール20件を進める
+- KR49 [samgyeop-fine](samgyeop-fine/) — 焼肉の精密版：7種の肉を厚さと焼き加減の公式で面ごとに計時、うなずいて裏返しを確認
 
 全リストはルートの [README](../README.md) 末尾にある Agent リストを参照。
