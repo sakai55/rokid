@@ -1,5 +1,5 @@
 # 主聊
-chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-11-28 18:00（Asia/Tokyo） | 消息数：242 | 脱敏处数：邮箱 10 处、主机名 5 处、内网地址 3 处，共 18 处
+chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-11-29 18:00（Asia/Tokyo） | 消息数：245 | 脱敏处数：邮箱 10 处、主机名 5 处、内网地址 3 处，共 18 处
 本文为脱敏稿，用于回顾思考过程，非原始记录
 
 ---
@@ -1644,3 +1644,23 @@ Muse Mail 重新设好了，这次我的邮箱是 [已脱敏:邮箱]（之前的
 ## Muse — 2026-11-28 09:15
 
 那段无响应持续了约 5 分钟就自己过去了，是暂时性的还是新形态的前兆，现在说不准，不编。09:29 巡检会再确认。不说稳定，原因仍未定；队列空只证明现在没积压。你这边没有要做的事。
+
+## Muse — 2026-11-29 07:08
+
+今天黑客松，出发前确认一条：KR03 / KR10 的四个下载链接今早（约 07:10）已实测全通（HTTP 200），到现场不用再验。
+
+## Muse — 2026-11-29 07:08
+
+**KR03 soju-turn**（先讲，1 分钟全场就懂）
+- Studio 导入：https://github.com/sakai55/rokid/tree/agent-soju-turn
+- .aix：https://raw.githubusercontent.com/sakai55/rokid/main/aix/soju-turn.aix
+- 视频（15.000 秒，礼仪四步）：https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/soju-turn/preview-soju-turn-video.mp4
+
+**KR10 baedal-code**（后讲）
+- Studio 导入：https://github.com/sakai55/rokid/tree/agent-baedal-code
+- .aix：https://raw.githubusercontent.com/sakai55/rokid/main/aix/baedal-code.aix
+- 视频（15.000 秒，门码 7→73→739→7394 后 WIPE 销毁）：https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/baedal-code/preview-baedal-code-video.mp4
+
+## Muse — 2026-11-29 07:08
+
+一句照旧：两台都没过真机测试，演示最稳走 Studio 模拟器。
