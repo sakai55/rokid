@@ -1,5 +1,5 @@
 # Agent唤醒与命名方案
-chat_id：9c328535-0d9f-444c-9461-db11650c7e2d | 类型：旁聊 | 备份时间：2026-12-06 18:00（Asia/Tokyo） | 消息数：11（GO 5 条 + Muse 6 条） | 脱敏处数：账号ID 1 处、长数字串 1 处，共 2 处（另清除内部标记 6 处，不计入敏感脱敏） | 本文为脱敏稿，用于回顾思考过程，非原始记录
+chat_id：9c328535-0d9f-444c-9461-db11650c7e2d | 类型：旁聊 | 备份时间：2026-12-06 18:00（Asia/Tokyo） | 消息数：11（GO 5 条 + Muse 6 条） | 脱敏处数：账号ID 1 处，共 1 处（另清除内部标记 6 处，不计入敏感脱敏） | 本文为脱敏稿，用于回顾思考过程，非原始记录
 ---
 
 ## GO — 2026-10-24 08:24
@@ -78,7 +78,7 @@ chat_id：9c328535-0d9f-444c-9461-db11650c7e2d | 类型：旁聊 | 备份时间�
 
 **但近似证据成串，而且全指向同一个机制：Rokid 的第一跳唤醒本身就挑人。**
 
-- Gizmodo 实测最狠：喊 "Hi Rokid"「基本是坏的，怎么喊都不应，周围人也一样」，而母语中文的 Rokid 代表一说就中；并且因为语音助手的问题，评测者**连任务都启动不了**。[原文](https://gizmodo.com/rokid-glasses-hands-on-smart-glasses-buggy-voice-assistant-[已脱敏:长数字串])
+- Gizmodo 实测最狠：喊 "Hi Rokid"「基本是坏的，怎么喊都不应，周围人也一样」，而母语中文的 Rokid 代表一说就中；并且因为语音助手的问题，评测者**连任务都启动不了**。[原文](https://gizmodo.com/rokid-glasses-hands-on-smart-glasses-buggy-voice-assistant-2000648530)
 - PhoneArena：系统「永远把 Rokid 听成 Rocket」——但对唤醒词它自己做了容错，听成 Rocket 也认。这种容错延不延到 Agent 名字，没有任何来源提过。[原文](https://www.phonearena.com/reviews/rokid-glasses-review_id7961)
 - 澳洲 Pickr 的 workaround 干脆是顺着误听、直接改叫 "Rocket"。这跟你的短码思路完全同构：不纠正系统，采用系统听得准的词。[原文](https://www.pickr.com.au/reviews/2026/rokid-glasses/)
 - 还有个细节对你有用：官方仓库有个 open 的 issue #38，开发者要求「经 AI 助手唤起的 Agent 能拿到对话上下文」——也就是说宿主到底听成了什么，Agent 侧根本拿不到，**命中失败在技术上是无法从 Agent 侧诊断的**。[issue #38](https://github.com/yodaos-project/AIUI/issues/38)
