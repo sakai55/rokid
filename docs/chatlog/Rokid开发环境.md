@@ -1,5 +1,5 @@
 # Rokid开发环境
-chat_id：38f7ed16-6a3f-423f-8648-f6bc21f9f522，类型：旁聊，备份时间：2026-12-02 18:00（Asia/Tokyo），消息数：460，脱敏处数：12（邮箱 2、手机号 0、验证码 1、密钥 0、链接参数 0、账号 8、整条 1），本文为脱敏稿，用于回顾思考过程，非原始记录
+chat_id：38f7ed16-6a3f-423f-8648-f6bc21f9f522 | 类型：旁聊 | 备份时间：2026-12-06 18:00（Asia/Tokyo） | 消息数：460（GO 221 条 + Muse 239 条） | 脱敏处数：邮箱 2、手机号 0、验证码 1、密钥 0、链接参数 0、账号 8、整条 1，共 12 处（另清除内部标记 24 处，不计入脱敏处数） | 本文为脱敏稿，用于回顾思考过程，非原始记录
 
 ---
 
@@ -350,7 +350,7 @@ https://github.com/sakai55/rokid
 - 你在 Studio 导入时，子目录选哪个 Agent 就导哪个
 
 ## GO — 2026-10-24 00:51
-[image:image/png workspace/user/media_library/image/f4/f4918a041bc02a3d7cab3b732d6a6217e52bec348d96b9396dc9363e2dc83cc1.png]
+[图片]
 根目录的redeme要详细，并加上
 海外版本注意事项，使用云端下发测试，要满足aiui-global.rokid.com/?lang=en-US，这个global的全球地址和语言必须是en-us，然后在真机测试哪里保存了，显示Debug version ready（绿色）
 Ready for device debugging，然后用 Hi Rokid这个app，不是国内版本rokid，才能下发到眼镜，https://account-web.rokid.com/，注册账号的时候也必须是英文版本，这样才算是海外开发
@@ -358,7 +358,7 @@ Ready for device debugging，然后用 Hi Rokid这个app，不是国内版本rok
 整理核实好上面的内容
 
 ## GO — 2026-10-24 00:53
-[image:image/png workspace/user/media_library/image/eb/eb0c0745eca5dfba852b90906f5f0f7ad0b33283c7fa14e9d2837cfc1a82eb03.png]
+[图片]
 每个agent的真机测试名字、版本（用build）、app分类、描述都要完整放在当前agent目录下的readme
 
 ## Muse — 2026-10-24 00:57
@@ -383,7 +383,7 @@ Ready for device debugging，然后用 Hi Rokid这个app，不是国内版本rok
 这两条（海外全链路、每个 Agent 的测试信息写进自己 README）都已经存成长期规则，以后默认照做。
 
 ## GO — 2026-10-24 00:57
-[image:image/png workspace/user/media_library/image/1d/1dee44611a855b331861d2563d82890ff38ab18f140849c014545ae44b30b6ea.png]
+[图片]
 每个agent的提交的时候，Feature Description
 Opening Message
 Preview Media（生成一个）
@@ -761,11 +761,11 @@ README 里的旧 Mermaid 已替换为这张图（居中、宽 1000）。GitHub �
 
 ## GO — 2026-10-24 09:03
 这些操作写进能力表里面，合理的在agent里运用，特别是我看了大多数出来的agent，按钮太多了，而且都是一个样式，这个等120个全部做完后，我们汇总整理后做方案
-[image:image/jpeg workspace/user/media_library/image/ab/abd52f6af3bc4310e92563e3c8067923339978dacebc26cd677ffaebd64ca076.jpg]
-[image:image/jpeg workspace/user/media_library/image/5e/5ee1b8055f97dd932a787acb254319c994cd984df7379832d6c91e7896aebe35.jpg]
-[image:image/jpeg workspace/user/media_library/image/2d/2d68a923b036a62e0cabfe03024ae49e9d29ef9c4205840b8a437ebffdf31d8e.jpg]
-[image:image/jpeg workspace/user/media_library/image/56/56370c2377c09424b491f9562b4eceed351b764924f8921d85f4b867c2c9b095.jpg]
-[image:image/jpeg workspace/user/media_library/image/72/722132c74ce1ef6c4e6ccf3b1b94514079abd90e8879a8103cf5e106221e9b3d.jpg]
+[图片]
+[图片]
+[图片]
+[图片]
+[图片]
 
 ## Muse — 2026-10-24 09:04
 都落实了 ✅
@@ -1081,7 +1081,7 @@ agent清单下的说明增加徽章的说明
 原则记下了：易懂，但不许为了简单抽掉关键信息；多余的、尤其是括号里的解释说明不上。具体删改：仓库结构图里三行分类枚举注释（图例里已有）、导入表「（专属分支）」、Z 为什么不用 D、Kerb 词源、P 为什么不用 C 这类来历解释、清单开头的重复交代；提审的四项限制从大括号里拆成平铺的句子；权限改成正面陈述「可用权限只有三种」。保留下来的关键信息一样没少：全部路径、导入实测结论与报错原文、海外链路四环、字数上限、徽章三档计数（14/40/68）和读例都在。
 
 ## GO — 2026-10-25 09:38
-[image:image/png workspace/user/media_library/image/f6/f6d8cd6a10c292e80e03b8131b4bb5f33351e3a8bb8a783cbafd11b8fd53222e.png]
+[图片]
 徽章说明是这样的，表格格式被我改掉了，你回复一下
 
 ## GO — 2026-10-25 09:38
@@ -1188,7 +1188,7 @@ readme中
 
 ## GO — 2026-10-25 16:02
 手机上显示这个徽章不是没有，是很小看不见，优化
-[image:image/jpeg workspace/user/media_library/image/80/80edcd15a80d83f4ec7fee3f7a3414dc505b582be5e6bb3c8f213af872f1a97a.jpg]
+[图片]
 
 ## Muse — 2026-10-25 16:02
 看清楚了，是表格把第一列挤窄了，徽章被压成一条小色块。已优化（commit `af2eaac`）：
@@ -1552,19 +1552,19 @@ Studio 里也查完了：**Studio 内没有商店目录**，它只有开发工�
 结论不变而且更实了：先拿一个「厚」样本（游戏总控集合或 dabiaoge）试提审探口径，其余的按场景重组，别再逐个提单点。
 
 ## GO — 2026-10-26 22:28
-[image:image/jpeg workspace/user/media_library/image/6d/6dd99bdeedcb5951b5c1df9aa70b080d165cde103cc3882aeee8232247d87ee9.jpg]
-[image:image/jpeg workspace/user/media_library/image/87/87b088e45cababa706ecb4cd04976e6ac2996eb0b8ea7cc5d82bd26b04bb86c9.jpg]
-[image:image/jpeg workspace/user/media_library/image/85/85373913a3a4fae5d4cff16332d03818703c49dee3ad3e1de6633922d6edaa71.jpg]
-[image:image/jpeg workspace/user/media_library/image/40/40096d46d6c60aef019494075483014b2e8968b9a372f949fd6d70c0b8ad3e21.jpg]
-[image:image/jpeg workspace/user/media_library/image/c2/c254cd0f95324636c7f86881d53de7d818d231dab89b15267d91b031defe06f7.jpg]
-[image:image/jpeg workspace/user/media_library/image/c5/c55c9aaefd1d57a07271e44a22742573fdfd368f9410d0da780c904dd676d4be.jpg]
-[image:image/jpeg workspace/user/media_library/image/5c/5ccad33a41712b728ac0a77d5220fa92136197d6444eed5809d7b146b6b6b7ae.jpg]
-[image:image/jpeg workspace/user/media_library/image/2e/2eafcd42bec3af6e684835c34218d06293700e184d3a9789ee2e07c9bd990bd3.jpg]
-[image:image/jpeg workspace/user/media_library/image/78/78914a8a1dfa7b64beeedfa929efa11164649c7ab7cc0e210ef96d94ac499b60.jpg]
-[image:image/jpeg workspace/user/media_library/image/d0/d0e79e0080c46e35b26d301ea86538abc4e8ff90533401ce595ec90762e0c5f9.jpg]
+[图片]
+[图片]
+[图片]
+[图片]
+[图片]
+[图片]
+[图片]
+[图片]
+[图片]
+[图片]
 
 ## GO — 2026-10-26 22:28
-[image:image/jpeg workspace/user/media_library/image/50/50695b538cd7a73638c7adf96ab4778d76dd6387b965b0104b9cf8fdfa315b18.jpg]
+[图片]
 
 ## Muse — 2026-10-26 22:29
 11 张图都看完了，这是你账号在智能体商店能看到的**全量目录**（精选、生活、工作、学习四个分类都翻到了底，娱乐翻到 Neck Writer，可能还有极少数没截到）。整体分析如下。
@@ -1664,7 +1664,7 @@ Paper Plane 在精选里重复挂了两次；LabTracy 英文版、繁体版各�
 记忆也已更新：新总规则单独成条，三条线的旧时间表口径都标注作废。
 
 ## GO — 2026-10-26 23:00
-[image:image/png workspace/user/media_library/image/96/96e694d3aac00e4cf6f16fc286e4610014e86cb54e531eb5d90182bb2064c540.png]
+[图片]
 还有这个问题，也给官方写一个说明
 
 偶尔刷新进入studio的，之前删除的还会处理
@@ -2963,7 +2963,7 @@ A 用 `CREATE_MEDIA_IMAGES` 把数据存成图片（可以把 JSON 直接渲染�
 
 ## GO — 2026-11-03 12:51
 
-[image:image/png workspace/user/media_library/image/image-3.png]
+[图片]
 根readme修复
 
 ## Muse — 2026-11-03 12:53
@@ -2989,7 +2989,7 @@ A 用 `CREATE_MEDIA_IMAGES` 把数据存成图片（可以把 JSON 直接渲染�
 
 ## GO — 2026-11-03 13:02
 
-[image:image/png workspace/user/media_library/image/image-4.png]
+[图片]
 1、全agent补icon，上传提审需要，icon用的样式用DNA线条的方式，用了几个系列就是几个线条的缠绕，缠绕是乱序的，不是有序的，一个agent中某个系列的成分多，线条就长，先出5个示例我看看
 2、更新根readme的提审说明，必须要视频和icon
 
