@@ -1,11 +1,12 @@
 ---
 name: "rokid-agent-sop"
 description: "sakai55/rokid リポジトリで Rokid AIUI Agent を 1 件作り切るための手順書。公式ドキュメントで確認できる能力の範囲内での設計から、開発、静的チェック、.aix のパッケージング、プレビューのスクリーンショット撮影、審査提出欄まで備えた README の作成、GitHub への同期（main のディレクトリ、aix/ のパッケージ、スクリーンショット、agent-<slug> ブランチ）までを扱う。50 件の生産ラインで Agent を新規に作るときは、必ず本書に従う。"
+version: "1.1.0"
 ---
 
 # Rokid Agent Production SOP
 [中文](SKILL.md) | [English](SKILL.en.md) | 日本語
-本書は中文版（2026-10-29 時点）に準拠する。解釈に相違がある場合は中文版を正とする。
+本書は中文版（2026-12-17 時点）に準拠する。解釈に相違がある場合は中文版を正とする。
 
 Agent は 1 件で 1 つのシナリオを完結させる（後述の基本ルールを参照。本ルールは「生活上の問題を 1 つ扱う」という従来の考え方に優先する）。手順は全 9 ステップ。ステップ 8 の登録まで終えて、初めて完成とする。
 
@@ -65,14 +66,24 @@ Agent は 1 件で 1 つのシナリオを完結させる（後述の基本ル�
 
 - **バッジの定義は凍結中**: ルート README のシリーズバッジは次の 5 種類のみ（指向性 / 注意力 / 路缘坡 / 游戏 / 影视听）。GO の明示的な指示がない限り、バッジの追加や定義変更はしない（影视听 は AV のオーディオビジュアル系シリーズ向けに、GO が 2026-10-28 に追加したもの。shields の色は E91E63、凡例の SVG は `assets/badges/badge-av.svg`）。これら 5 シリーズに属さない Agent に既存のバッジを付けられるのは、そのシリーズに機能面で実際に属している場合だけであり、無理に付けない（JP/KR の帰属対応表は MEMORY を参照）。
 
+- **ページ def には `navigationBarTitleText` を併記する（GO、2026-12-17）**: AIX CLI 0.14.0 で check の診断 AIX050 が追加された。`app.json` に宣言した各ページは、def（`.ink` の `<script def>`、複数ファイル構成のページではページ側の `.json`）に空でない `description` か `navigationBarTitleText` の少なくとも一方を持たなければならない。艦隊で従来使ってきた `"title": "…"` は対象外であり、アプリ側の `window.navigationBarTitleText` で代替もできない。今後の新規製作では、全ページの def に `title` と空でない `navigationBarTitleText` を併記する（値は同じページタイトルでよい）。`title` 単独は不可。ランタイムが `title` を読むかどうかが確認できるまでは、`title` を落としてもいけない。`aix check` で AIX050 が出たら検収不合格（手順 3）。AIX050 は `aix pack` を止めない。既存の艦隊（`.ink` 2,064 件中 1,949 件が `title` 単独、2026-12-16 計数）は改修も再パッケージもしない。新規製作分のみに適用する。
+
 ## 手順
 
 1. **設計**: 扱う生活上の課題を 1 つ定め、指向性のコア（GAZE / HEAD / MIC4 / GEO-H / SCAN）と、使う API を正確に挙げる。各 API は公式リファレンスの該当項目まで出典をたどる（前述の API 規律）。着手前にレッドラインを確認し、標準機能との競合チェック（Agent の中核が「標準機能 + 小さな工夫」で終わっていないか）と、前述の環境の常識ゲートを通す。
 2. **開発**: 作業場所は `<slug>/`（app.json、AGENTS.md、app.js、pages/*.ink）。プロジェクト直下には `.aixignore` を置き、`.agents/`、`.aix/`、`artifacts/`、`*.aix`、`skills-lock.json`、`node_modules/` を除外する。
-3. **静的チェック**: app.json の JSON パース、JavaScript の構文チェック、権限の宣言が実際に使う機能と一致しているか（権限名は 7 種類の表にあるものだけ）を確認する。API 規律のチェックとして、ビルド後のファイルに対して不在リストの一括 grep（前述の API 規律、ルール 2）に加え、旧来のパターンである `Page(`、`App(`、`Widget(`、`require(`、`onclick=` と、旧形式の `workers` フィールドも grep し、1 件でも一致したら不合格とする。自明でない API 呼び出しは、すべて公式リファレンスまで出典をたどれること。Canvas のコードは、描画後に `ctx.flush()` を呼ぶこと。エラーコードの結線も確認する。失敗箇所はすべて全体エラーコード（リポジトリ直下の `ERROR-CODES.md`）の裸の `E####` 形式に対応づけ、元のエラーメッセージをそのままユーザーに見せない。`FileReader` がコードのどこにも含まれていないことも確認する（Ink ランタイムには存在しない）。ローカライズ版では、ビルド後のファイルに対して言語純度のチェックも行う（前述の製作の教訓を参照）。このステップに加えて、公式 aiui-dev の `checklist.md`（§6 の API チェック、§8 の実行による検証、§9 の 3 段階の完了報告）も適用する。
+3. **静的チェック**: app.json の JSON パース、JavaScript の構文チェック、権限の宣言が実際に使う機能と一致しているか（権限名は 7 種類の表にあるものだけ）を確認する。API 規律のチェックとして、ビルド後のファイルに対して不在リストの一括 grep（前述の API 規律、ルール 2）に加え、旧来のパターンである `Page(`、`App(`、`Widget(`、`require(`、`onclick=` と、旧形式の `workers` フィールドも grep し、1 件でも一致したら不合格とする。自明でない API 呼び出しは、すべて公式リファレンスまで出典をたどれること。Canvas のコードは、描画後に `ctx.flush()` を呼ぶこと。エラーコードの結線も確認する。失敗箇所はすべて全体エラーコード（リポジトリ直下の `ERROR-CODES.md`）の裸の `E####` 形式に対応づけ、元のエラーメッセージをそのままユーザーに見せない。`FileReader` がコードのどこにも含まれていないことも確認する（Ink ランタイムには存在しない）。ローカライズ版では、ビルド後のファイルに対して言語純度のチェックも行う（前述の製作の教訓を参照）。このステップに加えて、公式 aiui-dev の `checklist.md`（§6 の API チェック、§8 の実行による検証、§9 の 3 段階の完了報告）も適用する。このステップでは `aix check` も実行し、AIX050（def に空でない `navigationBarTitleText` も `description` もないページ）が 1 件でもあれば不合格とする。新規ページは `title` と `navigationBarTitleText` を併記する（製作の教訓を参照）。
 4. **パッケージング**: `aix pack . -o <slug>.aix` で作成し、サイズを記録する。サイズが突然大きく跳ねた場合は、`.aixignore` の設定が壊れているサインとして扱う。
 5. **プレビュー**: ローカルのプレビューパイプライン（スキル `rokid-preview-screenshots`）で全ページのスクリーンショットを撮影し、リポジトリ直下の `screenshots/<slug>/` に保存する。同じ手順で、プレビューを実際に操作して 15 秒の審査用動画も収録する（仕様とダウンロードリンクの決まりは手順 6 を参照）。同じ手順で、提出用アイコンもリポジトリの生成器 `icons/generate_icons.py` で生成し、リポジトリ直下の `icons/<slug>.png` に保存する。様式は DNA ラインで、線はその Agent のバッジ構成のシリーズごとに1本（バッジ色、バッジの並び順、重みは位置順に 1.0 / 0.65 / 0.5、線の長さはシリーズの成分に従う）、絡みは乱序、線束の軸方向と質感は slug のシードで決まる。シリーズバッジのない Agent は中性グレーの単線とする（GO、2026-11-03）。
 6. **README**: 先頭（H1 タイトルの直後）に、コピーすればそのまま使える Studio インポートブロックを必ず置く。置き方は、「**Studio 导入地址**（复制到 Global AIUI Studio 的 Import Project 输入框）：」の 1 行に続けて、`https://github.com/sakai55/rokid/tree/agent-<slug>` だけを書いたコードブロック（フェンス付き）を置く形とする（GO、2026-10-24）。ブランチ側に置く README のコピーでも、先頭のブロックは同じにする。インポートブロックの直後には、AIX の直接ダウンロード行を、README 自身の言語で書く。最新版であることを示す太字のラベルを付け、Markdown リンク `[<slug>.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/<slug>.aix)` の形で示す（GO、2026-10-29）。これにより、最新パッケージは `aix/` の中を探し回らなくても README からワンクリックで開ける。この行は main とブランチの両方に置く。例外は MUD プロジェクトのフォルダで、こちらは専用の `MUD/aix/` を使うため対象外とする。README 本体には、機能の説明、指向性の使い方、権限の一覧、パッケージングとプレビューのコマンド、実機テスト情報の表（Studio 名 / Version / Category / Intent / Agent ID / 状態。Studio へのインポート後に埋める）、「错误码」の節（その Agent が出しうる全体コードを `E2005` のような裸の形式で列挙し、報告時の約束事もあわせて書く）、`../../screenshots/<slug>/*.png` を埋め込んだ「预览截图」の節（Agent の置き場所は 2 階層下の `<分类>/<slug>/` である）、そして区切りを明示した「提审资料 (Review Submission)」の節を含める。提审资料 の内訳は、Feature Description（500 文字以内）、Opening Message（500 文字以内、Markdown）、Preview Media（3〜5 ファイル、画像 1 件以上＋動画 1 件以上。動画は実機段階で後付けせず生産時に作る（GO、2026-11-02）：プレビューを実際に操作して収録した 15 秒の MP4（ffprobe で 14.5〜15.5 秒・50 MB 以下を確認、スクリプト駆動で中心フロー 1〜2 件を実走。静止画の貼り合わせは不可）を `screenshots/<slug>/preview-<slug>-video.mp4` に置き、Preview Media の項目では動画をクリックで直接ダウンロードできる Markdown リンク `[preview-<slug>-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/<slug>/preview-<slug>-video.mp4)` として示す（GO、2026-11-03。上の AIX 行と同じワンクリック方式とし、パスだけを文字列で書かない）、Build ごとに Features added / Improvements / Fixes に分けた Change Log である。
 7. **GitHub への同期**: 端末の `git` / `gh` で行う（sakai55 でログイン済み。GitHub の操作は事前承認済み）。main への push 先は `<分类>/<slug>/`（分類フォルダは ID の頭文字で決まる。DI→directional、WA→watch、HO→hold、CO→cover、FI→filter、DU→dual、RE→review、CU→cue、SO→social、BO→body、AM→ambient、CC→curb-cut、GA→games、番号なしは base）。パッケージは `aix/<slug>.aix` に、スクリーンショットは `screenshots/<slug>/` に置き、同じファイル一式をブランチ `agent-<slug>` の**ブランチ直下**にもそろえる（ブランチ直下がそのままプロジェクト直下になる。サブディレクトリへのコピーや、余分な .aix ファイルを置かないよう、ブランチ内はきれいに保つ）。
 8. **登録**: 50 件の PLAN の進捗表で対象 Agent を ✅ とし、AIX のサイズ、スクリーンショット数、ブランチ名を記録する。ルート README の Agent 一覧は、専用の cron では保守しない（`rokid-agent-list-sync` cron は 2026-10-26 に廃止済み）。現在は、日次の精品ラインの実行が、その日のバッチを push した後に 1 回だけ、一覧の先頭に新しい行を追加する形になっている（一覧は Studio インポートの節の直後にあり、2026-10-28 以降は新しい順に並ぶ。末尾への追加はしない）。この実行以外で、一覧を手作業で編集しない。
 9. **実機テストと提出（GO の指示があった場合のみ）**: GO が Global Studio で `tree/agent-<slug>` からインポートし、Device Debug → Package and Save を実行する。Hi Rokid 側でグラスのリソースパッケージが更新されたら、音声で Agent を起動して確認する。審査への提出は、GO が「真机测试完成了」と言った場合にのみ行う。提出時は README の「提审资料」をそのまま貼り付け、提出後に実機テスト情報の表を埋める。
+
+## バージョン管理
+
+本書は semver でその場で改版していく（patch：文面の修正、minor：製作ルールや手順要件の追加、major：ゲート水準の変更）。変更のたびに冒頭の `version:` を上げ、下の変更履歴に 1 件追加し、ローカルミラー（`~/workspace/custom-skills/rokid-agent-sop/`）を同じ作業の中で更新し、3 言語分を 1 コミットで入れる。
+
+## Change Log
+
+- **1.1.0 (2026-12-17)** — Minor：製作ルールの追加と、バージョン管理の開始（従来は無版。その状態を 1.0.0 の基準とする）。AIX CLI 0.14.0 で check 診断 AIX050 が追加された。`app.json` の各ページは def に空でない `description` か `navigationBarTitleText` が必要で、艦隊従来の `title` 単独の書き方は通らない（`.ink` 2,064 件中 1,949 件。2026-12-16 実測では KR49 samgyeop-fine が AIX050 を 5 件出し、それでも `aix pack` は成功する）。GO は 2026-12-17 にテンプレート変更を承認した。新規製作では全ページの def に `title` と空でない `navigationBarTitleText` を併記し、`aix check` の AIX050 は検収不合格とする（手順 3。ブティック検収 1.8.0 にも対応する確認項目を追加）。既存分は改修も再パッケージもしない。
