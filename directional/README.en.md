@@ -5,6 +5,23 @@ Translated from the Chinese version (as of 2026-11-28).
 
 Directional series · IDs DI01–DI119 · 119 agents. They put gaze-axis alignment and head direction to work on everyday problems.
 
+## Overview: Five ways of pointing
+
+A phone knows where it is. A watch knows what time it is. Earbuds know what was said. **Glasses are the first everyday device worn on the axis of sight itself** — display, camera and heading all point where you point, and the answer can arrive on that same axis. Every work in this series answers one question: **what becomes possible when direction itself is the input?**
+
+![Five ways of pointing — shared preface: a sight cone aimed at five targets, five verbs for five uses of heading](five-ways-of-pointing.png)
+
+Five works, five uses of heading (the Spatial Joy 2026 entry, and this series' thesis in miniature):
+
+- **LOOK AT — heading selects** — [Samgyeop Fine](../korea/samgyeop-fine/): both hands hold the tongs, so the glasses run the grill; turn your head to choose the piece that is due, nod to flip it, and a voice calls the exact moment.
+- **FACE — heading addresses** — [Say by Looking](../curb-cut/say-by-looking/): for a person who cannot speak in the moment, face the person in front of you, choose one sentence, nod — and the glasses say it aloud. The direction of the face is the addressee.
+- **REGISTER — heading remembers** — [Exit Radar](exit-radar/): arriving somewhere unfamiliar, look at each exit sign once and mark it; later, one glance answers which way to turn — relative to you, never to a map.
+- **TURN TOWARD — heading scans** — [Sound Compass](sound-compass/): a sound ends before you finish turning toward it; turn your head once and the glasses file loudness under heading, then point you back to the loudest direction.
+- **WALK — heading builds** — [RealMUD](../MUD/): photograph a place and it becomes a text-adventure room, exits fixed to the true compass directions you faced; walk, photograph again, and the map grows by one room.
+
+Select, address, remember, scan, build. None of the five is a phone screen moved closer to the eye; each one stops working the moment you take direction away. **That is the test we set ourselves, and it is why these five.**
+
+
 - DI01 [gaze-translate](gaze-translate/) — Look at foreign text and hold your head still; a telephoto shot gets it translated and read aloud
 - DI02 [shelf-compare](shelf-compare/) — Scan shelf barcodes into a price-comparison table; nod to add an item to your list
 - DI03 [expiry-check](expiry-check/) — Reads the date on the package, counts the days left, and warns you out loud when expiry is near

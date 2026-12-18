@@ -6,6 +6,25 @@
 
 > 本 README 是项目总台账：路线图状态表在此维护，状态以此表为准。
 
+## 为什么做它 — 方向即世界拓扑
+
+每天走的街道已经是一座地牢，只是还没被写出来。人们真正生活的地方——同一个路口、站台、便利店——在重复里变平，而游戏发生在别处：一块要你低头、离开街道的屏幕上。火车上的手机游戏是离开火车的窗；手表只能瞥一眼，耳机只能讲述，两者都不能**指向**。眼镜是第一个显示屏与视线同轴、主要输入就是头正朝向的方向的日常设备。设计哲学就这一句：**一个视角有方向——把游戏建在这个事实上。**
+
+所以在这里，头部朝向不是光标，而是世界的拓扑：快门那一刻的朝向决定新房间开哪个罗盘出口，转头瞄准出口与目标，点头确认，真实走过的米数就是地图上的米数。没有什么先画好再贴到现实上——因为视线与显示同轴，**真实场景本身就是游戏地图，看已经是一个动作。**（Spatial Joy 2026 五件之一，动词是 WALK：朝向做拓扑。）
+
+### 眼镜视角场景叠加图（concept overlay，非真机截图）
+
+以下 6 张为概念叠加图：AI 生成或绘制的真实场景底图 + 绘制的单色绿 HUD，逐张标注。它们呈现的是设计意图，不是真机实拍的游戏画面；探针截图在 `screenshots/real-mud-probe/`，状态以台账为准。
+
+![街道房间：邮筒成房、NPC、东出口（concept overlay）](screenshots/concept-overlays/overlay-01-street-673.png)
+![室内家房（concept overlay）](screenshots/concept-overlays/overlay-02-room-329.png)
+![公园长椅房间（concept overlay）](screenshots/concept-overlays/overlay-03-park-329.png)
+![站台房间与蚀影褪色警告（concept overlay）](screenshots/concept-overlays/overlay-04-station-329.png)
+![便利店货架房间（concept overlay）](screenshots/concept-overlays/overlay-05-store-329.png)
+![河岸石灯笼补字任务（concept overlay）](screenshots/concept-overlays/overlay-06-river-673.png)
+![世界地图图版：节点是拍过的房间，虚线是锁定真实罗盘方向与距离的出口（绘制图）](screenshots/concept-overlays/atlas-world-map.png)
+
+
 ## 文档索引
 
 | 文档 | 说明 | 状态 |
