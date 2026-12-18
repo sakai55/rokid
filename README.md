@@ -14,8 +14,8 @@ https://github.com/sakai55/rokid/tree/agent-exit-radar
 慌乱里现找就晚了。本 Agent 让你在到达时就把这件事做掉：慢慢
 环视一周，每看到一个出口标志，看着它点一下 MARK，眼镜把
 「这个出口的方向 = 你当时的头部朝向」存下来。之后点一下
-GUIDE，它按角度差找出离你当前朝向最近的已登记出口，用大
-箭头 + 中文朗读告诉你往哪边转。
+GUIDE，它按角度差找出离你当前朝向最近的已登记出口，用极坐标环视图（出口按登记方位落在环上、
+视线扇区随头转动）+ 中文朗读告诉你往哪边转。
 
 > ⚠️ **安全定位（先读）**：本 Agent 是**备灾记忆辅助**，不是
 > 逃生导航。登记的朝向是你登记时所站位置相对的方向——你换了
@@ -24,12 +24,40 @@ GUIDE，它按角度差找出离你当前朝向最近的已登记出口，用大
 > 依赖本 Agent。** 平时演练、入住时核对出口位置，才是它的用途。
 
 ## 预览截图
+![极坐标环视图（策划案绘制图）：出口按登记方位落在环上，视线扇区随头转动，最近出口高亮](../screenshots/exit-radar/proposal-polar-cover.png)
 
-截图统一存放于仓库根目录 `screenshots/exit-radar/`。
+## 为什么做它 — 十秒环视，换一次不用现找
 
-![MARK 模式：已登记 3 个演示出口（DEMO）](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/exit-radar/preview-exit-radar-index.png)
+出口信息是「平时无感、出事救命」的那类信息。入住陌生酒店、走进陌生办公楼，几乎没人会留意紧急出口在哪；真出事时在烟雾和慌乱里现找，就晚了。这件作品把事情提前到到达的那一刻：慢慢环视一周，每看到一个出口标志就看着它登记，出口方位被绑在你的朝向记忆里。之后一瞥就知道往哪边转——相对于你，永远不相对于地图。
 
-![GUIDE 模式：朝向 45°，最近出口就在正前方（EXIT AHEAD 高亮）](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/exit-radar/preview-exit-radar-guide.png)
+- **手机**：室内没定位，地图也不知道出口在哪；更关键的是，它不知道你面朝哪儿，登记不了「我看向的那个方向」。
+- **手表**：能震动提醒，记不下方向，也指不了路。
+- **耳机**：能播报「左后方」，但那句话的方向基准——你的朝向——它测不到。
+- **眼镜**：看向哪里，头朝向就是一个可记录的方向。登记与指引共用同一条视线轴，这是只有戴在视线轴上的设备才做得到的事。
+
+（Spatial Joy 2026 五件之一，动词是 REGISTER：朝向做记忆。）
+
+
+
+截图统一存放于仓库根目录 `screenshots/exit-radar/`。以下为 v1.1.0
+极坐标环视图的本地预览渲染（480×352 眼镜画布，2× 出图），不是
+效果图。预览主机无方向传感器，初始态如实显示 `SRC NONE` 与
+E7001；登记/引导流程走 Agent 自带的 DEMO 模拟朝向（屏上标注
+DEMO），不伪造真机数据。
+
+![01 初始空状态：无朝向 E7001 SRC NONE，环视图无出口](../screenshots/exit-radar/preview-exit-radar-01-initial-empty.png)
+
+![02 GUIDE：DEMO 登记 3 出口，朝向 0°，最近出口 40° TURN 40°](../screenshots/exit-radar/preview-exit-radar-02-guide-nearest.png)
+
+![03 GUIDE：朝向 45°，EXIT AHEAD 高亮](../screenshots/exit-radar/preview-exit-radar-03-guide-exit-ahead.png)
+
+![04 MARK：已登记 3 出口，视线扇区与 90° 处待登记幽灵出口](../screenshots/exit-radar/preview-exit-radar-04-mark-registered.png)
+
+![05 MARK：90° 登记完成（4/6），标签轮换到楼梯间](../screenshots/exit-radar/preview-exit-radar-05-mark-after-register.png)
+
+![06 GUIDE：朝向 135°，转 35° 指向楼梯间 170°](../screenshots/exit-radar/preview-exit-radar-06-guide-turn.png)
+
+![07 CLEAR 后空状态：NO EXITS YET](../screenshots/exit-radar/preview-exit-radar-07-cleared-empty.png)
 
 ## 解决的问题
 
@@ -82,6 +110,35 @@ GUIDE，它按角度差找出离你当前朝向最近的已登记出口，用大
    朝向 45° 时 40° 的出口相对角 −5°，进入 EXIT AHEAD
    高亮态
 
+## 界面（v1.1.0 极坐标环视图）
+
+单页 canvas 绘制（480×352、单色绿、最亮 #7dff9e）：同心环 +
+方位刻度（0° 上、顺时针）为底，视线扇区（±26°）与扫掠线随
+头部朝向转动，中心是你；已登记出口以出口人形标记落在环上其
+登记方位处。MARK 态扇区内有虚线幽灵出口，标出「下一次 MARK
+落点」，右侧读数区画当前标签的大出口人形；GUIDE 态最近出口
+高亮加圈，虚线射线 + 转向弧从当前朝向画到该出口，右侧大箭头
+按相对角旋转并报 TURN 度数 / EXIT AHEAD。下方六个出口槽位
+随登记逐个点亮（不是列表）。无朝向时扇区消失、环变虚线并
+显示 E7001 SRC NONE，不画假方向。
+
+## 手势映射
+
+- 单指单击（Enter）：MARK 态 = MARK 登记；GUIDE 态 = SPEAK 朗读
+- 上/下滑（ArrowUp/Down）：MARK 态轮换标签；GUIDE 态无动作
+  （引导跟随头部朝向，转头即可）
+- 点头（头部稳定时）：MARK 态 = MARK；GUIDE 态 = SPEAK
+- 双击（Backspace）：返回（宿主处理关闭）
+- 转头：视线扇区与 GUIDE 最近出口实时跟随朝向
+- 按钮：MODE / LABEL / MARK / GUIDE / PHOTO / DEMO / SPEAK / CLEAR
+
+## 错误码
+
+本台用到：E7001（朝向传感器不可用/无朝向，MARK 拒绝登记）、
+E1001（相机打开失败）、E1009（拍照失败）、E3005（播报失败）、
+E5001（记录保存失败）、E5002（记录读取失败）、E2002（画布
+创建/绘制失败）。屏显与日志只用裸码，原文只进 EVT 行附带诊断。
+
 ## 权限
 
 | 权限 | 用途 |
@@ -98,11 +155,13 @@ cd ~/workspace/rokid/exit-radar
 ~/tools/bin/aix preview . --html-out artifacts/preview.html
 ```
 
-本地预览截图走 `~/workspace/preview-tools/` 的本地 Ink + puppeteer 路线
-（`shot-exit.js`；SEQ_A = DEMO 一次登记 3 个出口后点 MODE 回到
-MARK 态，SEQ_B = 点 GUIDE 后再点 DEMO 把朝向步进到 45° 进入
-EXIT AHEAD 态；按钮 canvas 坐标 DEMO (236,292)、MODE (76,259)、
-GUIDE (160,322)）。
+本地预览截图走 `~/workspace/preview-tools/www-exit-radar/`（Ink
+0.22 本地运行时）+ puppeteer，端口 8912；流程 = 初始空状态 →
+DEMO（GUIDE TURN 40°）→ DEMO（EXIT AHEAD）→ DEMO 90° + MODE
+（MARK 幽灵落点）→ MARK + LABEL → GUIDE + DEMO 135°（TURN 35°）
+→ CLEAR 空状态，共 7 张。按钮 canvas 坐标：行一 y≈287
+（MODE 66 / LABEL 177 / MARK 288 / GUIDE 400），行二 y≈315
+（PHOTO 66 / DEMO 177 / SPEAK 288 / CLEAR 400）。
 
 ## 真机测试（海外版 · 云端下发 · Path 1）
 
@@ -123,11 +182,11 @@ GUIDE (160,322)）。
 | 项目 | 值 |
 |---|---|
 | Agent Name（Studio） | 待导入后回填 |
-| Version（Build） | 1.0.0（待导入后回填） |
+| Version（Build） | 1.1.0（待导入后回填） |
 | App Category | 待导入后回填 |
 | Intent Description | 待导入后回填 |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 15.91 KB（本地打包 `dist/exit-radar.aix`，含本 README） |
+| AIX Package Size | 约 21.1 KB（本地打包 `aix/exit-radar.aix` v1.1.0） |
 | 状态 | 本地完成，待导入 Studio |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
@@ -148,14 +207,14 @@ GUIDE (160,322)）。
 - 打包：`aix pack` 成功（大小见上表）；`aix list` 核对包内含
   AGENTS.md、app.js、app.json、package.json、README.md、
   pages/index/index.ink（artifacts/ 已被 .aixignore 排除）。
-- 预览渲染：aix preview + 本地 Ink + puppeteer 截图两张（见下方
-  Preview Media）：MARK 态完整渲染（DEMO 登记 3 个出口，
-  列表显示标签/朝向/时间，计数 3/6）；GUIDE 态朝向 45° 时
-  显示箭头 ↑ 与高亮「EXIT AHEAD — look for the green sign」及
-  最近出口详情行。预览主机无可用方向传感器，初始态如实显示
-  `SRC: NONE`，传感器错误事件被处理（不崩溃）。开发中调整过
-  一次布局：初版页脚 EVT 行被 352px 画布裁掉，已收紧
-  padding/边距后完整显示。
+- 预览渲染（v1.1.0）：aix preview + 本地 Ink 0.22 + puppeteer
+  （端口 8912）全流程截图 7 张（见预览截图节）：初始空状态
+  E7001 SRC NONE、GUIDE TURN 40°、EXIT AHEAD、MARK 幽灵落点、
+  登记后 4/6、GUIDE TURN 35°、CLEAR 空状态，逐张读图核对。
+  预览无传感器，流程走 DEMO 模拟朝向并在屏上标注 DEMO。
+- `aix check` 0 诊断（无 AIX050，页 def title 与
+  navigationBarTitleText 并存）；禁用 API 静态 grep 干净
+  （无 Page(/App(/Widget(/window.open/localStorage/FileReader）。
 
 **未验证**
 
@@ -189,12 +248,25 @@ On arrival, turn around slowly. Look at an **exit sign**, pick a **LABEL** and t
 
 提交要求：3–5 个 JPG/PNG 图片或 MP4 视频，至少含 1 张图和 1 个视频，每次提交前重新确认。
 
-- Image 1：`artifacts/preview-exit-radar-index.png`（aix preview MARK 态：DEMO 登记 3 个出口（40° / 170° / 300°），列表与计数 3/6 完整渲染，本地文件，提交时从本地上传）
-- Image 2：`artifacts/preview-exit-radar-guide.png`（GUIDE 态：朝向步进到 45°，箭头 ↑ 与高亮「EXIT AHEAD — look for the green sign」，最近出口详情行「NEAREST: 安全出口 · reg 40° · DEMO」，本地文件）
-- Video：待真机补 — 真机录制「入住环视登记出口 → GUIDE 转头核对最近出口 + SPEAK 播报」全过程（MP4），录好后放 `artifacts/` 并更新此处
-- 状态：未齐（已有 2 张图；还需至少 1 个视频，总数补到 3–5 个后才可提交）
+- Image 1–7：`screenshots/exit-radar/preview-exit-radar-01-initial-empty.png` 至 `07-cleared-empty.png`（v1.1.0 极坐标环视图全流程：空状态 E7001 / GUIDE TURN / EXIT AHEAD / MARK 幽灵落点 / 登记后 / GUIDE 转向 / CLEAR 空状态；本地预览渲染，DEMO 朝向屏上标注）
+- 状态：未齐（已有 7 张图，提交时选 3–4 张；还需至少 1 个视频，总数补到 3–5 个后才可提交）
 
 ### Change Log
+
+#### Build 1.1.0
+
+**Features added**
+
+- Polar ring view replaces the box-and-list interface: concentric rings with bearing ticks, a sight sector with sweep line that follows your head heading, registered exits drawn as running-man glyphs on the ring at their registered bearings, a dashed ghost glyph in MARK showing where the next MARK lands, and in GUIDE a dashed ray plus turn arc to the highlighted nearest exit with a large rotated turn arrow (TURN degrees / EXIT AHEAD). Six exit slots light up as exits are registered. Same registration/guidance logic, storage, photo record and speech as 1.0.0.
+- Bare error codes on screen: E7001 heading unavailable (MARK refuses), E1001/E1009 camera/photo, E3005 speech, E5001/E5002 storage, E2002 canvas.
+
+**Improvements**
+
+- Page def carries both title and navigationBarTitleText (aix check clean, no AIX050); buttons regrouped into two rows of four under the drawn view.
+
+**Fixes**
+
+- None.
 
 #### Build 1.0.0
 
