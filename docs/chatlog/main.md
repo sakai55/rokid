@@ -1,5 +1,5 @@
 # 主聊
-chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-12-17 18:00（Asia/Tokyo） | 消息数：267（GO 52 条 + Muse 215 条） | 脱敏处数：主机名 5 处、内网地址 3 处、邮箱 10 处，共 18 处 | 本文为脱敏稿，用于回顾思考过程，非原始记录
+chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-12-18 18:00（Asia/Tokyo） | 消息数：273（GO 54 条 + Muse 219 条） | 脱敏处数：主机名 5 处、内网地址 3 处、邮箱 10 处，共 18 处 | 本文为脱敏稿，用于回顾思考过程，非原始记录
 ---
 
 ## Muse — 2026-10-23 22:09
@@ -1760,3 +1760,62 @@ Ink 0.21 上游更新与能力注册表对不上的地方，我逐条核完了�
 AIX CLI 1.0.0 实际差异：今早跳大版本（0.14.0→1.0.0）只报了版本号，我把两版 npm 包逐文件对过并实测了——这是 MoonBit 工具链重写，用户面几乎没变。主命令与 13 个子命令 help 逐字相同，诊断码仍是 AIX001–050，KR49 / glasses-benchmark / my-agent 三台 check 输出两版逐字相同；昨天说的 AIX050 照旧、仍不挡 pack，那个模板决策不受这次升级影响。
 
 唯一可见变化：pack 不再压缩混淆 JS，保留原变量名，包略大 1–2%（samgyeop-fine 25.60→26.04 KB）；新旧 .aix 互读，存量包不用重打。
+
+## GO — 2026-12-17 20:43
+
+改：新生产页面 def 加 navigationBarTitleText（与 title 并存），同步写进 rokid-agent-sop（升版+Change Log+本地镜像）和精品验收清单，存量不动
+
+## GO — 2026-12-17 20:43
+
+选 A：起草注册表 v2.5.0 三语同步（订正 C6006、新增 permissions.query 与 Agent Sessions 与 EventSource 条目，全部标「文档」），草稿先给我过目，点头再推送
+
+## Muse — 2026-12-17 20:43
+
+两条都收到了，并行开工：
+
+1. **AIX050 模板**：新生产页面 def 加 `navigationBarTitleText`（与 title 并存），写进 rokid-agent-sop（升版 + Change Log + 本地镜像，三语同改）和精品验收清单，推仓库；存量不动。
+2. **注册表 v2.5.0**：只起草三语草稿（订正 C6006、新增 permissions.query / Agent Sessions / EventSource，全部标「文档」），不推送——草稿好了先给你过目，你点头再推。
+
+两边完成后我把版本号、提交号和草稿对照发你。
+
+## Muse — 2026-12-17 20:44
+
+注册表 v2.5.0 草稿好了，未推送、仓库现行文件没动。先看改动说明：
+
+## Muse — 2026-12-17 20:45
+
+三语条目数一致：123 → 130（新增 7 条），版本头 v2.5.0 / 2026-12-17，变更日志顶部新增 v2.5.0 条目、旧日志未动。
+
+**C6006 订正对照**
+- 旧文尾部：「……getVoices、navigator.permissions」（列在查无清单，写进代码即错）
+- 新文尾部：「……getVoices。navigator.permissions 曾列入本条，上游 Ink 0.21 文档已给出其 query 方法，移出本条，见 C7009」
+- 出处：aiui-dev 本地副本 `references/apis/navigator.md` Permission State 节，已读原文核对。
+
+**新增条目**（全部标「文档」，编号段尾顺延、无复用）
+- **C6015** EventSource 单向 SSE 流（出处 `references/apis/web.md`）
+- **C7009** permissions.query 查 geolocation/camera/microphone 状态，不弹窗、无 request()
+- **C8014** getAgent() 入口与 connectionState/capabilities；明写不证明 Agent 间互调、C5008 不变、真机 operations 实开未测
+- **C8015** sendMessage 只确认收到不返回回复；sendCard title 必填
+- **C8016** provideContext 注入带 key 的 JSON 上下文，update/dispose
+- **C8017** callTool 调用会话侧工具，返回 text + 可选 structuredContent
+- **C8018** listResources 分页、readResource 读 text/base64 blob
+
+另：C6003 补依据指向 OPFS 专页（结论不变）；§5 未明新增第 12 条（Agent Sessions 真机 operations 实开清单未测）。
+
+**等你裁决三点**
+1. Agent Sessions 拆五条（C8014–C8018，按「一个条目一件原语」原子体例）还是合并一条——若合并，C8015–C8018 编号作废不复用。
+2. §4 开口探针是否同时登记 Agent Sessions 探针行（目前只挂 §5 未明第 12 条，未立项）。
+3. 推送时 v2.4.0 归档沿用 `base/capabilities/CAPABILITIES-v2.4.0.md` 体例，草稿未做归档，你点头时一并做。
+
+AIX050 模板那条还在做，好了我再报版本号和提交号。
+
+## Muse — 2026-12-17 20:45
+
+AIX050 模板那条也做完了，已推 main，存量 Agent 文件未动。
+
+- **rokid-agent-sop → v1.1.0**（此前无版本号，本次引入 semver + Change Log）：Production lessons 新增一条（GO, 2026-12-17）——新生产每页 def 必须 `title` 与非空 `navigationBarTitleText` 并存（值可同为页标题），`title` 单独不行、运行时是否读 `title` 未验证前也不许去掉 `title`；步骤 3 静态检查加入 `aix check`，出现 AIX050 即不通过；明写存量不返工、不重打。
+- **rokid-boutique-acceptance 1.7.0 → 1.8.0**：验收逐台跑 `aix check`，任一 AIX050 自动不合格；注明 pack 成功不构成证据（AIX050 不挡 pack），只认 check 输出；存量不复检。
+
+共改 8 处：仓库 `skills/rokid-agent-sop/` 与 `skills/rokid-boutique-acceptance/` 各三语，本地镜像两份同步。提交 **fc74c340**（6 文件、+49/−10 行），远端 main 已确认。grep 验证 AIX050 在 SOP 三语各 3 处、验收三语各 2 处，版本号仓库与镜像一致。
+
+还悬着的是注册表 v2.5.0 草稿那三点裁决（拆五条还是合并、探针行登记与否、推送时归档体例），你看完草稿一句话定，我再推。
