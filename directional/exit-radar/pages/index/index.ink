@@ -1,11 +1,49 @@
 <script def>
 {
+  "title": "Exit Radar",
   "navigationBarTitleText": "Exit Radar"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+
+// Bare error codes (fleet table ERROR-CODES.md): E7001 heading sensor,
+// E1001 camera open, E1009 photo, E3005 speech, E5001/E5002 storage,
+// E2002 canvas. Screen/TTS/README use the bare code only.
+var ERR = { SENSOR: 'E7001', CAMERA: 'E1001', PHOTO: 'E1009', SPEECH: 'E3005',
+  SAVE: 'E5001', LOAD: 'E5002', CANVAS: 'E2002' };
+var C_HI = '#7dff9e', C_MD = '#2ee66b', C_DIM = '#1f9d4d', C_FAINT = '#0e4d26', C_BG = '#000000';
+var LABEL_EN = { '安全出口': 'EXIT', '楼梯间': 'STAIRWELL', '消防通道': 'FIRE PASSAGE', '大堂方向': 'LOBBY' };
+
+function pol(cx, cy, r, bearingDeg) {
+  var a = bearingDeg * Math.PI / 180;
+  return { x: cx + Math.sin(a) * r, y: cy - Math.cos(a) * r };
+}
+function txt(ctx, str, x, y, font, color, align) {
+  ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(str, x, y);
+}
+// Running-man exit glyph in a doorway frame, centred on (x,y), half-height h.
+function exitGlyph(ctx, x, y, h, color, filled) {
+  var w = h * 0.78;
+  ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.4, h * 0.11);
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - w, y - h, w * 2, h * 2, 3); else ctx.rect(x - w, y - h, w * 2, h * 2);
+  if (filled) { ctx.fillStyle = 'rgba(125,255,158,0.16)'; ctx.fill(); }
+  ctx.stroke();
+  ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(x + h * 0.22, y - h * 0.52, h * 0.21, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = Math.max(1.6, h * 0.16);
+  ctx.beginPath(); // torso leaning into the run
+  ctx.moveTo(x + h * 0.14, y - h * 0.28); ctx.lineTo(x - h * 0.12, y + h * 0.12); ctx.stroke();
+  ctx.beginPath(); // arms: one back, one reaching for the door
+  ctx.moveTo(x + h * 0.02, y - h * 0.14); ctx.lineTo(x - h * 0.42, y + h * 0.06);
+  ctx.moveTo(x + h * 0.02, y - h * 0.14); ctx.lineTo(x + h * 0.46, y - h * 0.02); ctx.stroke();
+  ctx.beginPath(); // legs mid-stride
+  ctx.moveTo(x - h * 0.12, y + h * 0.12); ctx.lineTo(x + h * 0.34, y + h * 0.34); ctx.lineTo(x + h * 0.40, y + h * 0.72);
+  ctx.moveTo(x - h * 0.12, y + h * 0.12); ctx.lineTo(x - h * 0.44, y + h * 0.44); ctx.lineTo(x - h * 0.30, y + h * 0.74); ctx.stroke();
+}
 
 export default {
   data: {
@@ -14,7 +52,7 @@ export default {
     steadyText: 'HEAD: moving - hold still',
     modeLine: 'MODE: MARK · LABEL: 安全出口',
     countLine: 'EXITS: 0/6 · stored on this device only',
-    photoLine: 'PHOTO: record only - no photo yet',
+    photoLine: 'PHOTO record only',
     rows: [
       { text: '(no exits) - MARK one here, or DEMO' }
     ],
@@ -39,11 +77,16 @@ export default {
     this._steady = false;
     this._lastSpeak = null;
     this._stream = null;
+    this._sweep = 0;
+    this._drawTimer = null;
+    this._lastError = '';
     try { this.enableWorldAwareness(); } catch (e) { /* optional on preview host */ }
     this._startHeading();
     this._startTimer();
     this._recompute();
   },
+
+  onReady() { this._draw(); },
 
   onShow() {
     if (!this._sensor && !this._demo) this._startHeading();
@@ -162,6 +205,7 @@ export default {
       }
       return out;
     } catch (e) {
+      this._lastError = ERR.LOAD;
       return [];
     }
   },
@@ -169,7 +213,7 @@ export default {
   _saveRecords() {
     try {
       wx.setStorageSync('exitRadar', this._records || []);
-    } catch (e) { /* storage unavailable on this host: records stay in memory */ }
+    } catch (e) { this._lastError = ERR.SAVE; /* records stay in memory */ }
   },
 
   // Beyond 6 records the oldest is dropped.
@@ -198,7 +242,8 @@ export default {
         self._headingSrc = 'NONE';
         try { s.stop(); } catch (e) {}
         if (self._sensor === s) self._sensor = null;
-        self.setData({ lastEvent: 'EVT: orientation sensor error - heading NONE' });
+        self._lastError = ERR.SENSOR;
+        self.setData({ lastEvent: 'EVT: ' + ERR.SENSOR + ' heading NONE' });
         self._recompute();
       });
       s.start();
@@ -235,6 +280,13 @@ export default {
   },
 
   _startTimer() {
+    if (!this._drawTimer) {
+      var dself = this;
+      this._drawTimer = setInterval(function () {
+        dself._sweep = (dself._sweep + 1) % 24;
+        dself._draw();
+      }, 220);
+    }
     if (this._timer) return;
     var self = this;
     this._timer = setInterval(function () {
@@ -248,6 +300,7 @@ export default {
 
   _stopTimer() {
     if (this._timer) { clearInterval(this._timer); this._timer = null; }
+    if (this._drawTimer) { clearInterval(this._drawTimer); this._drawTimer = null; }
   },
 
   // ---------- modes ----------
@@ -286,8 +339,8 @@ export default {
     if (this._heading === null) {
       // Same honesty rule as find-my-thing: never invent a heading.
       this.setData({
-        status: 'MARK FAIL: no heading - DEMO or wait for sensor',
-        lastEvent: 'EVT: MARK refused - never invent a heading'
+        status: 'MARK FAIL ' + ERR.SENSOR + ': no heading - DEMO or wait for sensor',
+        lastEvent: 'EVT: ' + ERR.SENSOR + ' MARK refused - never invent a heading'
       });
       return;
     }
@@ -313,7 +366,7 @@ export default {
       status: this._mode === 'MARK'
         ? 'MARK: look at an exit sign, tap MARK'
         : 'GUIDE: no exits - MARK some first',
-      photoLine: 'PHOTO: record only - no photo yet',
+      photoLine: 'PHOTO record only',
       lastEvent: 'EVT: all exits cleared'
     });
     this._recompute();
@@ -325,6 +378,9 @@ export default {
     if (this._stream) {
       try { this._stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       this._stream = null;
+    this._sweep = 0;
+    this._drawTimer = null;
+    this._lastError = '';
     }
   },
 
@@ -336,8 +392,8 @@ export default {
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       this.setData({
-        photoLine: 'PHOTO: FAIL - mediaDevices n/a here, no photo taken',
-        lastEvent: 'EVT: photo FAIL (host has no camera)'
+        photoLine: 'PHOTO: FAIL ' + ERR.CAMERA + ' - no camera here, no photo taken',
+        lastEvent: 'EVT: ' + ERR.CAMERA + ' photo FAIL (host has no camera)'
       });
       return;
     }
@@ -444,7 +500,7 @@ export default {
   _recompute() {
     var headTxt = this._heading === null ? '---' : String(Math.round(this._heading));
     var patch = {
-      headingLine: 'HEAD: ' + headTxt + ' deg · SRC: ' + this._headingSrc +
+      headingLine: 'HEAD ' + (this._heading === null ? '---' : headTxt + '°') + ' · SRC ' + this._headingSrc +
         (this._demo ? ' (DEMO)' : ''),
       modeLine: 'MODE: ' + this._mode + ' · LABEL: ' + this._label()
     };
@@ -473,6 +529,7 @@ export default {
         deg: Math.round(Math.abs(nb.rel)), ahead: Math.abs(nb.rel) <= 15
       } : null;
       this.setData(patch);
+      this._draw();
       return;
     }
     // GUIDE mode
@@ -483,6 +540,7 @@ export default {
       patch.nearLine = 'NEAREST: ---';
       this._lastSpeak = null;
       this.setData(patch);
+      this._draw();
       return;
     }
     if (this._heading === null) {
@@ -492,6 +550,7 @@ export default {
       patch.nearLine = 'NEAREST: ---';
       this._lastSpeak = null;
       this.setData(patch);
+      this._draw();
       return;
     }
     var b = this._nearest();
@@ -513,6 +572,204 @@ export default {
       b.rec.time + (b.rec.demo ? ' · DEMO' : '');
     this._lastSpeak = { kind: 'guide', label: b.rec.label, zh: dir.zh, deg: deg, ahead: ahead };
     this.setData(patch);
+    this._draw();
+  },
+
+
+  // ---------- polar ring view (the interface) ----------
+  // Bearings are head headings: 0 up, clockwise. Exits sit on the outer
+  // ring where they were registered; the wedge is where your head faces
+  // now. MARK shows a ghost glyph at the heading (where the next MARK
+  // lands); GUIDE draws the dashed ray + turn arc to the nearest exit.
+  _draw() {
+    try {
+      var ctx = wx.createCanvasContext('radarCv');
+      if (!ctx) { this._lastError = ERR.CANVAS; return; }
+      var W = 452, H = 224, cx = 112, cy = 112, R = 86;
+      ctx.fillStyle = C_BG; ctx.fillRect(0, 0, W, H);
+      var recs = this._records || [];
+      var head = this._heading;
+      var near = this._mode === 'GUIDE' ? this._nearest() : null;
+      var blink = (this._sweep % 6) < 4;
+
+      // spokes + concentric rings + bearing ticks
+      ctx.strokeStyle = 'rgba(46,230,107,0.13)'; ctx.lineWidth = 1;
+      for (var sp = 0; sp < 12; sp++) {
+        var a1 = pol(cx, cy, 14, sp * 30), a2 = pol(cx, cy, R, sp * 30);
+        ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+      }
+      [30, 52, 70].forEach(function (r) {
+        ctx.strokeStyle = 'rgba(46,230,107,0.20)';
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.strokeStyle = C_DIM; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      for (var t = 0; t < 24; t++) {
+        var major = t % 6 === 0, mid = t % 3 === 0;
+        var p1 = pol(cx, cy, R - (major ? 9 : mid ? 6 : 3.5), t * 15);
+        var p2 = pol(cx, cy, R, t * 15);
+        ctx.strokeStyle = major ? C_MD : C_FAINT; ctx.lineWidth = major ? 1.8 : 1;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      [0, 90, 180, 270].forEach(function (d) {
+        var lp = pol(cx, cy, R + 12, d);
+        txt(ctx, String(d) + '°', lp.x, lp.y, '9px monospace', C_DIM, 'center');
+      });
+
+      // sight sector: where the head faces now, with a sweeping edge
+      if (head !== null) {
+        var half = 26;
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        for (var sa = -half; sa <= half; sa += 4) {
+          var wp = pol(cx, cy, R, head + sa);
+          ctx.lineTo(wp.x, wp.y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = this._mode === 'MARK' ? 'rgba(125,255,158,0.10)' : 'rgba(125,255,158,0.07)';
+        ctx.fill();
+        [-half, half].forEach(function (off) {
+          var ep = pol(cx, cy, R, head + off);
+          ctx.strokeStyle = 'rgba(125,255,158,0.45)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ep.x, ep.y); ctx.stroke();
+        });
+        var sweepDeg = head - half + (this._sweep / 24) * half * 2;
+        var swp = pol(cx, cy, R, sweepDeg);
+        ctx.strokeStyle = 'rgba(125,255,158,0.75)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(swp.x, swp.y); ctx.stroke();
+        // heading needle
+        var hp = pol(cx, cy, R + 2, head);
+        ctx.strokeStyle = C_HI; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(hp.x, hp.y); ctx.stroke();
+        ctx.fillStyle = C_HI;
+        ctx.beginPath(); ctx.arc(hp.x, hp.y, 3.2, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.strokeStyle = C_FAINT; ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath(); ctx.arc(cx, cy, R - 12, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        txt(ctx, 'HEAD ---', cx, cy - 26, 'bold 11px monospace', C_DIM, 'center');
+        txt(ctx, ERR.SENSOR + ' SRC NONE', cx, cy + 30, '9px monospace', C_DIM, 'center');
+      }
+
+      // GUIDE: turn arc from heading to nearest exit + dashed ray
+      if (near && head !== null) {
+        var rel = near.rel, steps = Math.max(2, Math.round(Math.abs(rel) / 4));
+        ctx.strokeStyle = C_HI; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (var i = 0; i <= steps; i++) {
+          var ap = pol(cx, cy, 58, head + rel * i / steps);
+          if (i === 0) ctx.moveTo(ap.x, ap.y); else ctx.lineTo(ap.x, ap.y);
+        }
+        ctx.stroke();
+        var np = pol(cx, cy, 70, near.rec.heading);
+        ctx.strokeStyle = C_HI; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(np.x, np.y); ctx.stroke();
+        ctx.setLineDash([]);
+        // arrowhead on the ray, pointing out at the exit
+        var ah = pol(cx, cy, 62, near.rec.heading);
+        [-150, 150].forEach(function (off) {
+          var bp = pol(ah.x, ah.y, 9, near.rec.heading + off);
+          ctx.strokeStyle = C_HI; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(ah.x, ah.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
+        });
+      }
+
+      // registered exits on the ring
+      for (var k = 0; k < recs.length; k++) {
+        var r = recs[k];
+        var ep2 = pol(cx, cy, 70, r.heading);
+        var isNear = near && near.rec === r;
+        if (isNear) {
+          ctx.strokeStyle = blink ? C_HI : C_MD; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(ep2.x, ep2.y, 19, 0, Math.PI * 2); ctx.stroke();
+          exitGlyph(ctx, ep2.x, ep2.y, 13, C_HI, true);
+        } else {
+          exitGlyph(ctx, ep2.x, ep2.y, 10.5, this._mode === 'GUIDE' ? C_DIM : C_MD, false);
+        }
+      }
+
+      // MARK ghost: where the next MARK will land
+      if (this._mode === 'MARK' && head !== null) {
+        var gp = pol(cx, cy, 70, head);
+        ctx.strokeStyle = blink ? C_HI : C_MD; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, 17, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        exitGlyph(ctx, gp.x, gp.y, 11, blink ? C_HI : C_MD, false);
+      }
+      if (!recs.length && head !== null) {
+        var np2 = pol(cx, cy, 50, head + 180);
+        txt(ctx, 'NO EXITS YET', np2.x, np2.y, 'bold 10px monospace', C_DIM, 'center');
+      }
+
+      // centre: you
+      ctx.fillStyle = C_HI;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = C_MD; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.stroke();
+      txt(ctx, 'YOU', cx, cy + 17, '8px monospace', C_DIM, 'center');
+
+      // ---- right readout (drawn, same language) ----
+      var rx = 232;
+      ctx.strokeStyle = 'rgba(46,230,107,0.25)'; ctx.lineWidth = 1; ctx.setLineDash([2, 5]);
+      ctx.beginPath(); ctx.moveTo(rx - 8, 8); ctx.lineTo(rx - 8, H - 8); ctx.stroke();
+      ctx.setLineDash([]);
+      var headTxt = head === null ? '---' : String(Math.round(head)) + '°';
+      txt(ctx, this._mode + (this._demo ? ' · DEMO' : ''), rx, 16, 'bold 13px monospace', C_HI);
+      txt(ctx, 'HEAD ' + headTxt + ' · ' + this._headingSrc, rx + 118, 16, '10px monospace', C_DIM);
+
+      if (this._mode === 'MARK') {
+        txt(ctx, 'LOOK AT A SIGN,', rx, 44, '11px monospace', C_DIM);
+        txt(ctx, 'MARK BINDS IT HERE:', rx, 60, '11px monospace', C_DIM);
+        exitGlyph(ctx, rx + 20, 92, 17, C_HI, true);
+        txt(ctx, LABEL_EN[this._label()] || this._label(), rx + 46, 84, 'bold 17px sans-serif', C_HI);
+        txt(ctx, this._label() + ' · at ' + headTxt, rx + 46, 104, '11px sans-serif', C_MD);
+        txt(ctx, head === null ? ERR.SENSOR + ' no heading — MARK will refuse'
+          : (this._steady ? 'HEAD STEADY — nod = MARK' : 'hold still, then MARK / nod'),
+          rx, 128, '10px monospace', head === null ? C_MD : C_DIM);
+      } else if (near) {
+        var deg = Math.round(Math.abs(near.rel));
+        var ahead = Math.abs(near.rel) <= 15;
+        // big turn arrow, rotated by the relative angle
+        var ax = rx + 30, ay = 76;
+        var tip = pol(ax, ay, 26, near.rel), tail = pol(ax, ay, -14, near.rel);
+        ctx.strokeStyle = C_HI; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+        [-145, 145].forEach(function (off) {
+          var bp2 = pol(tip.x, tip.y, 13, near.rel + off);
+          ctx.beginPath(); ctx.moveTo(tip.x, tip.y); ctx.lineTo(bp2.x, bp2.y); ctx.stroke();
+        });
+        txt(ctx, ahead ? 'EXIT AHEAD' : 'TURN ' + deg + '°', rx + 68, 66, 'bold 19px monospace', C_HI);
+        txt(ctx, ahead ? 'look for the green sign' : this._dirName(near.rel).en + ' · Δ ' +
+          (near.rel > 0 ? '+' : '') + Math.round(near.rel) + '°', rx + 68, 88, '11px monospace', C_MD);
+        exitGlyph(ctx, rx + 16, 122, 13, C_HI, true);
+        txt(ctx, (LABEL_EN[near.rec.label] || near.rec.label) + ' ' + near.rec.heading + '°',
+          rx + 38, 116, 'bold 13px sans-serif', C_HI);
+        txt(ctx, near.rec.label + ' · reg ' + near.rec.time + (near.rec.demo ? ' · DEMO' : ''),
+          rx + 38, 134, '10px sans-serif', C_DIM);
+      } else {
+        exitGlyph(ctx, rx + 20, 84, 16, C_FAINT, false);
+        txt(ctx, recs.length ? 'HEADING N/A' : 'NO EXITS YET', rx + 46, 78, 'bold 15px monospace', C_MD);
+        txt(ctx, recs.length ? ERR.SENSOR + ' — tap DEMO or wait' : 'MARK some first — look around',
+          rx + 46, 98, '10px monospace', C_DIM);
+      }
+
+      // exit slots: six glyphs, filled as registered (not a list)
+      txt(ctx, 'EXITS ' + recs.length + '/6', rx, 158, '10px monospace', C_DIM);
+      for (var s2 = 0; s2 < 6; s2++) {
+        var sx = rx + 16 + s2 * 34;
+        if (s2 < recs.length) {
+          var isN2 = near && near.rec === recs[s2];
+          exitGlyph(ctx, sx, 182, 11, isN2 ? C_HI : C_MD, isN2);
+          txt(ctx, recs[s2].heading + '°', sx, 202, '8px monospace', isN2 ? C_HI : C_DIM, 'center');
+        } else {
+          ctx.strokeStyle = C_FAINT; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.arc(sx, 182, 12, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+      txt(ctx, 'on-device only · emergency: signs first', rx, 216, '8px monospace', C_DIM);
+      if (ctx.flush) ctx.flush();
+    } catch (e) { this._lastError = ERR.CANVAS; }
   },
 
   // ---------- speech ----------
@@ -520,7 +777,7 @@ export default {
   speakTap() {
     try {
       if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
-        this.setData({ lastEvent: 'EVT: SPEAK FAIL - speechSynthesis n/a on this host' });
+        this.setData({ lastEvent: 'EVT: ' + ERR.SPEECH + ' SPEAK FAIL - speechSynthesis n/a' });
         return;
       }
       var s = this._lastSpeak;
@@ -535,7 +792,7 @@ export default {
       speechSynthesis.speak(new SpeechSynthesisUtterance(text), 'immediate');
       this.setData({ lastEvent: 'EVT: TTS speak sent: ' + text });
     } catch (e) {
-      this.setData({ lastEvent: 'EVT: SPEAK FAIL - ' + this._err(e) });
+      this.setData({ lastEvent: 'EVT: ' + ERR.SPEECH + ' SPEAK FAIL - ' + this._err(e) });
     }
   }
 };
@@ -546,37 +803,19 @@ export default {
     <view class="head">
       <text class="title">EXIT RADAR</text>
       <text class="status">{{status}}</text>
-      <text class="sub">{{headingLine}} · {{steadyText}}</text>
     </view>
-    <view class="mark-box">
-      <text class="mark-mode">{{modeLine}}</text>
-      <text class="count">{{countLine}}</text>
-      <text class="photo">{{photoLine}}</text>
-    </view>
-    <scroll-view class="list" scroll-y="true">
-      <view ink:for="{{rows}}" class="row">
-        <text class="rtext">{{item.text}}</text>
-      </view>
-    </scroll-view>
-    <view class="guide-box">
-      <view class="guide-top">
-        <text class="arrow">{{arrow}}</text>
-        <text class="{{relCls}}">{{relLine}}</text>
-      </view>
-      <text class="near">{{nearLine}}</text>
-    </view>
+    <canvas id="radarCv" width="452" height="224" class="cv"></canvas>
+    <text class="sub">{{headingLine}} · {{steadyText}} · {{photoLine}}</text>
     <view class="actions">
       <button class="btn" bindtap="modeTap">MODE</button>
       <button class="btn" bindtap="labelTap">LABEL</button>
       <button class="btn btn-main" bindtap="markTap">MARK</button>
+      <button class="btn" bindtap="guideTap">GUIDE</button>
     </view>
     <view class="actions">
       <button class="btn" bindtap="photoTap">PHOTO</button>
       <button class="btn" bindtap="demoTap">DEMO</button>
       <button class="btn" bindtap="speakTap">SPEAK</button>
-    </view>
-    <view class="actions">
-      <button class="btn" bindtap="guideTap">GUIDE</button>
       <button class="btn" bindtap="clearTap">CLEAR</button>
     </view>
     <text class="foot">{{lastEvent}}</text>
@@ -584,142 +823,14 @@ export default {
 </page>
 
 <style>
-.page {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  padding: 8px 16px;
-  background-color: #000000;
-}
-.head {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 4px;
-}
-.title {
-  color: #40ff5e;
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 26px;
-}
-.status {
-  color: rgba(64,255,94,0.72);
-  font-family: monospace;
-  font-size: 11px;
-  line-height: 15px;
-  margin-top: 2px;
-}
-.sub {
-  color: rgba(64,255,94,0.48);
-  font-family: monospace;
-  font-size: 11px;
-  line-height: 15px;
-}
-.mark-box {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgba(64,255,94,0.48);
-  border-radius: 6px;
-  padding: 4px 10px;
-  margin-bottom: 4px;
-}
-.mark-mode {
-  color: #40ff5e;
-  font-size: 12px;
-  line-height: 16px;
-}
-.count {
-  color: rgba(64,255,94,0.72);
-  font-size: 11px;
-  line-height: 15px;
-  margin-top: 1px;
-}
-.photo {
-  color: rgba(64,255,94,0.48);
-  font-family: monospace;
-  font-size: 10px;
-  line-height: 14px;
-  margin-top: 1px;
-}
-.list {
-  height: 45px;
-  margin-bottom: 3px;
-}
-.row {
-  display: flex;
-  flex-direction: row;
-  padding: 2px 0;
-  border-bottom: 1px solid rgba(64,255,94,0.24);
-}
-.rtext {
-  color: rgba(64,255,94,0.72);
-  font-family: monospace;
-  font-size: 11px;
-  line-height: 15px;
-}
-.guide-box {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgba(64,255,94,0.24);
-  border-radius: 6px;
-  padding: 2px 10px 4px;
-  margin-bottom: 4px;
-}
-.guide-top {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-.arrow {
-  color: #40ff5e;
-  font-size: 28px;
-  line-height: 31px;
-  margin-right: 10px;
-}
-.rel {
-  color: rgba(64,255,94,0.72);
-  font-family: monospace;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-}
-.rel-on {
-  color: #40ff5e;
-  background-color: rgba(64,255,94,0.12);
-}
-.near {
-  color: rgba(64,255,94,0.72);
-  font-size: 11px;
-  line-height: 15px;
-  margin-top: 1px;
-}
-.actions {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  margin-bottom: 3px;
-}
-.btn {
-  flex-grow: 1;
-  color: rgba(64,255,94,0.72);
-  border: 1px solid rgba(64,255,94,0.48);
-  border-radius: 4px;
-  padding: 4px;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  text-align: center;
-}
-.btn-main {
-  color: #40ff5e;
-  border-color: rgba(64,255,94,0.72);
-  background-color: rgba(64,255,94,0.12);
-}
-.foot {
-  color: rgba(64,255,94,0.72);
-  font-family: monospace;
-  font-size: 10px;
-  line-height: 14px;
-  margin-top: 1px;
-}
+.page { display: flex; flex-direction: column; height: 100vh; padding: 6px 14px; background-color: #000000; }
+.head { display: flex; flex-direction: row; align-items: center; }
+.title { color: #7dff9e; font-size: 19px; font-weight: 700; line-height: 23px; margin-right: 12px; }
+.status { color: rgba(125,255,158,0.72); font-family: monospace; font-size: 11px; line-height: 15px; }
+.cv { width: 452px; height: 224px; }
+.sub { color: rgba(125,255,158,0.48); font-family: monospace; font-size: 9px; line-height: 12px; margin-top: 2px; }
+.actions { display: flex; flex-direction: row; gap: 7px; margin-top: 4px; }
+.btn { flex-grow: 1; color: rgba(125,255,158,0.78); border: 1px solid rgba(125,255,158,0.42); border-radius: 4px; padding: 3px; font-size: 11px; font-weight: 600; line-height: 15px; text-align: center; }
+.btn-main { color: #7dff9e; border-color: rgba(125,255,158,0.8); background-color: rgba(125,255,158,0.14); }
+.foot { color: rgba(125,255,158,0.6); font-family: monospace; font-size: 9px; line-height: 12px; margin-top: 3px; }
 </style>
