@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "初詣の参拝手順", "keywords": [], "license": "ISC", "main": "app.js", "name": "hatsumode-steps", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "初詣の参拝手順",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "hatsumode-steps",
+  "version": "1.1.0"
+}
