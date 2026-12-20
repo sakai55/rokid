@@ -6,79 +6,140 @@
 https://github.com/sakai55/rokid/tree/agent-yuubin-kyoku
 ```
 
-**AIX 直接ダウンロード**（最新版）: [yuubin-kyoku.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/yuubin-kyoku.aix)
+**AIX 直接ダウンロード**（最新 v1.1.0）：[yuubin-kyoku.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/yuubin-kyoku.aix)
 
-JP43・日本在地 × 路縁坡 × 注意力。郵便局で手続きする高齢者が、書類と手順を忘れず手続きを終える
+![仕組みの描画：郵便局の窓口カウンターを正面から見た図。左に円柱の郵便ポストが立ち、カウンターの上に書留の封筒、ゆうパックの箱、内容証明の書類、振込の通帳、切手シート、転送届の六件が並び、えらんだ一件が窓口の下へ押し出されて光る](../screenshots/yuubin-kyoku/proposal-yuubin-kyoku-drawn.png)
 
-## プレビュー画像
+> *窓口の下へ、えらんだ一件が押し出される。* JP43 · 日本在地 × 路縁坡 × 注意力。v1.1.0 の画面は郵便局の窓口カウンターそのもの：左に円柱の郵便ポスト、カウンターの上に手続きの六件が物件として並ぶ。えらんだ一件だけが窓口の下へ押し出されて光る。確認は用紙に一つずつ押される消印として進む。
 
-![preview-yuubin-kyoku-index.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-index.png)
-![preview-yuubin-kyoku-check.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-check.png)
-![preview-yuubin-kyoku-record.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-record.png)
-![preview-yuubin-kyoku-check-s2.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-check-s2.png)
+## なぜ作るか — 窓口で忘れ物に気づくのが一番困る
+
+郵便局の窓口では、手続きの途中で忘れ物に気づくのが一番困る。本人確認書類を持ったか、あて名は合っているか、料金はいくらか、控えは受け取ったか。列に並んで、窓口で書類を広げながら、スマートフォンのメモを開いて確かめるのは、両手も目もふさがる。
+
+このエージェントは、手続きをえらんで、確認項目を一つずつ消印のように押していく。五つそろった瞬間に完了の記録が残り、次に来たときも前回の記録が見える。窓口の案内や料金表の代わりにはならないが、忘れずにそろえる役は担う。
+
+## なぜ眼鏡か — スマートフォン、腕時計、イヤホンとの違い
+
+- **スマートフォン**：書類と財布で両手がふさがった窓口で、取り出して開く動作そのものが列を止める。
+- **腕時計**：確認項目五つを一つずつ切り替えて押す操作には小さく、反対の手も要る。
+- **イヤホン**：項目を読み上げることはできても、五つのうち何が済んで何が残っているかを目で確かめる手段がない。
+- **眼鏡**：表示は視線の先にあり、カウンターの上の物件と消印の進み具合で、今どの手続きのどこまで済んだかが一目で分かる。うなずきが主確認で、手は書類を持ったままでいい。
+
+路縁坡の考え方はここにある：**忘れやすい手順を、目の前の物件と印でそろえる。** 確認は本人の申告だけで、郵便局の受付を代行することはない。
+
+## 機能
+
+郵便局で手続きする人が、手続き6つから一つをえらび、確認項目5つを一つずつ切り替えて確かめる。五つそろったときに音声で知らせて完了の記録を残す。記録はセッションをまたいで残る。
+
+## シーン
+
+郵便局の窓口で、書類と財布を持った人が、忘れ物なく手続きを終える。
 
 ## 方向構成
 
-日本在地 × 路縁坡 × 注意力。
+日本在地 × 路縁坡 × 注意力。日本在地が郵便局の窓口という場を、路縁坡が忘れやすい手順を支える役を、注意力が確認項目を一つずつそろえる役を担う。
 
-## 構造と機能
+## 眼鏡だけの能力
 
-3 ページ：`pages/index/` 手続き一覧（手続き 6つ：書留を出す、ゆうパックを送る、内容証明を出す、振込をする、切手を買う、転送届を出す）；`pages/check/` 手続きチェック（5 項目：本人確認書類を持った、あて名を確認した、料金を確認した、控えを受け取った、次回のメモを残した——項目ごとに切替え、5 つそろったときに音声で知らせて記録を残す）；`pages/record/` 記録（直近 6 件と合計）。
+視線の先の表示＋うなずきが主確認：書類で両手がふさがっていても、うなずくだけで今の項目を確認でき、カウンターの物件と消印で進み具合が見える。接線：各ページの onHeadGesture('nod') が primaryTap と同じ主確認（手続きページではチェックへ、チェックページでは今の項目の切替、記録ページでは一覧へ）＋音声読み上げ（speechSynthesis、失敗は E3005）。カメラと位置情報は使わない。
 
-内容集の数：手続き 6つ；チェック項目 5つ；記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `yuubinKyokuV1`（選択手続き、チェック状態、記録の配列、`lastError`）。
+## ページ
 
-ジェスチャ対応
+三ページとも canvas 描画（480×352、単色の緑の階調）で、ページごとに構図が違い、選択枠も行の並びもない：
 
-## | ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
+| ページ | 画面 |
+|---|---|
+| pages/index | 窓口カウンターの正面：左に郵便ポスト、カウンターの上に手続きの物件6件、えらんだ一件が窓口の下へ押し出されて光る |
+| pages/check | 用紙の上の消印5つ：確認済みの消印には印が入り、今の項目の上に消印押しが浮かぶ。五つそろうと完了 |
+| pages/record | 大きな封筒の上の消印の列：消印ごとに手続き名、直近6件と合計 |
+
+## 内容集
+
+手続き6つ（書留を出す／ゆうパックを送る／内容証明を出す／振込をする／切手を買う／転送届を出す）×確認項目5つ（本人確認書類を持った／あて名を確認した／料金を確認した／控えを受け取った／次回のメモを残した）。記録は実数で数える。
+
+## セッションをまたぐ保存
+
+保存キー `yuubinKyokuV1`。えらんだ手続き、チェック状態、記録の配列、lastError を保存する。
+
+## 権限
+
+権限の宣言なし。音声読み上げは宿主管理で、宣言は不要。カメラと位置情報は使わない。
+
+## ジェスチャー対応
+
+| ジェスチャー（つるのタッチパッド） | キーイベント | 本機での役 |
 |---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
+| 単指タップ | Enter | 現在の焦点ラベルを実行（手続きチェック／確認する／記録など） |
+| 上下スワイプ | ArrowUp / ArrowDown | 描画ラベル間の焦点移動。スワイプでは実行しない |
+| うなずき | onHeadGesture('nod') | 主確認（手続きページではチェックへ、チェックページでは今の項目の切替） |
+| ダブルタップ | Backspace | 前のページへ戻る |
 
-権限
+ラベルは canvas に描かれたもので、ボタンではない：シミュレーターのスワイプ（keyup のみ）では焦点が移るだけで実行せず、長押しを離しても二重に実行しない。実行はタップとうなずきだけ。
 
-## 無。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
+## エラーコード
 
-誠実な境界
+失敗したとき眼鏡には裸のコードだけが出て、最新のエラーは保存の `lastError` に残る（裸コード、本機の slug、版、原文）。本機で出るもの：
 
-## - 手続きの可否や料金は Agent は知らない。窓口の案内と料金表が正しい。
+- `E5001` 保存の書き込み失敗
+- `E5002` 保存の読み込み失敗
+- `E3005` 音声読み上げ失敗
+- `E8001` ページ遷移失敗
+
+## 判定の説明
+
+完了の記録は、確認項目5つがそろった瞬間にだけ付く。一つでも外せば「そろった」状態ではなくなるが、すでに付いた記録は消えない。手続きの可否や料金は本機は知らない。窓口の案内と料金表が正しい。完了の記録は本人の確認だけが記し、郵便局の受付を代行することはない。
+
+## 正直な境界
+
+- 手続きの可否や料金は本機は知らない。窓口の案内と料金表が正しい。
 - 完了の記録は本人の確認だけが記す。郵便局の受付を代行することはない。
+- プレビュー宿主にはうなずき検出がない：うなずきでの主確認はプレビューでは到達できず、描画ラベルでの操作だけが確認できる。実機確認は未完了。
 
-エラーコード
+## プレビュー画像
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+v1.1.0 のローカルプレビュー描画（480×352 の眼鏡画面、2倍出力 960×704）：
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
+![preview-yuubin-kyoku-index.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-index.png)
+![preview-yuubin-kyoku-check.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-check.png)
+![preview-yuubin-kyoku-check-s2.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-check-s2.png)
+![preview-yuubin-kyoku-record.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-record.png)
 
-## 设备测试信息
+## 提審資料
 
+### Feature Description
+
+郵便局の窓口で手続きする人のしおり。画面は窓口カウンターの正面そのもので、左に郵便ポスト、カウンターの上に書留の封筒・ゆうパックの箱・内容証明の書類・振込の通帳・切手シート・転送届の六件が並び、えらんだ一件が窓口の下へ押し出されて光る。確認項目は本人確認書類・あて名・料金・控え・次回のメモの5つで、用紙に消印を押すように一つずつ進み、五つそろったときに完了の記録が残る。手続きの可否や料金は知らず、窓口の案内が正しい。
+
+### Opening Message
+
+郵便局の手続きを確認しましょう。書類と手順を一つずつ、忘れずにそろえます。
+
+### Preview Media
+
+[preview-yuubin-kyoku-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/yuubin-kyoku/preview-yuubin-kyoku-video.mp4)
+![preview-yuubin-kyoku-index.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-index.png)
+![preview-yuubin-kyoku-check.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-check.png)
+![preview-yuubin-kyoku-record.png](../screenshots/yuubin-kyoku/preview-yuubin-kyoku-record.png)
+
+### Change Log
+
+#### Build 1.1.0
+
+- Features added: 描画版の窓口カウンター画面（三ページ canvas：カウンターの物件6件で手続き選択、用紙の消印5つの確認、封筒の上の消印の列の記録）；仕組みの描画 proposal-yuubin-kyoku-drawn.png；15秒プレビュー動画の撮り直し；keyup 対応の帳簿で、シミュレーターのスワイプは焦点移動のみ、長押しを離しても二重実行しない
+- Improvements: 各ページの def に navigationBarTitleText（aix check きれい）；描画の部品を lib.js へ；ボタンの代わりに canvas 上のラベル；README を解説の流れで作り直し
+- Fixes: 記録ページで上下キーが未定義のハンドラを呼んでいた問題を、焦点移動の帳簿への置き換えで解消（仕組み、内容集、API 接線、保存キー、エラーコード、権限は v1.0.0 と同じ）
+
+#### Build 1.0.0
+
+- Features added: 初版；手続き6つ、確認項目5つ、セッションをまたぐ保存
+
+## デバイス試験情報
+
+| 項目 | 内容 |
+|---|---|
 | Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Version / Build | 1.1.0 |
 | App Category | 未記入 |
 | Intent Description | 未記入 |
 | Agent ID | 未記入 |
-| 状态 | 未真机验证 |
-
-## 提审资料
-
-Feature Description: 郵便局で手続きする人のしおりです。手続き6つと確認項目を確かめ、5つそろったら完了の記録を残します。
-
-Opening Message: 郵便局の手続きを確認しましょう。書類と手順を一つずつ、忘れずにそろえます。
-
-Preview Media:
-- `preview-yuubin-kyoku-index.png`
-- `preview-yuubin-kyoku-check.png`
-- `preview-yuubin-kyoku-record.png`
-- `preview-yuubin-kyoku-check-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| 状態 | 未実機確認 |
