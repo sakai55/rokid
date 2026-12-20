@@ -1,6 +1,6 @@
 {
   "name": "matsuri-game-shuu",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Matsuri game shuu: a festival waiting-time collection. Twenty stall games in one agent - counting, quizzes and head-direction choices - each with its own set and persisted play records.",
   "main": "app.js",
   "keywords": [],
