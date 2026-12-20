@@ -6,41 +6,46 @@
 https://github.com/sakai55/rokid/tree/agent-ramen-order
 ```
 
-[ramen-order.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/ramen-order.aix)
+**AIX 直接下载（最新版）：** [ramen-order.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/ramen-order.aix)
+
+![丼の真上から見た図：六種の麺はスープの表情で見分け、トッピングは確認するたびにスープへ落ちる](../../screenshots/ramen-order/proposal-ramen-order-drawn.png)
+
+> 注文票は一覧ではない。一杯の丼だ。麺はスープの表情で選び、トッピングは縁を回って一つずつスープに落ち、スープの水位が注文の進み具合になる。
+
+## なぜこの作品か
+
+ラーメン屋の券売機の前で、両手に荷物と傘を持ったまま麺を選ぶ場面は珍しくない。券売機のボタンは小さく、後ろには列がある。麺を決め、トッピングを四つ確認し、注文を声で読み上げるまでを、荷物を置かずに終えたい。この案内は丼を真上から見た図を目の前に置き、頭の向きで麺を選び、うなずきでトッピングを一つずつスープに落とす。
+
+## なぜ眼鏡か — 携帯電話・時計・イヤーバドとの違い
+
+- **携帯電話**：荷物と傘で両手がふさがっているとき取り出せず、券売機の前で見下ろす余裕もない。
+- **時計**：手首を上げて小さな画面を読む必要があり、選ぶには反対の手がいる。
+- **イヤーバド**：音声だけでは、どの麺のスープで、トッピングが幾つ入ったかを見せられない。
+- **眼鏡**：丼が視線の真ん中にある。頭を向けるだけで麺が変わり、うなずくだけでトッピングがスープに落ちる。
+
+正直に書く。これは眼球追跡ではなく頭の向きである。麺の選択は AbsoluteOrientationSensor の yaw を読み（±0.35 で切替、まっすぐで再武装）、うなずきは onHeadGesture('nod')。センサーが使えないときはスワイプで選び、センサー読取失敗は E7001 を出す。麺と値段は内蔵の見本で、券売機の表示が正しい。注文は記録のみで、券売機への送信はしない。
+
+## 方向と排他の哲学
+
+この作品で方向は丼の縁を回ることだ。トッピングは縁の外で順番を待ち、確認されたものだけがスープの中へ落ちる。排他性は両手が荷物と傘に縛られた券売機の前、その一分間にある。手が空いていれば券売機を直接押せばよく、手が縛られているとき、頭の向きとうなずきは他のどんな入力も代われない注文の手段になる。
 
 ## 機能
 
-ラーメン屋の券売機の前で、両手に荷物と傘を持ったまま、頭の向きで麺を選び、うなずきでトッピングを一つずつ確認し、注文票を声で読み上げる。
-
-## シーン
-
-ラーメン屋の券売機の前で、両手に荷物と傘を持った人が、眼鏡だけで麺を選び、トッピングを確認して注文を終える。
-
-## 方向構成
-
-日本在地 × 注意力（注文票の確認）× 指向性（頭の向きで麺を選ぶ）。指向性は麺の選択を担い、注意力はトッピングの逐項確認を担う。
-
-## 眼鏡だけの能力
-
-視線と頭の向きの連動＋両手がふさがったときのうなずき確認：荷物と傘で両手がふさがっていても、頭を向けるだけで麺が選べ、うなずくだけでトッピングが確認できる。接線：pages/index/index.ink の _startSensor（AbsoluteOrientationSensor、存在性ガード）と _onYaw（±0.35 で麺を切替、まっすぐで再武装）＋ onHeadGesture('nod') が primaryTap と同じ確認。センサーが使えないときはボタンで選べ、センサー読取失敗は E7001 を出す。
-
-## 正直な境界
-
-- 麺と値段は内蔵の見本で、券売機の表示が正しい。
-- 注文は記録のみで、券売機への送信はしない。
-- センサーが使えないときはボタンで選ぶ。注文記録は 4 つのトッピングを全部確認したときだけ付く。
+麺六種（醤油、塩、味噌、豚骨、担々麺、つけ麺）が丼の真上図として並び、選んだ丼が真ん中で大きくなる。スープの表情は麺ごとに違う：醤油の油の点、塩の澄んだ同心円、味噌の粒、豚骨の泡、担々の辛みの点、つけ麺のつけ汁の小鉢。注文票の記録も選択の輪の最後にある。確認画面では四つのトッピング（煮卵、チャーシュー増し、ねぎ増し、のり）が丼の縁を回り、うなずくたびに一つずつスープへ落ち、スープの水位の弧が進む。四つ終えたら注文を記録し、記録画面では注文票の束になる。
 
 ## ページ
 
-| ページ | ページ |
+| ページ | 役割 |
 |---|---|
-| pages/index | 麺 6 種の一覧、頭の向きで選ぶ |
-| pages/confirm | 選んだ麺とトッピング 4 つをうなずきで逐項確認し、注文を記録 |
-| pages/record | 最近 6 件の注文記録と合計 |
+| pages/index | 丼の真上図で麺を選ぶ、選んだ丼が真ん中で拡大 |
+| pages/confirm | トッピングが縁を回り、確認ごとにスープへ落ちる |
+| pages/record | 注文票の束として残る注文記録 |
+
+三ページとも 480×352 のキャンバスに直接描いた画面である。
 
 ## 内容集
 
-麺 6 種（醤油／塩／味噌／豚骨／担々麺／つけ麺）×トッピング 4 つ（煮卵／チャーシュー増し／ねぎ増し／のり）。注文記録は実数で数える。
+麺 6 種 × トッピング 4 つ。注文記録は実数で数える。
 
 ## セッションをまたぐ保存
 
@@ -52,10 +57,15 @@ https://github.com/sakai55/rokid/tree/agent-ramen-order
 
 ## ジェスチャー対応
 
+| ジェスチャー | キー | 役割 |
+|---|---|---|
 | 単指タップ | Enter | 主確認（麺の選択・トッピングの確認） |
-| 上下スワイプ | ArrowUp / ArrowDown | 麺の選択切替 |
+| 上下スワイプ | ArrowUp / ArrowDown | 焦点移動：麺の選択、動作ラベル間の移動 |
+| 頭の向き | 頭の向き yaw | 麺の切替 |
 | うなずき | onHeadGesture('nod') | 主確認と同じ |
-| ダブルタップ | Backspace | 戻る |
+| ダブルタップ | Backspace | 前のページへ、一層だけ戻る |
+
+スワイプは焦点だけを移し、実行は単指タップとうなずきだけが認められる。キー入力は keydown と keyup の対応帳簿を使う：keydown が実行して帳簿に付け、対応する keyup は長押しの長さによらず捨てる。対応のない keyup（シミュレータのスワイプは keyup だけを送る）はそのまま焦点を移す。画面のラベルはボタンではない view なので、スワイプが誤って実行させることはない。
 
 ## エラーコード
 
@@ -67,42 +77,51 @@ https://github.com/sakai55/rokid/tree/agent-ramen-order
 
 失敗したときは画面に裸のコードを出し、lastError にコード・slug・バージョン・原文を残す。
 
+## 正直な境界
+
+- 麺と値段は内蔵の見本で、券売機の表示が正しい。
+- 注文は記録のみで、券売機への送信はしない。
+- センサーが使えないときはスワイプで選ぶ。注文記録は 4 つのトッピングを全部確認したときだけ付く。
+
 ## プレビュー画像
 
-![preview-ramen-order-index.png](../../screenshots/ramen-order/preview-ramen-order-index.png)
-![preview-ramen-order-confirm.png](../../screenshots/ramen-order/preview-ramen-order-confirm.png)
-![preview-ramen-order-confirm-s2.png](../../screenshots/ramen-order/preview-ramen-order-confirm-s2.png)
-![preview-ramen-order-record.png](../../screenshots/ramen-order/preview-ramen-order-record.png)
+![丼の真上図：醤油ラーメンが真ん中で拡大](../../screenshots/ramen-order/preview-ramen-order-index.png)
+![頭を向けて味噌ラーメンを選んだところ](../../screenshots/ramen-order/preview-ramen-order-index-s2.png)
+![確認画面：トッピングが丼の縁で順番を待つ](../../screenshots/ramen-order/preview-ramen-order-confirm.png)
+![二つ確認したところ：煮卵とチャーシューがスープの中](../../screenshots/ramen-order/preview-ramen-order-confirm-s2.png)
+![記録画面：注文票の束](../../screenshots/ramen-order/preview-ramen-order-record.png)
 
 ## 提審資料
 
 ### Feature Description
 
-ラーメン屋の券売機の前で、両手に荷物と傘を持ったまま、頭の向きで麺を選び、うなずきでトッピングを一つずつ確認し、注文票を声で読み上げる。
+ラーメン屋の券売機の前で、両手に荷物と傘を持ったまま、頭の向きで麺を選び、うなずきでトッピングを一つずつ確認し、注文票を声で読み上げます。画面は丼の真上から見た図で、トッピングは確認するたびにスープへ落ち、スープの水位が注文の進み具合になります。
 
 ### Opening Message
 
-券売機の前で両手がふさがっていても大丈夫。頭を向けて麺を選び、うなずいてトッピングを確認しよう。
+ラーメン注文です。頭を向けて麺を選び、うなずくとトッピングが一つずつスープに入ります。両手がふさがっていても注文を終えられます。
 
 ### Preview Media
 
 [preview-ramen-order-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/ramen-order/preview-ramen-order-video.mp4)
 ![preview-ramen-order-index.png](../../screenshots/ramen-order/preview-ramen-order-index.png)
-![preview-ramen-order-confirm.png](../../screenshots/ramen-order/preview-ramen-order-confirm.png)
+![preview-ramen-order-confirm-s2.png](../../screenshots/ramen-order/preview-ramen-order-confirm-s2.png)
 ![preview-ramen-order-record.png](../../screenshots/ramen-order/preview-ramen-order-record.png)
+
+合計 4 ファイル（動画 1 本、画像 3 枚）。動画はプレビューで麺を選びトッピングを確認する実際の流れの録画である。
 
 ### Change Log
 
-- Features：初版機能は上記の通り。
-- Improvements：なし。
+- Features added：麺6種の頭向き選択、トッピング4つのうなずき確認、注文記録と読み上げ。
+- Improvements：1.1.0 で三ページともキャンバス描画に描き直した。丼の真上図とスープへ落ちるトッピング、水位の弧。キー入力に keyup 対応帳簿を入れ、シミュレータのスワイプで焦点が移り、長押しを離しても二度実行されない。
 - Fixes：なし。
 
 ## デバイス試験情報
 
-| 項目 | 内容 |
+| 項目 | 値 |
 |---|---|
 | Studio 名 | 未記入 |
-| Version / Build | 未記入 |
+| Version / Build | 1.1.0 |
 | App Category | 未記入 |
 | Intent Description | 未記入 |
 | Agent ID | 未記入 |

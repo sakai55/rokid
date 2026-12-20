@@ -1,11 +1,13 @@
 <script def>
 {
-  "title": "单手开物"
+  "title": "单手开物",
+  "navigationBarTitleText": "单手开物"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
 
 // CC20 one-hand-open - index: item list, each with a one-line single-hand premise
 const KEY = "oneHandOpenV1";
@@ -18,68 +20,50 @@ const GUIDE = "步骤是单手重构的通用做法, 锋利或烫手物品先停
 export default {
   data: { status: '', big: '', r0: '', r1: '', r2: '', r3: '', r4: '', r5: '', detail: '', guide: '', evt: 'EVT: ready' },
 
-  onLoad() { try { this.enableWorldAwareness(); } catch (e) {} var st = this._load(); this._idx = (typeof st.selected === 'number') ? st.selected % ITEMS.length : 0; this._recompute(); },
+  onLoad() { this._focus = 0; try { this.enableWorldAwareness(); } catch (e) {} var st = this._load(); this._idx = (typeof st.selected === 'number') ? st.selected % ITEMS.length : 0; this._recompute(); },
   onShow() { this._recompute(); },
-  _recompute() { var st = this._load(); var d = {}; d.status = STATUS; var i; for (i = 0; i < ITEMS.length; i++) { d['r' + i] = ((i === this._idx ? '▶ ' : '· ') + ITEMS[i].name + ' — ' + ITEMS[i].premise); } d.big = ITEMS[this._idx].name; d.detail = '已选: ' + ITEMS[this._idx].name + ' · ' + ITEMS[this._idx].premise + ' · 完成记录 ' + (st.logs ? st.logs.length : 0) + ' 条'; d.guide = GUIDE; d.evt = 'EVT: ' + ITEMS[this._idx].name; this.setData(d); },
-  nextTap() { this._idx = (this._idx + 1) % ITEMS.length; this._saveSel(); this._recompute(); },
-  prevTap() { this._idx = (this._idx + ITEMS.length - 1) % ITEMS.length; this._saveSel(); this._recompute(); },
-  _saveSel() { var st = this._load(); st.selected = this._idx; this._save(st); },
+  onReady() { this._draw(); },
+  _recompute() { if (this._idx === 6) { var _st6 = this._load(); var _d6 = {}; _d6.status = "看完成记录"; var _i6; for (_i6 = 0; _i6 < 6; _i6++) { _d6['r' + _i6] = ''; } _d6.big = "完成记录"; _d6.detail = "点头进入完成记录"; _d6.guide = "滑动回到物品"; _d6.evt = 'EVT: record-entry'; this.setData(_d6); this._d = _d6; this._draw(); return; } var st = this._load(); var d = {}; d.status = STATUS; var i; for (i = 0; i < ITEMS.length; i++) { d['r' + i] = ((i === this._idx ? '▶ ' : '· ') + ITEMS[i].name + ' — ' + ITEMS[i].premise); } d.big = ITEMS[this._idx].name; d.detail = '已选: ' + ITEMS[this._idx].name + ' · ' + ITEMS[this._idx].premise + ' · 完成记录 ' + (st.logs ? st.logs.length : 0) + ' 条'; d.guide = GUIDE; d.evt = 'EVT: ' + ITEMS[this._idx].name; this.setData(d); this._d = d; this._draw(); },
+  nextTap() { this._idx = (this._idx + 1) % 7; this._saveSel(); this._recompute(); },
+  prevTap() { this._idx = (this._idx + 6) % 7; this._saveSel(); this._recompute(); },
+  _saveSel() { if (this._idx > 5) return; var st = this._load(); st.selected = this._idx; this._save(st); },
   sub0Tap() { this._saveSel(); this._nav('/pages/check/index'); },
   sub1Tap() { this._saveSel(); this._nav('/pages/record/index'); },
-  primaryTap() { this.sub0Tap(); },
-  speakTap() { this._speak('已选' + ITEMS[this._idx].name + ', ' + ITEMS[this._idx].premise); },
+  primaryTap() { if (this._idx === 6) this.sub1Tap(); else this.sub0Tap(); },
+  speakTap() { if (this._idx === 6) { this._speak('完成记录'); return; } this._speak('已选' + ITEMS[this._idx].name + ', ' + ITEMS[this._idx].premise); },
   backTap() { this._back(); },
 
   _rawLoad() { try { var v = wx.getStorageSync(KEY); if (v) return (typeof v === 'string') ? JSON.parse(v) : v; } catch (e) {} return null; },
   _load() { try { var v = wx.getStorageSync(KEY); if (v) return (typeof v === 'string') ? JSON.parse(v) : v; } catch (e) { this._fail('E5002', 'storage read'); } return DEF; },
   _save(st) { try { wx.setStorageSync(KEY, st); } catch (e) { this._fail('E5001', 'storage write'); } },
-  _fail(code, orig) { try { var st = this._rawLoad() || DEF; st.lastError = { code: code, slug: SLUG, version: '1.0.0', orig: String(orig).slice(0, 60) }; try { wx.setStorageSync(KEY, st); } catch (e2) {} } catch (e) {} this.setData({ evt: code + ' ' + String(orig).slice(0, 40) }); },
+  _fail(code, orig) { try { var st = this._rawLoad() || DEF; st.lastError = { code: code, slug: SLUG, version: '1.1.0', orig: String(orig).slice(0, 60) }; try { wx.setStorageSync(KEY, st); } catch (e2) {} } catch (e) {} this._err = code; this.setData({ evt: code + ' ' + String(orig).slice(0, 40) }); },
   _speak(text) { try { if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return false; speechSynthesis.speak(new SpeechSynthesisUtterance(text), 'immediate'); return true; } catch (e) { this._fail('E3005', 'speak'); return false; } },
   _nav(url) { try { wx.navigateTo({ url: url }); } catch (e) { this._fail('E8001', 'navigate'); } },
   _back() { try { wx.navigateBack(); } catch (e) { this._fail('E8001', 'back'); } },
+  _draw() { var ctx = L.canvas(this, 'cv'); if (ctx) L.drawScene(ctx, 'index', this); },
+  _swipe(dir) { if (dir > 0) this.nextTap(); else this.prevTap(); },
+  _enter() { this.primaryTap(); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
-  onKeyDown(event) { var key = event.key; if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.primaryTap(); return; } if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; } if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { event.preventDefault(); this.backTap(); return; } },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(event.key) >= 0) event.preventDefault(); },
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) { if (event && typeof event.preventDefault === 'function') event.preventDefault(); this._key(event, 'up'); },
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this._enter(); return; } if (key === 'ArrowUp') { this._swipe(-1); return; } if (key === 'ArrowDown') { this._swipe(1); return; } if (key === 'Backspace') { this.backTap(); return; } },
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="band">单手开物</div>
-    <div class="status">{{ status }}</div>
-    <div class="big">{{ big }}</div>
-    <div class="rows">
-    <div class="rrow">{{ r0 }}</div>
-    <div class="rrow">{{ r1 }}</div>
-    <div class="rrow">{{ r2 }}</div>
-    <div class="rrow">{{ r3 }}</div>
-    <div class="rrow">{{ r4 }}</div>
-    <div class="rrow">{{ r5 }}</div>
-    </div>
-    <div class="detail">{{ detail }}</div>
-    <div class="guide">{{ guide }}</div>
-    <div class="btnrow">
-      <button class="btn main" bindtap="sub0Tap">看单手步骤</button>
-      <button class="btn" bindtap="sub1Tap">完成记录</button>
-      <button class="btn" bindtap="nextTap">下一件</button>
-      <button class="btn" bindtap="speakTap">语音提示</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <canvas id="cv" width="480" height="352" class="cv"></canvas>
+    <view class="btnrow"><view class="btn main" bindtap="sub0Tap">看单手步骤</view><view class="btn" bindtap="sub1Tap">完成记录</view><view class="btn" bindtap="nextTap">下一件</view><view class="btn" bindtap="speakTap">语音提示</view></view>
+    <text class="foot">{{ evt }}</text>
+  </view>
+</page>
 
 <style>
-.page{width:480px;height:352px;background-color:#000000;padding:10px 14px;box-sizing:border-box;position:relative;}
-.status{color:#7dff9e;font-size:11px;margin-top:6px;white-space:nowrap;overflow:hidden;}
-.big{color:#7dff9e;font-size:22px;font-weight:bold;margin-top:8px;text-align:center;white-space:nowrap;overflow:hidden;}
-.rows{margin-top:6px;}
-.rrow{color:#7dff9e;font-size:14px;line-height:21px;white-space:nowrap;overflow:hidden;}
-.detail{color:#40ff5e;font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;}
-.guide{color:rgba(64,255,94,0.7);font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;}
-.btnrow{display:flex;flex-direction:row;margin-top:8px;}
+.page{width:480px;height:352px;background-color:#020d05;position:relative;box-sizing:border-box;}
+.cv{position:absolute;left:0;top:0;width:480px;height:352px;background-color:#020d05;}
+.btnrow{position:absolute;left:14px;top:312px;width:452px;display:flex;flex-direction:row;}
+.btn{flex:1;margin-right:6px;background-color:rgba(13,51,23,0.88);color:#7dff9e;border:1px solid rgba(64,255,94,0.55);border-radius:14px;font-size:12px;padding:6px 0;text-align:center;}
 .btnrow .btn:last-child{margin-right:0;}
-.foot{position:absolute;left:14px;top:330px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
-.band{background-color:#0a3d33;color:#7dff9e;font-size:19px;font-weight:bold;padding:7px 10px;border-bottom:3px solid #40ff5e;}
-.btn{flex:1;margin-right:8px;background-color:#0d4d3d;color:#7dff9e;border:1px solid #40ff5e;border-radius:14px;font-size:14px;padding:8px 0;text-align:center;}
-.btn.main{background-color:#1a7a5e;color:#7dff9e;font-weight:bold;}
+.btn.main{background-color:rgba(29,107,51,0.92);font-weight:bold;border-color:#40ff5e;}
+.foot{position:absolute;left:14px;top:340px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
