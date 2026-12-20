@@ -35,7 +35,7 @@ https://github.com/sakai55/rokid/tree/agent-sound-compass
 
 截图统一存放于仓库根目录 `screenshots/sound-compass/`。
 
-v1.1.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说里
+v1.2.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说里
 的图形一致）：佩戴者在方位环中心，响度按方向以波纹弧抵达，
 扫描扇区随转头移动，结果态最响方向定格为波纹声源 + 转回箭头。
 以下四张为本地预览渲染（预览主机无麦克风/朝向传感器，扫描
@@ -45,7 +45,7 @@ v1.1.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 
 ![错误态（预览主机无朝向传感器点 SCAN，如实拒绝并大字显示裸码 E7001，不编造方向）](../screenshots/sound-compass/preview-sound-compass-error.png)
 
-![DEMO 扫描中（扫描扇区随合成朝向转到 210°，已扫方位的响度波纹在环上累积，峰值簇在右下，43/72 桶）](../screenshots/sound-compass/preview-sound-compass-scanning.png)
+![DEMO 扫描中（扫描扇区随合成朝向转到 210°，已扫方位的响度波纹在环上累积，峰值簇在右下，44/72 桶）](../screenshots/sound-compass/preview-sound-compass-scanning.png)
 
 ![DEMO 结果态（72/72 桶，峰值 142° 定格为波纹声源 + 指向箭头 + 转回弧，右侧 RIGHT-BACK 142° — turn around right 与 TOP3 电平条）](../screenshots/sound-compass/preview-sound-compass-result.png)
 
@@ -76,7 +76,7 @@ v1.1.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
   取最高桶为最响方向，相对你**当前**朝向算相对角，配转回
   弧、转身提示与 TOP3 电平条。你继续转头，相对角实时
   更新 — 转到 |相对角| ≤ 15° 时高亮「AHEAD」。
-- **方位波纹图界面（v1.1.0）**：整屏是一张 canvas 绘制图，
+- **方位波纹图界面（v1.1.0 引入，v1.2.0 沿用）**：整屏是一张 canvas 绘制图，
   不是框加字。方位环刻度（0° 在上、顺时针）+ 距离环，中心
   是佩戴者头部图腾（鼻向 = 当前朝向、双耳点）；每个已扫桶
   按响度在对应方位画回波弧（越响越靠外、越亮、回波越多），
@@ -93,7 +93,8 @@ v1.1.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 
 1. 待机：方位波纹图 + 头部朝向与来源（SENSOR / DEMO / NONE）；
    常驻一行 COARSE 说明
-2. SCAN：点 SCAN（或 Enter）→ 先查朝向：无朝向（SRC NONE）
+2. SCAN：点 SCAN（或焦点在 SCAN 时按 Enter，默认焦点即 SCAN；
+   滑动移焦点，见「手势映射」）→ 先查朝向：无朝向（SRC NONE）
    如实拒绝并说明原因；再查麦克风与 Web Audio，不可用
    FAIL 写明裸码 → 开麦扫描，慢慢转一圈（建议转满 360°），
    扫描扇区随头移动、波纹按方位累积，右侧显示剩余秒数、
@@ -102,11 +103,13 @@ v1.1.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 3. 结果：峰值定格为波纹声源 + 指向箭头 + 转回弧，右侧
    「RIGHT-BACK 142° — turn around right」式提示 + TOP3
    电平条；转头时相对角实时变化，转回去对上 AHEAD 高亮
-4. SPEAK：朗读最近结果（点头亦可）；CLEAR 清空桶与结果
+4. SPEAK：朗读最近结果（点头亦可）；CLEAR 清空桶与结果并退出 DEMO、把朝向交还真实传感器（真实 SCAN 前也会先退出 DEMO，绝不用合成朝向给真实响度记账）。峰值电平 <3（太安静）时不报方向、明说 too quiet；覆盖 <24 桶（转得太窄）时标注 narrow turn，结果只在扫过的弧内成立
 5. DEMO：合成一次完整转头 — 朝向 0°→355°，电平剖面为
    140° 高斯峰 + 噪声底，填满 72 桶后停在朝向 0° 走正常
    结果路径（峰值桶 142°、相对角 +142°），无麦克风无
-   传感器也能完整演示
+   传感器也能完整演示。Studio Simulator 里 bindtap 不触发、
+   滑动只送 keyup：滑动两次把焦点移到 DEMO 再按 Enter 即可
+   走完 DEMO（v1.2.1 起，见「手势映射」）
 
 > 诚实说明：这是粗略的电平扫描，不是精密测向。它回答的是
 > 「你转这一圈里哪个朝向最响」，精度只有 5° 桶级。房间
@@ -122,24 +125,39 @@ v1.1.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 | RECORD_AUDIO | SCAN 时开麦测响度：`getUserMedia` 全向模式 + `AnalyserNode` 实时算 RMS；只算电平数值，不录音、不保存、不上传 |
 
 朝向传感器在 AIUI 里不需要单独的权限声明。扫描的桶数据只
-留在内存里，页面关掉即消失。
+留在内存里，页面关掉即消失；唯一落盘的是失败时的
+`lastError`（裸码 + slug + 版本 + 原文截断，wx 存储），
+供事后报障，不含音频。
 
 ## 手势映射
 
 | 镜腿触控板手势 | 键 | 动作 |
 |---|---|---|
-| 单指单击 | Enter / GlobalHook | SCAN 开始 / STOP 停止（扫描中） |
-| 单指滑动 | ArrowUp / ArrowDown | 不翻页 — 提示转头，扫描扇区随头移动 |
+| 单指滑动 | ArrowDown / ArrowUp | 焦点在 SCAN / STOP / DEMO / SPEAK / CLEAR 间移动（环绕，高亮显示） |
+| 单指单击 | Enter / GlobalHook | 执行当前焦点项（默认焦点 SCAN；扫描/DEMO 运行中焦点自动落 STOP，结果出来后落 SPEAK，单击开始/停止的习惯不变） |
 | 双指双击 | Backspace | 返回（宿主处理关闭） |
 | 头部稳定点头 | —（head gesture nod） | 有结果时朗读结果（SPEAK） |
 
 按钮 SCAN / STOP / DEMO / SPEAK / CLEAR 与上表等价，预览
 点击与真机触控板走同一组处理函数。
 
+**Simulator 按键事实（实测，v1.2.1 修复）**：Studio Simulator
+里滑动只送 `keyup`、不送 `keydown`，且 `bindtap` 不触发；
+Enter 可用；无朝向时点 SCAN 如实报 E7001（预期行为，不是
+故障）。修复前按键只听 keydown，DEMO 在 Simulator 里走不到。
+v1.2.1 起 keydown 与 keyup 进同一处理函数：keydown 动作并
+记时，3 秒内配对的 keyup 视为同一次按压吞掉（真机单击/滑动
+只动作一次，不双触发；长按自动重复的 keydown 也不重复
+动作），无配对的 keyup（Simulator 滑动）直接动作。于是
+Simulator 里滑动两次把焦点移到 DEMO、按 Enter 即可走完
+DEMO 全流程；真机手势语义不变（默认 SCAN、运行中 STOP）。
+
 ## 错误码
 
 全舰队统一裸码 `E<4位>`（登记处：仓库根 `ERROR-CODES.md`），
-屏显与事件行只用裸码，原文截断附在事件行。本台用到：
+屏显与事件行只用裸码，原文截断附在事件行，并以
+`{code, slug, version, orig}` 写入 wx 存储 `sound-compass:lastError`
+（写入失败静默，错误处理不制造新错误）。本台用到：
 
 | 码 | 含义 | 触发点 |
 |---|---|---|
@@ -165,15 +183,24 @@ cd ~/workspace/rokid/git-rokid/directional/sound-compass
 路线：preview.html 的 importmap 换成本地 `/ink/index.js`
 （Ink 0.22.0，与 preview 生成版本一致），放
 `preview-tools/www-sc/`，`server-sc.js` 在 8913 端口服务，
-`shot-sc-v11.js` 依次截待机 / 点 SCAN 的 E7001 错误态 /
-点 DEMO 扫描中（扇区 210°、43/72 桶）/ DEMO 结果态四张，
-存仓库根 `screenshots/sound-compass/`。
+脚本依次截待机 / 点 SCAN 的 E7001 错误态 /
+点 DEMO 扫描中（扇区 215°、44/72 桶）/ DEMO 结果态四张，
+并验 SPEAK 事件行与 CLEAR 后朝向回 NONE，存仓库根
+`screenshots/sound-compass/`。15 秒提审视频同路线脚本驱动
+录制（待机 → SCAN 如实拒绝 E7001 → DEMO 合成扫描 →
+RIGHT-BACK 142° 结果；预览定时器在录制下被拖慢，录后
+等速压缩至 15.0 秒，如实标注，不冒充真机录屏）：
+[preview-sound-compass-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/sound-compass/preview-sound-compass-video.mp4)
+（960×704、H.264、约 0.57 MB）。提审 icon 为 Spatial Joy
+五件统一视觉的 v2 图标 `icons/sound-compass.png`（1024×1024）。
 
 ## 真机测试（海外版 · 云端下发 · Path 1）
 
 1. 推到 GitHub 后，Global AIUI Studio（aiui-global.rokid.com，en-US）用
    分支导入：`https://github.com/sakai55/rokid/tree/agent-sound-compass`
-   （该分支根目录即本 Agent 文件）
+   （该分支根目录即本 Agent 文件）。**导入后须把同名 Draft
+   改名为 Sound Compass 再继续**（打包/提审前先改名，避免
+   与已有同名 Draft 认错）
 2. Studio 的 **Device Debug** 页签填 Basic Information，在 AIX Packaging
    点 **Repackage and Save**，确认顶部出现绿色
    **● Debug version ready — Ready for device debugging**
@@ -188,12 +215,12 @@ cd ~/workspace/rokid/git-rokid/directional/sound-compass
 
 | 项目 | 值 |
 |---|---|
-| Agent Name（Studio） | 待导入后回填 |
-| Version（Build） | 1.1.0（待导入后回填） |
+| Agent Name（Studio） | Sound Compass（13 字符；Studio 同名 Draft 导入后须改名为 Sound Compass，改名后再打包/提审） |
+| Version（Build） | 1.2.1（待导入后回填） |
 | App Category | 待导入后回填 |
-| Intent Description | 待导入后回填 |
+| Intent Description | 拟填：Find which direction a sound came from by turning your head（导入后回填确认） |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 约 23.1 KB（本地打包 `aix/sound-compass.aix`，v1.1.0） |
+| AIX Package Size | 约 27.7 KB（本地打包 `aix/sound-compass.aix`，v1.2.1） |
 | 状态 | 本地完成，待导入 Studio |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
@@ -202,6 +229,17 @@ cd ~/workspace/rokid/git-rokid/directional/sound-compass
 
 **已验证**
 
+- v1.2.1 按键修复（本地逻辑模拟）：提取 `<script setup>` 在
+  Node 里以桩件驱动同一份页面代码，断言全过 — Simulator
+  路径（滑动只有孤儿 keyup）：ArrowDown keyup ×2 焦点
+  SCAN→STOP→DEMO，Enter 启动 DEMO、焦点自动落 STOP，扫满
+  峰值 142° 后焦点落 SPEAK，滑动到 CLEAR 执行清空、焦点回
+  SCAN；DEMO 中途 Enter 停止、焦点回 DEMO。真机路径
+  （keydown+keyup 配对）：配对滑动只移一格焦点、配对 Enter
+  只执行一次（SPEAK 计数 =1）、长按 repeat keydown 不重复
+  动作、ArrowUp 环绕 SCAN→CLEAR、GlobalHook 与 Enter 配对
+  去重；无朝向 Enter 执行 SCAN 如实 E7001、焦点留 SCAN。
+  `aix check` 0 诊断，重新 pack `aix/sound-compass.aix`。
 - 静态检查：`aix check` 0 诊断（def 中 title 与
   navigationBarTitleText 并存，无 AIX050）；app.json /
   package.json / `<script def>` JSON 解析通过；`<script setup>`
@@ -216,22 +254,29 @@ cd ~/workspace/rokid/git-rokid/directional/sound-compass
   朝向 200° → −58° LEFT-FRONT；跨 0° 环绕用例（峰 350°/
   朝向 10° → −20°；峰 10°/朝向 350° → +20°）正确；
   TOP3 为 142/147/137 的峰值平台，与预览渲染逐字一致。
-- 打包：`aix pack` 成功（20.31 KB）；`aix list` 核对包内含
+- 打包：`aix pack` 成功（v1.2.0，约 25.0 KB）；`aix list` 核对包内含
   README.md、AGENTS.md、app.js、app.json、package.json、
   pages/index/index.ink（artifacts/ 已被 .aixignore 排除）。
-- 预览渲染（v1.1.0）：aix preview + 本地 Ink 0.22.0 +
+- 预览渲染（v1.2.0）：aix preview + 本地 Ink 0.22.0 +
   puppeteer 截图四张并逐张读图验证：待机态方位波纹图完整
   渲染（朝向 SRC NONE 如实标注、COARSE 行常驻）；点 SCAN
   如实拒绝、大字裸码 E7001；DEMO 扫描中扇区随合成朝向
-  转动、波纹按方位累积（43/72 桶时峰值簇已在右下成形）；
+  转动、波纹按方位累积（44/72 桶、HEAD 215° 时峰值簇已在右下成形）；
+  SPEAK 点击后事件行显示中文朗读文本；CLEAR 后朝向回
+  NONE（DEMO 已退出、合成朝向不再冒充）；
   DEMO 扫满 72/72 桶进入结果态：峰值 142° 波纹声源 +
   指向箭头 + 转回弧、「RIGHT-BACK 142° — turn around
   right」、TOP3 142°95 / 147°94 / 137°93，与 Node 验算
   一致。预览无麦克风/传感器，扫描与结果均走 DEMO 合成
-  路径并在界面标注 DEMO。
+  路径并在界面标注 DEMO。15 秒视频 ffprobe 实测
+  duration=15.000 s、960×704、H.264，抽帧核对
+  待机/E7001/扫描/结果四段齐全。
 
 **未验证**
 
+- v1.2.1 修复后 Studio Simulator 实机复测（滑动移焦点到
+  DEMO、Enter 走完 DEMO）与真机手势复测待跑；本地只验了
+  同一份页面代码的逻辑模拟与 aix check/pack。
 - 真机 AbsoluteOrientationSensor 朝向读数的精度与零点参考
   （扫描中转头速度与传感器约 5Hz 读数的配合未在真机测；
   转得太快桶会漏采）。
@@ -248,6 +293,9 @@ cd ~/workspace/rokid/git-rokid/directional/sound-compass
 
 > Global AIUI Studio → Submit 页签的 Review Information 逐项对应下面四段，
 > 提交时整段复制。每次提交前重新确认 Preview Media。
+>
+> **提审注明：Studio 同名 Draft 导入后须改名为 Sound Compass，
+> 改名确认无误后再打包/提审，避免认错 Draft。**
 
 ### Feature Description
 
@@ -257,20 +305,50 @@ Sound Compass helps you find where a sound came from - running water, a kettle, 
 
 Hi, I'm **Sound Compass** - I listen while you turn, then point you at the loudest direction.
 
-Tap **SCAN** and turn slowly in a full circle: for up to 20 seconds I bucket the loudness by your head heading (tap **STOP** to finish early). I then show an arrow and **SPEAK** the result, like *right-back, about 140 degrees*, plus the top 3 directions. No mic or sensor handy? Tap **DEMO** for a synthetic sweep with its peak built at 140 degrees.
+Tap **SCAN** and turn slowly in a full circle: for up to 20 seconds I bucket the loudness by your head heading (tap **STOP** to finish early). I then show an arrow and **SPEAK** the result, like *right-back, about 140 degrees*, plus the top 3 directions. Swipe moves focus; Enter runs it. No mic or sensor handy? Swipe to **DEMO**, press Enter for a synthetic sweep with its peak built at 140 degrees.
 
 ### Preview Media
 
 提交要求：3–5 个 JPG/PNG 图片或 MP4 视频，至少含 1 张图和 1 个视频，每次提交前重新确认。
 
-- Image 1：`screenshots/sound-compass/preview-sound-compass-index.png`（v1.1.0 方位波纹图待机态：未扫描、朝向 SRC NONE 如实标注、COARSE 说明行）
-- Image 2：`screenshots/sound-compass/preview-sound-compass-scanning.png`（DEMO 扫描中：扇区随头转动、波纹按方位累积、43/72 桶）
+- Image 1：`screenshots/sound-compass/preview-sound-compass-index.png`（v1.2.0 方位波纹图待机态：未扫描、朝向 SRC NONE 如实标注、COARSE 说明行）
+- Image 2：`screenshots/sound-compass/preview-sound-compass-scanning.png`（DEMO 扫描中：扇区随头转动、波纹按方位累积、44/72 桶）
 - Image 3：`screenshots/sound-compass/preview-sound-compass-result.png`（DEMO 结果态：72/72 桶、峰值 142° 波纹声源 + 指向箭头、RIGHT-BACK 142° 与 TOP3）
 - Image 4：`screenshots/sound-compass/preview-sound-compass-error.png`（无朝向点 SCAN 如实拒绝，裸码 E7001）
-- Video：待真机补 — 真机录制「厨房开水龙头 → 门口 SCAN 转一圈 → 结果指向厨房 → SPEAK 朗读」全过程（MP4），录好后放 `screenshots/sound-compass/` 并更新此处
-- 状态：未齐（已有 4 张图；还需至少 1 个视频，总数控制在 3–5 个后才可提交）
+- Video：[preview-sound-compass-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/sound-compass/preview-sound-compass-video.mp4)（15.0 秒、960×704、H.264、约 0.57 MB；本地 preview 脚本驱动走查：待机 → SCAN 如实拒绝 E7001 → DEMO 合成扫描 → RIGHT-BACK 142° 结果，录后等速压缩至 15 秒。注：Spatial Joy 作品阶段另需眼镜自带录屏的真机视频，与本提审预览视频是两件，真机视频待真机轮补录）
+- 状态：齐（4 张图 + 1 个视频 = 5 个，含 ≥1 图 ≥1 视频；Feature Description 434 字符、Opening Message 496 字符，均 ≤500）
 
 ### Change Log
+
+#### Build 1.2.1
+
+**Features added**
+
+- Visible focus ring over SCAN / STOP / DEMO / SPEAK / CLEAR: swipe (ArrowUp/ArrowDown) moves the highlight, Enter runs the focused action. Focus defaults to SCAN, moves to STOP while a scan or DEMO runs, and to SPEAK when a result is ready, so tap-to-start / tap-to-stop on the glasses is unchanged.
+
+**Improvements**
+
+- None.
+
+**Fixes**
+
+- Studio Simulator input: measured there, a swipe sends only keyup (never keydown) and bindtap does not fire, so DEMO was unreachable in the Simulator. Keys now act on keydown and on an unpaired keyup through one handler; a keyup paired with its keydown within 3 seconds is swallowed as the same press, and held-key repeats never re-act, so one tap or swipe still acts exactly once on a real device. In the Simulator: swipe twice to focus DEMO, press Enter, and the full DEMO flow runs. A scan without a heading still refuses with E7001, as intended.
+
+#### Build 1.2.0
+
+**Features added**
+
+- Submission package completed: 15-second preview video (script-driven walkthrough of the live preview - standby, honest E7001 refusal without a heading, DEMO sweep, RIGHT-BACK 142-degree result; time-compressed to 15.0 s because the preview timers slow under recording, and labeled as such), refreshed full-flow screenshots, and the Spatial Joy unified icon at icons/sound-compass.png.
+
+**Improvements**
+
+- Leaving DEMO now hands heading back to the real sensor (CLEAR, stopping DEMO early, or starting a real SCAN all exit DEMO first), so a real scan can never bucket loudness under a stale synthetic heading.
+- A scan whose peak level is under 3 now reports "too quiet - no clear loudest" instead of crowning an arbitrary bucket; a scan covering fewer than 24 of 72 buckets is labeled a narrow turn whose result holds only within the scanned arc.
+- Failures persist lastError {code, slug, version, orig} in wx storage for later reporting; a failed write stays silent.
+
+**Fixes**
+
+- DEMO state previously never exited: after a DEMO run the orientation sensor stayed ignored and a following real SCAN would have used the synthetic heading. Fixed by the DEMO-exit paths above.
 
 #### Build 1.1.0
 

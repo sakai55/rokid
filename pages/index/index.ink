@@ -8,7 +8,13 @@
 <script setup>
 import wx from 'wx';
 
-// Sound Compass v1.1.0 — azimuth ripple map UI.
+// Sound Compass v1.2.1 — azimuth ripple map UI.
+// v1.2.1: keys act on keydown AND on an unpaired keyup (Studio
+// Simulator swipe sends keyup only, bindtap never fires there),
+// with paired keydown+keyup de-duplicated so a real-device tap or
+// swipe still acts exactly once. Swipe moves a visible focus over
+// SCAN/STOP/DEMO/SPEAK/CLEAR, Enter runs the focused action, so
+// DEMO is reachable in the Simulator (swipe, swipe, Enter).
 // The whole screen is one drawn picture, the same picture the
 // proposal uses to explain the agent: you at the centre of an
 // azimuth ring, loudness arriving as ripple arcs from the
@@ -42,11 +48,16 @@ var C_GHOST = 'rgba(64,255,94,0.10)';
 var C_BG = '#000000';
 var C_PANEL = '#03130a';
 
+// Focus ring over the five actions; swipe moves it, Enter runs it.
+var ACTIONS = ['SCAN', 'STOP', 'DEMO', 'SPEAK', 'CLEAR'];
+
 export default {
   data: {
     status: 'Tap SCAN, turn slowly in a circle',
     lastEvent: 'EVT: coarse scan - loudest while you turned, not a bearing',
-    busy: false
+    busy: false,
+    // Button classes; the focused action is drawn highlighted.
+    cls0: 'btn btn-focus', cls1: 'btn', cls2: 'btn', cls3: 'btn', cls4: 'btn'
   },
 
   onLoad() {
@@ -72,6 +83,8 @@ export default {
     this._phase = 0;           // ripple pulse phase for the result state
     this._pulseTimer = null;
     this._errCode = null;      // last bare error code shown on screen
+    this._focusIdx = 0;        // focused action, default SCAN
+    this._keyDownAt = {};      // code -> keydown time, for keyup de-dupe
     try { this.enableWorldAwareness(); } catch (e) { /* optional on preview host */ }
     this._startHeading();
     this._recompute();
@@ -117,26 +130,79 @@ export default {
     this.setData({ lastEvent: 'EVT: wakeup ' + ((event && event.keyword) || '') });
   },
 
-  // Gesture map (temple touchpad -> keys): tap = Enter (SCAN/STOP),
-  // swipe = ArrowUp/Down (turn your head instead), double-tap =
-  // Backspace (host back). Nod while steady = SPEAK.
-  onKeyDown(event) {
-    var code = event && event.code;
-    if (code === 'Enter' || code === 'GlobalHook') {
-      this.setData({ lastEvent: 'EVT: ' + code + ' confirm' });
-      if (this._scanning || this._demoTimer) this.stopTap(); else this.scanTap();
-    } else if (code === 'ArrowUp' || code === 'ArrowDown') {
-      this.setData({ lastEvent: 'EVT: turn your head - the scan follows it' });
+  // Gesture map (temple touchpad -> keys): swipe = ArrowUp/Down
+  // moves the focus over SCAN/STOP/DEMO/SPEAK/CLEAR, tap = Enter
+  // runs the focused action, double-tap = Backspace (host back).
+  // Default focus is SCAN and a running scan/DEMO moves focus to
+  // STOP, so tap-to-start / tap-to-stop is unchanged on device.
+  // Nod while steady = SPEAK.
+  //
+  // Simulator fact (measured): a Simulator swipe sends ONLY keyup,
+  // never keydown, and bindtap does not fire there at all — with
+  // keydown-only handling DEMO was unreachable in the Simulator.
+  // So both phases feed one handler: keydown acts and stamps the
+  // code; a keyup paired with that keydown (within 3s) is the same
+  // press and is swallowed, while an unpaired keyup (Simulator)
+  // acts. One physical tap/swipe = one action on every host.
+  onKeyDown(event) { this._onKey(event, 'down'); },
+
+  onKeyUp(event) { this._onKey(event, 'up'); },
+
+  _onKey(event, phase) {
+    var raw = event && (event.code || event.key);
+    if (!raw) return;
+    var code = raw === 'GlobalHook' ? 'Enter' : raw;
+    if (code !== 'Enter' && code !== 'ArrowUp' &&
+        code !== 'ArrowDown' && code !== 'Backspace') return;
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+    if (!this._keyDownAt) this._keyDownAt = {};
+    var now = Date.now();
+    if (phase === 'down') {
+      this._keyDownAt[code] = now;
+      if (event.repeat) return; // held key: stamp only, never re-act
+    } else {
+      var downAt = this._keyDownAt[code];
+      if (downAt && now - downAt <= 3000) {
+        delete this._keyDownAt[code];
+        return; // paired keyup: keydown already acted
+      }
+      // Unpaired keyup (Simulator swipe): fall through and act.
+    }
+    if (code === 'Enter') {
+      this._activateFocus();
+    } else if (code === 'ArrowDown') {
+      this._moveFocus(1);
+    } else if (code === 'ArrowUp') {
+      this._moveFocus(-1);
     } else if (code === 'Backspace') {
       this.setData({ lastEvent: 'EVT: Backspace back (host handles close)' });
     }
   },
 
-  onKeyUp(event) {
-    var code = event && event.code;
-    if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'Enter') {
-      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+  _setFocus(idx) {
+    this._focusIdx = ((idx % ACTIONS.length) + ACTIONS.length) % ACTIONS.length;
+    var d = {};
+    for (var i = 0; i < ACTIONS.length; i++) {
+      d['cls' + i] = 'btn' + (i === this._focusIdx ? ' btn-focus' : (i === 0 ? ' btn-main' : ''));
     }
+    this.setData(d);
+  },
+
+  _moveFocus(dir) {
+    this._setFocus((this._focusIdx || 0) + dir);
+    this.setData({
+      lastEvent: 'EVT: focus ' + ACTIONS[this._focusIdx] + ' - Enter runs it'
+    });
+  },
+
+  _activateFocus() {
+    var idx = this._focusIdx || 0;
+    this.setData({ lastEvent: 'EVT: Enter -> ' + ACTIONS[idx] });
+    if (idx === 0) this.scanTap();
+    else if (idx === 1) this.stopTap();
+    else if (idx === 2) this.demoTap();
+    else if (idx === 3) this.speakTap();
+    else this.clearTap();
   },
 
   _err(e) {
@@ -148,6 +214,12 @@ export default {
   // event line. Never throws, never invents a direction.
   _fail(code, detail) {
     this._errCode = code;
+    try {
+      wx.setStorageSync('sound-compass:lastError', {
+        code: code, slug: 'sound-compass', version: '1.2.1',
+        orig: String(detail || '').slice(0, 60)
+      });
+    } catch (e) { /* error handling must never create a new error */ }
     this.setData({
       busy: false,
       status: code + ' ' + (ERR_TXT[code] || ''),
@@ -289,10 +361,13 @@ export default {
 
   async scanTap() {
     if (this._scanning || this._demoTimer) {
-      this.setData({ lastEvent: 'EVT: scan already running - tap STOP' });
+      this._setFocus(1); // STOP, so the next Enter stops it
+      this.setData({ lastEvent: 'EVT: scan already running - Enter stops it' });
       return;
     }
     if (this.data.busy) return;
+    this._setFocus(0);
+    this._exitDemo(); // a real scan never runs on a synthetic heading
     // Honest refusal: a turn-scan is meaningless without a heading.
     if (!this._demo && (this._heading === null || this._headingSrc === 'NONE')) {
       this._fail(ERR.HEADING, 'SCAN refused - turn-scan requires the orientation sensor');
@@ -338,6 +413,7 @@ export default {
       this._lastSpeak = null;
       this._stopPulse();
       this._scanning = true;
+      this._setFocus(1); // STOP: tap-to-stop, as before focus existed
       this._scanLeft = 20;
       var self = this;
       this._scanTimer = setInterval(function () { self._sampleTick(); }, 100);
@@ -381,15 +457,17 @@ export default {
 
   stopTap() {
     if (this._demoTimer) {
-      this._stopDemo();
+      this._exitDemo();
+      this._setFocus(2); // DEMO, so Enter re-runs it fully
       this.setData({
-        status: 'DEMO stopped - tap DEMO to run it fully',
+        status: 'DEMO stopped - Enter re-runs DEMO fully',
         lastEvent: 'EVT: demo sweep stopped early'
       });
       this._recompute();
       return;
     }
     if (!this._scanning) {
+      this._setFocus(0);
       this.setData({ lastEvent: 'EVT: nothing scanning - SCAN or DEMO first' });
       return;
     }
@@ -419,7 +497,19 @@ export default {
     this._stopScan(false);
     var covered = this._covered();
     this._peak = this._peakPick();
+    if (this._peak && this._peak.level < 0.03) {
+      // Silence has no loudest direction; never crown bucket zero.
+      this._peak = null;
+      this._setFocus(0); // SCAN again
+      this.setData({
+        status: 'SCAN DONE: too quiet - no clear loudest',
+        lastEvent: 'EVT: peak level under 3 - sound too quiet or too short'
+      });
+      this._recompute();
+      return;
+    }
     if (!this._peak) {
+      this._setFocus(0); // SCAN again
       this.setData({
         status: 'SCAN DONE: no samples - turn while scanning',
         lastEvent: 'EVT: scan finished (' + why + ') - nothing captured'
@@ -427,9 +517,12 @@ export default {
       this._recompute();
       return;
     }
+    this._setFocus(3); // SPEAK: Enter (or a steady nod) reads it out
     this.setData({
-      status: 'SCAN DONE - peak from ' + covered + ' buckets',
-      lastEvent: 'EVT: loudest bucket ' + this._peak.deg + ' deg - turn back to it'
+      status: 'SCAN DONE - peak from ' + covered + ' buckets' +
+        (covered < 24 ? ' (narrow turn)' : ''),
+      lastEvent: 'EVT: loudest bucket ' + this._peak.deg + ' deg - turn back to it' +
+        (covered < 24 ? ' - only within the arc you scanned' : '')
     });
     this._startPulse();
     this._recompute();
@@ -442,9 +535,11 @@ export default {
   // buckets, then the normal RESULT path runs - no mic, no sensor.
   demoTap() {
     if (this._scanning || this._demoTimer) {
-      this.setData({ lastEvent: 'EVT: busy - tap STOP first' });
+      this._setFocus(1); // STOP first
+      this.setData({ lastEvent: 'EVT: busy - Enter stops it first' });
       return;
     }
+    this._setFocus(1); // STOP while the sweep runs
     this._demo = true;
     this._errCode = null;
     this._headingSrc = 'DEMO';
@@ -489,11 +584,26 @@ export default {
     if (this._demoTimer) { clearInterval(this._demoTimer); this._demoTimer = null; }
   },
 
+  // Leaving DEMO must hand heading back to the real sensor: without
+  // this, a later real SCAN would bucket loudness under the stale
+  // synthetic heading and the sensor would stay ignored forever.
+  _exitDemo() {
+    if (!this._demo) return;
+    this._stopDemo();
+    this._demo = false;
+    this._heading = null;
+    this._headingSrc = 'NONE';
+    this._startHeading();
+  },
+
   clearTap() {
     if (this._scanning || this._demoTimer) {
+      this._setFocus(1); // STOP first
       this.setData({ lastEvent: 'EVT: stop the scan before CLEAR' });
       return;
     }
+    this._setFocus(0); // back to SCAN
+    this._exitDemo();
     this._buckets = null;
     this._peak = null;
     this._lastSpeak = null;
@@ -837,12 +947,13 @@ export default {
     // permanent honesty line + version, on the drawing itself
     this._txt(ctx, 'COARSE: loudest while you turned', 14, H - 6,
       '9px monospace', C_DIM);
-    this._txt(ctx, 'v1.1.0', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
+    this._txt(ctx, 'v1.2.1', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
   },
 
   // ---------- speech ----------
 
   speakTap() {
+    this._setFocus(3);
     try {
       if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
         this._fail(ERR.RUNTIME, 'speechSynthesis n/a on this host');
@@ -874,11 +985,11 @@ export default {
     </view>
     <canvas id="rippleCv" width="460" height="238" class="cv"></canvas>
     <view class="actions">
-      <button class="btn btn-main" bindtap="scanTap">SCAN</button>
-      <button class="btn" bindtap="stopTap">STOP</button>
-      <button class="btn" bindtap="demoTap">DEMO</button>
-      <button class="btn" bindtap="speakTap">SPEAK</button>
-      <button class="btn" bindtap="clearTap">CLEAR</button>
+      <button class="{{cls0}}" bindtap="scanTap">SCAN</button>
+      <button class="{{cls1}}" bindtap="stopTap">STOP</button>
+      <button class="{{cls2}}" bindtap="demoTap">DEMO</button>
+      <button class="{{cls3}}" bindtap="speakTap">SPEAK</button>
+      <button class="{{cls4}}" bindtap="clearTap">CLEAR</button>
     </view>
     <text class="foot">{{lastEvent}}</text>
   </view>
@@ -939,6 +1050,12 @@ export default {
   color: #7dff9e;
   border-color: rgba(64,255,94,0.72);
   background-color: rgba(64,255,94,0.12);
+}
+.btn-focus {
+  color: #7dff9e;
+  border-color: #7dff9e;
+  background-color: rgba(64,255,94,0.30);
+  font-weight: 700;
 }
 .foot {
   color: rgba(64,255,94,0.55);
