@@ -1,11 +1,13 @@
 <script def>
 {
-  "title": "Retrace Guide"
+  "title": "逆序引导",
+  "navigationBarTitleText": "逆序引导"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
 
 // CC12 guide: walk the anchors back in reverse, one segment at a time.
 // Only the current segment is shown in large type. Nod or Enter confirms
@@ -18,7 +20,8 @@ const KEY = 'retraceStepsV1';
 export default {
   data: { big: '', progress: '', detail: '', evt: '记录: 准备完成' },
 
-  onLoad() {
+  onReady() { this._draw(); },
+  onLoad() { this._focus = 0;
     try { this.enableWorldAwareness(); } catch (e) {}
     this._step = 0;
     this._recompute();
@@ -48,7 +51,7 @@ export default {
       progress: '逆序第 ' + (this._step + 1) + ' / ' + rev.length + ' 段 · ' + dots,
       detail: '走到这个锚点，到了就点头或按确定键，再给下一段。',
       evt: '记录: 引导第' + (this._step + 1) + '/' + rev.length + '段'
-    });
+    }); this._draw();
   },
   confirmTap() {
     const rev = this._reversed();
@@ -77,45 +80,30 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onHeadGesture(event) {
-    const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
-    if (g === 'nod') this.confirmTap();
-  },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Backspace') { event.preventDefault(); this.backTap(); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.confirmTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; }
-  },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(event.key) >= 0) event.preventDefault(); }
+  _draw() { var ctx = L.canvas(this, 'cv'); if (ctx) L.drawScene(ctx, 'guide', this); },
+  _swipe(dir) { if (dir > 0) this.nextTap(); else this.prevTap(); },
+  _enter() { this.confirmTap(); },
+  onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.confirmTap(); },
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) { if (event && typeof event.preventDefault === 'function') event.preventDefault(); this._key(event, 'up'); },
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this._enter(); return; } if (key === 'ArrowUp') { this._swipe(-1); return; } if (key === 'ArrowDown') { this._swipe(1); return; } if (key === 'Backspace') { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="stage">
-      <div class="big">{{ big }}</div>
-    </div>
-    <div class="progress">{{ progress }}</div>
-    <div class="detail">{{ detail }}</div>
-    <div class="btnrow">
-      <button class="gbtn main" bindtap="confirmTap">到了，下一段</button>
-      <button class="gbtn" bindtap="backTap">返回</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <canvas id="cv" width="480" height="352" class="cv"></canvas>
+    <view class="btnrow"><view class="btn main" bindtap="confirmTap">到了，下一段</view><view class="btn" bindtap="backTap">返回</view></view>
+    <text class="foot">{{ evt }}</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 14px 16px; box-sizing: border-box; position: relative; }
-.stage { margin-top: 30px; background-color: #0d3d17; border: 3px solid #40ff5e; padding: 34px 18px; text-align: center; }
-.big { color: #7dff9e; font-size: 24px; font-weight: bold; line-height: 34px; }
-.progress { color: #40ff5e; font-size: 13px; margin-top: 16px; text-align: center; white-space: nowrap; overflow: hidden; }
-.detail { color: #40ff5e; font-size: 12px; margin-top: 10px; text-align: center; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 16px; }
-.gbtn { flex: 1; margin-right: 10px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 15px; padding: 9px 0; text-align: center; }
-.btnrow .gbtn:last-child { margin-right: 0; }
-.gbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 330px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#020d05;position:relative;box-sizing:border-box;}
+.cv{position:absolute;left:0;top:0;width:480px;height:352px;background-color:#020d05;}
+.btnrow{position:absolute;left:14px;top:312px;width:452px;display:flex;flex-direction:row;}
+.btn{flex:1;margin-right:6px;background-color:rgba(13,51,23,0.88);color:#7dff9e;border:1px solid rgba(64,255,94,0.55);border-radius:14px;font-size:12px;padding:6px 0;text-align:center;}
+.btnrow .btn:last-child{margin-right:0;}
+.btn.main{background-color:rgba(29,107,51,0.92);font-weight:bold;border-color:#40ff5e;}
+.foot{position:absolute;left:14px;top:340px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
