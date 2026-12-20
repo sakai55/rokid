@@ -34,4 +34,9 @@ WA49. 中国在地 × 注意力（多锅中药计时守候）× 指向性（转�
 - 中文纯度：假名与韩文字符数为 0（静态机检）。
 - 禁用名单 grep：0 命中。
 - 独占接线：pages/watch/index.ink 的 _startSensor＋_onYaw＋点头登记；守候页 onLoad 读存储 selected。
+- v1.1.0：三页 canvas 砂锅剖面绘制（lib.js 公用绘制/存储/TTS/错误处理），页 def title+navigationBarTitleText；三页官方 <page><view><text> 结构，aix check 0 diagnostics；新增画布失败码 E2002，其余裸码不变。
 - 判定：原拟 china-soup-watch 已存在为 WA16，本台为替代概念（见 README 判定说明）。
+
+## 反俗套重构记录（v1.1.0）
+
+这个机制画出来长什么样？一只砂锅的剖面就是时钟——药液水位随剩余时间下降、火苗与蒸汽卷曲随煎煮阶段生长、药材在液中沉浮，到时蒸汽顶开锅盖；转头换的是灶上哪一口锅。不用圆环倒计时、选择框、条目行。

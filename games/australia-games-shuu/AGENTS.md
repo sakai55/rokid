@@ -32,3 +32,13 @@ Storage key `australiaGamesShuuV1` (picked game, best per game, settled records,
 - Banned-list grep over code files: 0 hits.
 - Exclusive wiring: onHeadGesture nod on every game page; _startSensor on direction pages g02, g07, g12, g17.
 - Direction hit check: _zone (0/1/2) is compared against ZONES.indexOf(target), not against the target string.
+
+## v1.1.0 drawn interface
+
+Hub + all 20 game pages are canvas-drawn scenes (452x252 canvas in a
+480x352 page, monochrome green, no white): the continent is the
+board, games are landmarks, each page draws its own mechanism.
+Interface layer only — mechanics, content, storage key, error codes
+and permissions unchanged. Key handler reads `event.code` first
+(temple touchpad field) with `event.key` fallback. Page defs carry
+title + navigationBarTitleText; `aix check` 0 diagnostics.
