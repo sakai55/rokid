@@ -1,84 +1,146 @@
-# 市役所手续助手 Shiyakusho Tetsuzuki
+# 市役所手続きアシスタント Shiyakusho Tetsuzuki
 
-**Studio 导入地址**（复制到 Global AIUI Studio 的 Import Project 输入框）：
+**Studio インポートアドレス**（Global AIUI Studio の Import Project 入力欄に貼り付け）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-shiyakusho-tetsuzuki
 ```
 
-**AIX 直接下载**（最新版）：[shiyakusho-tetsuzuki.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/shiyakusho-tetsuzuki.aix)
+**AIX 直接ダウンロード**（最新 v1.1.0）：[shiyakusho-tetsuzuki.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/shiyakusho-tetsuzuki.aix)
 
-一句话场景：市役所办手续的高龄者，照着清单带齐文件、守着号码不错过叫号。
+![仕組みの絵：市役所の窓口カウンターと、形の違う吊り看板六つ、選んだ看板が下りてきて、向こうに受付番号の表示](../screenshots/shiyakusho-tetsuzuki/proposal-shiyakusho-tetsuzuki-drawn.png)
 
-## 方向构成
+> *窓口そのものが画面で、選んだ看板が下りてくる。* JP27 · 日本ローカル × カーブカット × 注意力。v1.1.0 の画面は市役所の窓口そのものとして描かれる：六つの手続きは形の違う吊り看板（アーチ型・札型・カード型・盾型・丸型・切符型）でカウンターの上に吊られ、選んだ看板が下りてきて光り、向こうに受付番号の表示が見える。書類ページでは封筒から書類が一枚ずつ出てきて、番号ページでは発券機と番号札が拡大される。
 
-- 日本在地：手续与书类均为日本市役所制度实物（転入届、転出届、マイナンバーカード、国民健康保険、印鑑登録、児童手当），用户可见文案全日语。
-- 路缘坡：高齢者与不熟悉手续的人先行——大字票据、逐项打勾、点头推进，障碍不为大众收益稀释。
-- 注意力：盯守模式——书类齐全盯守与番号等待盯守落在同一手续上，场景内生，不是功能拼盘。
+## なぜ作るか — 窓口で困るのは、書類と番号の両方を守るとき
 
-## 预览截图
+市役所の手続きで高齢者が困るのは、窓口に着いてからだ。書類が一点足りなければ並び直しになり、番号を待つあいだに呼び出しを聞き逃せば順番が飛ぶ。鞄の中の書類と、頭上の番号表示と、手元のスマートフォンを同時に守ることはできない。
 
-![手続き一覧](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-index.png)
-![書類チェック](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-docs.png)
-![書類チェック 2](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-docs-s2.png)
-![番号待ち](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-number.png)
-![番号待ち 2](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-number-s2.png)
+このエージェントは順序を逆にする。手続きを選べば書類が封筒から一枚ずつ出てきて、うなずくたびに「済」の印が押される。番号待ちは自分で始めるタイマーが大きな文字で守り、呼ばれたらうなずいて記録する。手は鞄と書類のために空けておける。
 
-## 结构与功能
+## なぜ眼鏡か — スマートフォン、時計、イヤホンとの違い
 
-3 页：
+- **スマートフォン**：チェックリストを開くのに片手と一度のうつむきが要り、窓口の番号表示から目が離れる。
+- **時計**：待ち時間は見られても、書類 24 点の確認はその小さな画面に収まらない。
+- **イヤホン**：書類の名前は読み上げられても、どれを確認済みかは頭の中で数えるしかない。
+- **眼鏡**：封筒と書類が視線の中にあり、確認はうなずき一つ。番号札の大きな文字も同じ視野に残る。
 
-- `pages/index/` 手続き一覧：6 件手续票据，每件标書類数（4/4/5/3/3/5 点，合计 24 点）；下方为子页选择列（▶ 标记，onShow 时复位为第 1 项）：选中第 1 项时 Enter 打开书类页，按一次 ArrowDown 再 Enter 打开番号页；子页行本身也可点击直达；目标手续显示在明细行，用“つぎの手続きへ”按钮切换。
-- `pages/docs/` 書類チェック：选中手续的书类逐项打勾卡片，点头/Enter 推进，全部勾齐时 TTS 播报并写入完成记录。
-- `pages/number/` 番号待ち：手动开始的等待计时（大字 mm:ss，1 秒刷新），“呼ばれた”确认与“手続き完了”各写一条持久化记录（含等待秒数与时刻）。
+書類のチェックは本人がチェックしたことだけを証明し、窓口で実際に受け付けられることは保証しない。その境界は画面にもこの文書にもそのまま書く。
 
-内容集计数：手续 6 件；书类 24 点（転入届 4、転出届 4、マイナンバーカード 5、国民健康保険 3、印鑑登録 3、児童手当 5）。跨会话持久化：存储键 `shiyakushoV1`（选中手续、每件打勾数组、完成/叫号/完了记录数组）。
+## 機能
 
-## 手势映射
+市役所で手続きをする高齢者が、チェックリストどおりに書類をそろえ、番号を守って呼び出しを逃さない。手続き 6 件に書類 24 点のチェックリストを付け、項目ごとに確認し、そろえば読み上げる。手動の番号待ちタイマーもあり、呼び出しの確認と手続きの完了をどちらも記録し、セッションをまたいで確認できる。
 
-| 位置 | 镜腿/按键 | 动作 |
-| --- | --- | --- |
-| 一览 | ArrowUp/ArrowDown | 上/下一子页（书类页/番号页） |
-| 一览 | Enter / 点头 | 打开选中子页（第 1 项为书类页，第 2 项为番号页） |
-| 一览 | 按钮 | 切换目标手续 / 打开选中子页 |
-| 一览 | onShow | 选中项复位为第 1 项 |
-| 书类 | ArrowUp/ArrowDown | 上/下一份书类 |
-| 书类 | Enter / 点头 | 勾选当前书类并推进 |
-| 书类 | Backspace / 返回按钮 | wx.navigateBack 回首页 |
-| 番号 | ArrowUp/ArrowDown | 上/下一动作 |
-| 番号 | Enter / 点头 | 执行选中动作（开始/停止、呼ばれた、记录完成） |
-| 番号 | Backspace / 返回按钮 | wx.navigateBack 回首页 |
+## 場面
 
-## 权限
+市役所の窓口前で、手続きに不慣れな人が書類を一枚ずつ確かめ、番号を待って呼び出しを受け、完了を記録するまでの一続き。
 
-无。
+## 方向構成
 
-## 诚实边界
+- 日本ローカル：手続きと書類はいずれも日本の市役所制度の実物（転入届、転出届、マイナンバーカード、国民健康保険、印鑑登録、児童手当）であり、ユーザーが見る文案はすべて日本語。
+- カーブカット：高齢者と手続きに不慣れな人を先行させる——大きな文字の番号札、項目ごとのチェック、うなずきで進行。障がいは大衆向けの利益のために薄めない。
+- 注意力：見守りモード——書類がそろったかの見守りと番号待ちの見守りが同じ手続きに落ちる。場面の内側から生まれるもので、機能の寄せ集めではない。
 
-- 番号计时只计量用户自己按下开始后的时间，不读取市役所叫号屏；“呼ばれた”只由用户本人确认，不声称知道真实叫号。
-- 书类打勾只证明用户本人勾过，不保证窗口实际收件；窗口要求以现场为准。
+## 眼鏡独占能力
 
-## 设备测试信息
+うなずきで進む書類確認と、視線の中に残る番号札：書類ページはうなずき（onHeadGesture の nod）か決定キーで現在の書類を確認して次の未確認へ進み、全部そろえば TTS で読み上げて完了記録を書く。番号ページは手動開始の待ち時間タイマー（1 秒ごとに更新、大字 mm:ss）を番号札として拡大し、「呼ばれた」と「手続き完了」がそれぞれ待ち秒数と時刻つきの記録を書く。権限宣言はなく、呼び出し表示は読み取らない。スマートフォンに替えれば、書類を数える手と番号を見る目が競合する。
 
-| 项目 | 内容 |
-| --- | --- |
-| Studio 名 | 待回填 |
-| Version | 1.0.0 |
-| App Category | 待回填 |
-| Intent Description | 待回填 |
-| Agent ID | 待回填 |
-| 状态 | 未真机验证 |
+## ページ
 
-## 提审资料 (Review Submission)
+3 ページとも canvas で描く（480×352、単色の緑の階調）。ページごとに構図が違い、選択枠や項目行はない：
 
-Feature Description: 市役所办手续的高龄者助手：6 件日本市役所手续配 24 点书类清单，逐项打勾、齐全播报；手动番号等待计时，叫号确认与手续完成都留记录，跨会话可查。
+| ページ | 画面 |
+|---|---|
+| pages/index | 窓口カウンターと形の違う吊り看板六つ。選んだ看板が下りてきて光り、書類の確認済みは看板下の点で示され、向こうに受付番号の表示 |
+| pages/docs | 封筒から書類が一枚ずつ出てくる。現在の書類が一番大きく起き上がり、確認済みの書類には「済」の印 |
+| pages/number | 発券機と、拡大された番号札。待ち時間の大字表示と、時計・鈴・済印の三つの動作の品物 |
 
-Opening Message: 市役所の手続きをお手伝いします。まず手続きを選んで、書類を一つずつ確認しましょう。
+## 内容セット
 
-Preview Media: 预览截图 5 张（见上「预览截图」节；视频待 GO 真机录制后补）。
+手続き 6 件。書類 24 点（転入届 4、転出届 4、マイナンバーカード 5、国民健康保険 3、印鑑登録 3、児童手当 5）。各件に書類数と確認済みの数が表示され、対象の手続きは切り替えボタンで選び、書類ページと番号ページはそれを基準に開く。
 
-Change Log — Build 1.0.0:
+## セッションをまたぐ永続化
 
-- Features added: 6 件手续×24 点书类清单；逐项打勾与齐全播报；手动番号等待计时与叫号/完成记录持久化。
-- Improvements: 无（首版）。
-- Fixes: 无（首版）。
+ストレージキー `shiyakushoV1`（選んだ手続き、各件のチェック配列、書類完了／呼ばれた／手続き完了の記録配列）。
+
+## 権限
+
+なし。TTS はホスト固定の声色を使い、utterance の `lang` は設定しない。
+
+## ジェスチャー対応表
+
+| ジェスチャー（テンプル／キー） | キーイベント | この機での役割 |
+|---|---|---|
+| 一本指タップ | Enter | 現在の焦点ラベルを実行（ひらく／つぎの手続き、確認する／つぎへ／番号待ちへ／もどる、決定／もどる） |
+| 上下スワイプ | ArrowUp / ArrowDown | 描かれたラベルの間で焦点だけを移す。スワイプは決して実行しない |
+| うなずき | onHeadGesture('nod') | 主確認（一覧で選んだページを開く、書類を確認する、番号の動作を実行する） |
+| ダブルタップ | Backspace | 前のページへ戻る |
+
+ラベルは canvas に描かれたもので、ボタンではない：シミュレーターのスワイプ（keyup のみ）は焦点だけを移し、長押しを離しても二度実行されず、実行はタップとうなずきだけを認める。
+
+## エラーコード
+
+この機は v1.0.0 からエラーコードの接線がない：ストレージの読み書き、読み上げ、ページ移動の失敗は静かに過ぎ、画面に裸コードは出ない。v1.1.0 でもこの状態はそのまま維持する（仕組みを勝手に変えない）。全艦隊共通のコード表に合わせることは、登記所の裁決を待つ空隙として残す。
+
+## 判定説明
+
+書類の見守りと番号の見守りが同じ手続きに落ちる単一場面の機であり、汎用のチェックリストやタイマーとは判定が違う。番号タイマーはユーザーが自分で開始を押した後の時間だけを測り、市役所の呼び出し画面は読み取らない。「呼ばれた」はユーザー本人が確認するだけであり、実際の呼び出しを知っているとは主張しない。
+
+## 誠実な境界
+
+- 番号タイマーは、ユーザーが自分で開始を押した後の時間だけを測る。市役所の呼び出し画面は読み取らない。「呼ばれた」はユーザー本人が確認するだけであり、実際の呼び出しを知っているとは主張しない。
+- 書類のチェックは、ユーザー本人がチェックしたことだけを証明する。窓口で実際に受け付けられることを保証しない。窓口の要件は現場が優先する。
+- プレビューホストにはうなずきがないため、確認は決定キーでのみ再現される。待ち時間の経過は実時間どおりで、進んだ状態は作らない。
+- エラーコードの接線がなく、失敗は静かに過ぎる（上のエラーコードの節を参照）。
+
+## プレビュー画像
+
+v1.1.0 ローカルプレビュー描画（480×352 眼鏡キャンバス、2 倍出力 960×704）：
+
+![preview-shiyakusho-tetsuzuki-index.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-index.png)
+![preview-shiyakusho-tetsuzuki-docs.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-docs.png)
+![preview-shiyakusho-tetsuzuki-docs-s2.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-docs-s2.png)
+![preview-shiyakusho-tetsuzuki-number.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-number.png)
+![preview-shiyakusho-tetsuzuki-number-s2.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-number-s2.png)
+
+## 審査提出資料
+
+### Feature Description
+
+市役所で手続きをする高齢者向けのアシスタント。日本の市役所の手続き 6 件に 24 点の書類チェックリストを付け、封筒から出てくる書類をうなずきで一枚ずつ確認し、そろえば読み上げます。手動の番号待ちタイマーは番号札として拡大表示され、呼び出しの確認と手続きの完了をどちらも記録し、セッションをまたいで確認できます。
+
+### Opening Message
+
+市役所の手続きをお手伝いします。まず手続きを選んで、書類を一つずつ確認しましょう。
+
+### Preview Media
+
+[preview-shiyakusho-tetsuzuki-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-video.mp4)
+![preview-shiyakusho-tetsuzuki-index.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-index.png)
+![preview-shiyakusho-tetsuzuki-docs-s2.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-docs-s2.png)
+![preview-shiyakusho-tetsuzuki-number.png](../screenshots/shiyakusho-tetsuzuki/preview-shiyakusho-tetsuzuki-number.png)
+
+### Change Log
+
+#### Build 1.1.0
+
+- Features added: 描かれた窓口の画面（3 ページ canvas：吊り看板の一覧、封筒から出る書類、発券機と番号札）；仕組みの絵 proposal-shiyakusho-tetsuzuki-drawn.png；15 秒プレビュー動画の再録画；keyup の対応付け帳簿によりシミュレーターのスワイプは焦点だけを移し、長押しでも二度実行されない
+- Improvements: 各ページの def に navigationBarTitleText を併記（aix check きれい）；描画の原始図形を lib.js に集約；ラベルをボタンの代わりに canvas に描画；README を解説の叙事で作り直し
+- Fixes: なし（仕組み、内容セット、ストレージキー、権限は v1.0.0 と同一で、エラーコード接線のない状態もそのまま）
+
+#### Build 1.0.0
+
+- Features added: 手続き 6 件×書類 24 点のチェックリスト。項目ごとのチェックと、そろったときの読み上げ。手動の番号待ちタイマーと、呼び出し／完了記録の永続化
+- Improvements: なし（初版）
+- Fixes: なし（初版）
+
+## 実機テスト情報
+
+| 項目 | 内容 |
+|---|---|
+| Studio 名 | 未記入 |
+| Version / Build | 1.1.0 |
+| App Category | 未記入 |
+| Intent Description | 未記入 |
+| Agent ID | 未記入 |
+| 状態 | 実機未検証 |
