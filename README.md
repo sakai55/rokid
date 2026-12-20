@@ -62,7 +62,7 @@ CC16 · 路缘坡（CC）。失语者看向场景、从4句固定候选里点头
 
 屏上按钮为点按兜底（选句代说/看记录/上一个/下一个/返回/替我说这句/上一条/下一条），与手势等价。按键信号读 `event.code`（回退 `event.key`）。
 
-Simulator 兼容（v1.2.1，模拟器实测）：Global Studio Simulator 滑动只送 keyup（`KEY up code=ArrowDown`）不送 keydown、bindtap 不触发，Temple 单击 Enter 通。故三页按键同时监听 keydown 与 keyup，靠 `lib.js` 的 `keyOnce` 去重：keydown 处理并记账，800ms 内配对的 keyup 吞掉（账本跨页共享，Enter 跳页后落在新页的 keyup 不会误触发主确认/误代说）；无配对 keydown 的 keyup 照常处理，模拟器滑动可移焦点走通选场景→选句全流程，v1.2.2 起滑动到焦点环末项「看记录」再 Enter 亦可进记录页（记录页内同走此按键路径）。真机 keydown+keyup 成对到达只处理一次，行为与 v1.2.0 一致，不回归；快速连滑逐次生效。
+Simulator 兼容（v1.2.1，模拟器实测）：Global Studio Simulator 滑动只送 keyup（`KEY up code=ArrowDown`）不送 keydown、bindtap 不触发，Temple 单击 Enter 通。故三页按键同时监听 keydown 与 keyup，靠 `lib.js` 的 `keyOnce` 去重：keydown 处理并记账，配对的 keyup 一律吞掉、不设时间窗（v1.2.3 修复长按超窗松开误代说；账本跨页共享，Enter 跳页后落在新页的 keyup 不会误触发主确认/误代说；长按重复 keydown 不执行）；无配对 keydown 的 keyup 照常处理，模拟器滑动可移焦点走通选场景→选句全流程，v1.2.2 起滑动到焦点环末项「看记录」再 Enter 亦可进记录页（记录页内同走此按键路径）。真机 keydown+keyup 成对到达只处理一次，行为与 v1.2.0 一致，不回归；快速连滑逐次生效。
 
 ## 权限
 
@@ -91,7 +91,7 @@ Simulator 兼容（v1.2.1，模拟器实测）：Global Studio Simulator 滑动�
 | 项目 | 内容 |
 |---|---|
 | Studio 名 | 待回填 |
-| Version | 1.2.2 |
+| Version | 1.2.3 |
 | App Category | 待回填 |
 | Intent Description | 待回填 |
 | Agent ID | 待回填 |
@@ -120,6 +120,12 @@ Preview Media（提审选 5 个：4 图 + 1 视频，均在仓库 `screenshots/s
 其余截图（index-scene / phrases / spoken-repeat / record-empty / record-browse）为全流程留档，不进提审 5 个名额。正式赛事作品阶段另需眼镜自带录屏的真机视频，待真机一轮后录。
 
 权限说明（提审逐项）：无权限申请。相机零调用（无 CAMERA）；不录音、无语音识别（无 RECORD_AUDIO）；不定位（无 GEOLOCATION）；不读写媒体库。TTS 为宿主固定音色，记录只存本机。
+
+Change Log — Build 1.2.3:
+
+- Features added: 无
+- Improvements: 按键去重改配对账本——keydown 记账、配对 keyup 一律吞掉（取消 800ms 时间窗），长按重复 keydown 只刷新账本不执行；账本 5s 无 keyup 视为 keyup 丢失
+- Fixes: 选场景页长按 Enter 超过 800ms 松开时，keyup 曾被当新确认在选句页误代说并记记录（2026-12-20 功能点审计实跑复现），与「未点头不发声」冲突；现长按松开不触发代说，模拟器 keyup-only 与快速连滑不受影响
 
 Change Log — Build 1.2.2:
 
