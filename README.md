@@ -1,83 +1,140 @@
-# Eki Dekake（駅のお出かけ）
+# 駅のお出かけ（Eki Dekake）
 
-**Studio 导入地址**（复制到 Global AIUI Studio 的 Import Project 输入框）：
+**Studio インポートアドレス**（Global AIUI Studio の Import Project 入力欄にコピー）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-eki-dekake
 ```
 
-**AIX 直接下载**（最新版）：[eki-dekake.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/eki-dekake.aix)
+**AIX 直接ダウンロード**（最新 v1.1.0）：[eki-dekake.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/eki-dekake.aix)
 
-JP20 · 日本在地 × 路缘坡 × 指向性。精品线合并重做：由 JP14 `kasa-share`（駅前シェア傘帳簿）与 JP16 `eki-barrier`（駅の昇降機側確認）按同一场景合并而成；原两个 Agent 原样封存、不删不改。一句话场景：雨天或初到车站时，行动不便者在眼镜上完成一段车站出行——找到有电梯的一侧 → 借共享伞 → 守住归还期限 → 确认归还，并留下跨会话的出行记录。
+![機構の描画：駅ホームの断面に点字ブロックの帯が横切り、6 駅が柱の吊り看板として並び、選んだ駅の看板の上に傘が開き、昇降機の塔がその駅の側に立つ](../screenshots/eki-dekake/proposal-eki-dekake-drawn.png)
 
-## 预览截图
+> *ホームそのものが画面で、選んだ駅の上に傘が開く。* JP20・日本在地 × カーブカット × 指向性。v1.1.0 の画面は駅ホームの断面そのもの：点字ブロックの帯が横切り、6 駅は柱に吊られた縦看板、選んだ駅の看板が光って上に傘が開き、昇降機の塔はその駅が申告する側（左／中央／右）に立つ。傘ページでは開いた傘の周りを返却期限の弧が回り、記録ページでは傘立ての本数と吊り札がお出かけの履歴になる。精品ラインの統合リメイクで、JP14 `kasa-share`（駅前シェア傘帳簿）と JP16 `eki-barrier`（駅の昇降機の側の確認）を同一の場面で統合したもの。元の 2 つの Agent はそのまま封印され、削除も変更もしない。
 
-![预览-index](<../screenshots/eki-dekake/preview-eki-dekake-index.png>)
-![预览-kasa](<../screenshots/eki-dekake/preview-eki-dekake-kasa.png>)
-![预览-kasa-s2](<../screenshots/eki-dekake/preview-eki-dekake-kasa-s2.png>)
-![预览-record](<../screenshots/eki-dekake/preview-eki-dekake-record.png>)
+## なぜ作るか — 雨の日の駅で、手はもう塞がっている
 
-## 结构与功能（闭环）
+雨の日や初めての駅で、移動に困難のある人の手は空いていない。杖か手すりか車椅子のハンドリムを握り、もう片方では荷物を抱えている。そこで「昇降機はどっち側か」「傘はどこで借りて、いつまでに返すか」をスマートフォンで調べるのは、立ち止まって、取り出して、濡れた画面を操作することになる。
 
-三页结构，形态各异（车站出发板 / 傘フロー時計 / 記録ログ）：
+この Agent は 1 回分の駅のお出かけを順番どおりに終わらせる。まず駅を確定して昇降機の側を頭の向きと照らし合わせ、次にシェア傘を借りて返却期限を見守り、最後に返却を本人が確認して記録に残す。駅ボード、傘フロー、記録の 3 ページで閉ループになり、何度でも繰り返せる。
 
-- **駅ボード（pages/index）**：6 个车站的设施内容集常驻成「出发板」——每站含电梯侧（左/右/中央）、电梯位置、伞点、归还期限（条目数：6 站 × 4 项）。上下滑选站；AbsoluteOrientationSensor 实时读头部朝向（左/右/正面），与所选站的电梯侧对照显示；点头/GO 定站并写为「前回駅」。
-- **傘フロー（pages/kasa）**：借りる登録（以定站的期限小时数生成截止时刻）→ 期限守候（30 秒刷新剩余分钟，大字时钟）→ 返却確認（本人按钮/点头确认，写入出行记录并清贷出状态）。
-- **記録（pages/record）**：出行记录最近 5 件 + 最常用车站统计，跨会话持久化（wx storage `ekiDekakeV1`），本人可清空。
+## なぜグラスか — スマートフォン、腕時計、イヤホンとの違い
 
-方向分工：路缘坡承担「行动不便者的车站出行」本体；指向性承担电梯侧对照（头部朝向传感器实读）；日本在地承担车站设施与共享伞制度场景。非拼盘：三者缺一，出行链断一环。
+- **スマートフォン**：調べものは正確でも、雨の中で片手を空けて取り出し、濡れた画面を操作しなければならない。
+- **腕時計**：期限の残り時間は見られても、昇降機が左か右かという方向の情報は腕の角度に埋もれる。
+- **イヤホン**：「昇降機は右です」と読み上げられても、右が自分の正面に対してどちらかは、結局自分の頭で照合することになる。
+- **グラス**：表示が視線の軸の上にあり、頭の向きセンサーの実読み（左向き／正面／右向き）と昇降機の側を同じ画面で照らせる。傘の期限も、歩きながら視界の端で見守れる。
 
-## 手势映射
+方向の情報は、方向そのものがある場所に置く。それがこの Agent の指向性の分担である。
 
-| 手势（镜腿触控板） | 键事件 | 在本 Agent 中的作用 |
-|---|---|---|
-| 单击 | Enter | 定站（駅ボード）／傘フローでは借りる・返却の主确认 |
-| 上滑 / 下滑 | ArrowUp / ArrowDown | 选站（次/前） |
-| 点头（头稳时） | `onHeadGesture('nod')` | 与主确认等价 |
-| 双击 | Backspace | 系统返回（子页 BACK 键亦可） |
+## 機能
 
-## 权限
+駅ボードで 6 駅から行き先を確定し、昇降機の側・傘スポット・返却期限を確認する。傘フローで借りる登録をして期限（残り分数）を 30 秒ごとに更新しながら見守り、返却を本人が確認するとお出かけ記録に書き込まれる。記録ページでは直近の履歴と最もよく使う駅が見られる。
 
-无。AbsoluteOrientationSensor 与 wx storage 不需要权限声明；TTS 用宿主固定音色，永不设置 utterance 的 `lang`（官方文档注明不生效）。
+## 場面
 
-## 诚实边界
+雨の日や初めての駅で、移動に困難のある人が、昇降機のある側を見つけ、シェア傘を借り、返却期限を守り、返却を確認するまでの一連のお出かけ。
 
-- 设施集为内置 6 站数据，不联网、不保证实时变更；伞的在库/可借状态 Agent 不知道、不代断。
-- 传感器不可用时明示「センサーなし（手動で確認してください）」，不假装读数；返却済みは本人の確認だけが記す。
+## 方向の構成
 
-## 设备测试信息
+日本在地 × カーブカット × 指向性。カーブカットが「移動に困難のある人の駅のお出かけ」という本体を担い、指向性が昇降機の側と頭の向きの照合（センサーの実読み）を担い、日本在地が駅の設備とシェア傘の制度の場面を担う。3 つのうち 1 つでも欠ければ、お出かけの連鎖が 1 環切れる。
 
-| 项 | 值 |
+## グラスだけの能力
+
+頭の向きと昇降機の側の照合：駅ボードは AbsoluteOrientationSensor（15 Hz）の四元数からヨー角を読み、開始時の向きを基準に左向き／正面／右向きを判定して、選んだ駅の昇降機の側（左／中央／右）と並べて表示する。センサーが使えない環境では「センサーなし（手動で確認してください）」と明示し、読み取りを装わない。傘の期限見守りは登録時刻と駅ごとの期限時間数から締切を生成し、残り分数を弧の長さで描く。権限宣言は不要（センサーと wx storage は宣言なしで使える）。TTS はホストの固定音声を使い、utterance の `lang` は設定しない（公式ドキュメントに効果なしと明記）。
+
+## ページ
+
+3 ページ全て canvas 描画（480×352、単色グリーンの階調）で、各ページの構図は互いに異なり、選択ボックスも項目行もない：
+
+| ページ | 画面 |
 |---|---|
-| Studio name | Eki Dekake（待导入后回填） |
-| Version / Build | 1.0.0 |
-| App Category | Life（待导入时确认） |
-| Intent Description | 駅で昇降機の側を確認し、シェア傘を借りて期限内に返す |
-| Agent ID | 待导入后回填 |
-| 状态 | 已打包、已推送；未导入 Studio、未真机测试、未提审 |
+| pages/index | 駅ホーム断面：点字ブロックの帯、6 駅の柱看板、選んだ駅の上に開く傘、申告された側に立つ昇降機の塔 |
+| pages/kasa | 開いた傘と期限の弧（貸出中）／傘立てと 3 つの手順の雨粒（未貸出）、雨脚が降る |
+| pages/record | 傘立てに並ぶ傘の本数と、直近のお出かけが吊り札として下がる |
 
-## 提审资料 (Review Submission)
+## 内容集
 
-### Feature Description (≤500 chars)
+6 駅 × 4 項目の設備集：東京駅（中央・丸の内中央口・6 時間）、新宿駅（左・西口・4 時間）、渋谷駅（右・ハチ公改札・4 時間）、池袋駅（左・中央改札・5 時間）、品川駅（右・中央改札・6 時間）、上野駅（中央・中央改札・5 時間）。各駅に昇降機の側と位置、傘スポット、返却期限を含む。
 
-Station outing, end to end: a departure-board of six stations with elevator side, umbrella point and return deadline; a borrow-to-return umbrella flow with a watched countdown; and a persistent trip record with your most-used station. Built for travellers who need the elevator side and cannot afford a forgotten umbrella.
+## セッションをまたぐ永続化
 
-### Opening Message (≤500, Markdown)
+wx storage キー `ekiDekakeV1`（前回駅、傘の貸出状態と締切、お出かけ記録）。記録は本人が消去できる。
+
+## 権限
+
+なし。AbsoluteOrientationSensor と wx storage には権限の宣言は不要。TTS はホストの固定音声を使い、utterance の `lang` は決して設定しない。
+
+## ジェスチャ対応
+
+| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
+|---|---|---|
+| シングルタップ | Enter | 描かれたラベルのうち焦点のあるものを実行（駅を確定／借りる／返却など） |
+| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | ラベル間の焦点移動のみ。スワイプでは決して実行しない |
+| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認（駅ボードでは駅を確定、傘フローでは借りる／返却） |
+| ダブルタップ | Backspace | 前のページへ戻る |
+
+ラベルは canvas に描かれたもので、ボタンではない。シミュレータのスワイプ（keyup のみ）では焦点が移るだけで実行されず、長押しを離しても二重に実行されない。実行はタップとうなずきだけが担う。
+
+## エラーコード
+
+現行コードは裸のエラーコードを一切配線していない。ストレージ・読み上げ・画面遷移の失敗は静かに握りつぶされ、画面にも `lastError` にも残らない。これは v1.0.0 から変わっていない存量の欠口であり、v1.1.0 の描画改造では機構に触れていないため、そのまま明記する。
+
+## 判定の説明
+
+JP14 `kasa-share` と JP16 `eki-barrier` は別々の機能点だったが、場面は同じ「駅のお出かけ」である。精品ラインの裁定（1 つの完全な場面に 1 つの Agent）に従い統合リメイクし、元の 2 つは封印して残す。底座の既定能力（AR ナビ、音声メモなど）とは本体が異なる：昇降機の側は本人が頭を向けて照合するもので、経路案内はしない。記録は構造化されたお出かけ帳簿で、音声メモではない。
+
+## 誠実な境界
+
+- 設備集は内蔵の 6 駅データで、ネットワークには接続せず、リアルタイムの変更は保証しない。傘の在庫／貸出可否は Agent は知らず、代わりに判断しない。
+- センサーが使えないときは「センサーなし」と明示する。返却済みは本人の確認だけが記す。
+- プレビュー環境には頭の向きセンサーがないため、駅ボードの頭の向き表示は「センサーなし」になる。貸出中の期限の弧と返却後の記録は、プレビュー内でも借りる→返却の操作で到達できる。実機検証は未実施。
+
+## プレビュー画像
+
+v1.1.0 ローカルプレビュー描画（480×352 のグラス画面、2 倍出力 960×704）：
+
+![preview-eki-dekake-index.png](../screenshots/eki-dekake/preview-eki-dekake-index.png)
+![preview-eki-dekake-kasa.png](../screenshots/eki-dekake/preview-eki-dekake-kasa.png)
+![preview-eki-dekake-kasa-s2.png](../screenshots/eki-dekake/preview-eki-dekake-kasa-s2.png)
+![preview-eki-dekake-record.png](../screenshots/eki-dekake/preview-eki-dekake-record.png)
+
+## 審査提出資料
+
+### Feature Description
+
+駅のお出かけを最初から最後まで：昇降機の側・傘スポット・返却期限を載せた 6 駅のホーム断面ボード。選んだ駅の看板が光り、頭の向きセンサーの実読みと昇降機の側を照らし合わせます。シェア傘は借りる登録から期限の見守り（残り分数を弧で描画）、返却確認までを 1 つの流れで扱い、お出かけ記録は最もよく使う駅とともにセッションをまたいで残ります。昇降機の側が必要で、傘の返し忘れが許されない旅人のために作りました。
+
+### Opening Message
 
 **駅のお出かけへようこそ。** まず駅を選んでください。昇降機の側を頭の向きと照らし合わせ、傘を借りたら期限をずっと見守ります。
 
 ### Preview Media
 
-图片 4 张（本页预览截图）；视频待真机阶段补（提审要求 3–5 个文件、≥1 图 ≥1 视频）。
+[preview-eki-dekake-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/eki-dekake/preview-eki-dekake-video.mp4)
+![preview-eki-dekake-index.png](../screenshots/eki-dekake/preview-eki-dekake-index.png)
+![preview-eki-dekake-kasa-s2.png](../screenshots/eki-dekake/preview-eki-dekake-kasa-s2.png)
+![preview-eki-dekake-record.png](../screenshots/eki-dekake/preview-eki-dekake-record.png)
 
 ### Change Log
 
+#### Build 1.1.0
+
+- Features added: 描画版の駅ホーム断面インターフェース（3 ページ canvas：柱看板の駅ボード、期限の弧の傘フロー、傘立ての記録）；機構の描画図 proposal-eki-dekake-drawn.png；15 秒プレビュー動画の再録画；keyup ペアリング台帳（シミュレータのスワイプは焦点移動のみ、長押しで二重実行しない）
+- Improvements: 各ページの def に navigationBarTitleText を併記（aix check クリーン）；描画プリミティブを lib.js に集約；ボタンではなく canvas 上のラベルで操作；README を解説叙事で再構成
+- Fixes: なし（機構、内容集、センサー配線、ストレージキー、権限は v1.0.0 と同一。エラーコード未配線の欠口もそのまま明記）
+
 #### Build 1.0.0
-- Features added: 三页新作（駅ボード/傘フロー/記録）；JP14+JP16 合并重做，设施内容集 6 站、期限守候、跨会话出行记录。
-- Improvements: 无（首版）。
-- Fixes: 无（首版）。
 
-## 打包与预览
+- Features added: 3 ページの新作（駅ボード／傘フロー／記録）。JP14＋JP16 の統合リメイク、設備の内容集 6 駅、期限の見守り、セッションをまたぐお出かけ記録。
 
-- 打包：`~/tools/bin/aix pack . -o eki-dekake.aix`（仓库副本在 `aix/eki-dekake.aix`）
-- 预览：`~/tools/bin/aix preview . --html-out artifacts/preview.html` 后走本地截图管线（端口 8902）
+## デバイスのテスト情報
+
+| 項目 | 値 |
+|---|---|
+| Studio name | Eki Dekake（インポート後に記入） |
+| Version / Build | 1.1.0 |
+| App Category | Life（インポート時に確認） |
+| Intent Description | 駅で昇降機の側を確認し、シェア傘を借りて期限内に返す |
+| Agent ID | インポート後に記入 |
+| 状態 | 実機未検証（Studio 未提出） |

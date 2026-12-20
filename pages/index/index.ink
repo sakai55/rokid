@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Eki Dekake"
+  "title": "Eki Dekake",
+  "navigationBarTitleText": "Eki Dekake"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["prevTap", "goTap", "nextTap", "kasaTap", "recordTap", "speakTap"];
+const LABELS = ["前の駅", "駅を確定", "次の駅", "傘", "記録", "読み上げ"];
 
 // JP20 eki-dekake - 駅ボード (station board).
 // Merged rebuild of JP14 kasa-share + JP16 eki-barrier.
@@ -23,6 +27,12 @@ const KEY = 'ekiDekakeV1';
 
 export default {
   data: { status: '', row0: '', row1: '', row2: '', row3: '', row4: '', row5: '', detail: '', detail2: '', head: '', evt: 'EVT: ready' },
+  onShow() { this._recompute(); },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'index', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
   onLoad() {
     this._idx = 0; this._steady = false; this._yaw = null; this._yaw0 = null; this._sensorOk = false; this._sensor = null; this._headShown = '';
@@ -61,10 +71,10 @@ export default {
     if (d >= 0.30) t = '左向き'; else if (d <= -0.30) t = '右向き';
     const st = STATIONS[this._idx];
     const msg = '頭: ' + t + ' ／ この駅の昇降機は ' + st.side;
-    if (msg !== this._headShown) { this._headShown = msg; this.setData({ head: msg }); }
+    if (msg !== this._headShown) { this._headShown = msg; this.setData({ head: msg }); this._draw(); }
   },
 
-  _recompute() {
+  _recomputeRaw() {
     const st = STATIONS[this._idx];
     const rows = STATIONS.map((s2, i) => (i === this._idx ? '▶ ' : '· ') + s2.name + ' …… 昇降機 ' + s2.side);
     const saved = this._load();
@@ -103,58 +113,32 @@ export default {
     if (g !== 'nod' || !this._steady) return;
     this.goTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.goTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.nextTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.prevTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (event.key === 'ArrowUp' || event.key === 'ArrowDown' || event.key === 'Enter') event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Eki Dekake</div>
-    <div class="status">{{ status }}</div>
-    <div class="board">
-      <div class="brow">{{ row0 }}</div>
-      <div class="brow">{{ row1 }}</div>
-      <div class="brow">{{ row2 }}</div>
-      <div class="brow">{{ row3 }}</div>
-      <div class="brow">{{ row4 }}</div>
-      <div class="brow">{{ row5 }}</div>
-    </div>
-    <div class="detail">{{ detail }}</div>
-    <div class="detail dim">{{ detail2 }}</div>
-    <div class="head">{{ head }}</div>
-    <div class="btnrow">
-      <button class="chip" bindtap="prevTap">PREV</button>
-      <button class="chip chip-main" bindtap="goTap">FIX</button>
-      <button class="chip" bindtap="nextTap">NEXT</button>
-    </div>
-    <div class="btnrow">
-      <button class="chip wide" bindtap="kasaTap">KASA</button>
-      <button class="chip wide" bindtap="recordTap">RECORD</button>
-      <button class="chip wide" bindtap="speakTap">SPEAK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">駅のお出かけ</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ detail }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 10px 14px; box-sizing: border-box; position: relative; font-family: monospace; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 3px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.board { margin-top: 8px; border: 2px solid rgba(64,255,94,0.65); padding: 6px 10px; background-color: #04140a; }
-.brow { color: #7dff9e; font-size: 13px; line-height: 19px; white-space: nowrap; overflow: hidden; }
-.detail { color: #40ff5e; font-size: 12px; line-height: 17px; margin-top: 6px; white-space: nowrap; overflow: hidden; }
-.dim { color: rgba(125,255,158,0.78); }
-.head { color: #7dff9e; font-size: 12px; margin-top: 4px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 7px; }
-.chip { flex: 1; margin-right: 6px; background-color: #0a1f0e; color: #40ff5e; border: 1px solid rgba(64,255,94,0.8); font-size: 13px; padding: 5px 0; text-align: center; border-radius: 3px; }
-.btnrow .chip:last-child { margin-right: 0; }
-.chip-main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.wide { letter-spacing: 1px; }
-.foot { position: absolute; left: 14px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
