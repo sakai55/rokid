@@ -1,6 +1,7 @@
 <script def>
 {
-  "title": "삼겹살 정밀 굽기"
+  "title": "삼겹살 정밀 굽기",
+  "navigationBarTitleText": "삼겹살 정밀 굽기"
 }
 </script>
 
@@ -11,7 +12,7 @@ import * as L from '../../lib.js';
 var SLOTS = [];
 for (var si = 0; si < 6; si++) {
   var sa = -Math.PI / 2 + si * Math.PI / 3;
-  SLOTS.push({ x: 186 + Math.cos(sa) * 60, y: 100 + Math.sin(sa) * 60 });
+  SLOTS.push({ x: 168 + Math.cos(sa) * 66, y: 168 + Math.sin(sa) * 66 });
 }
 
 export default {
@@ -25,6 +26,9 @@ export default {
     var evs = L.syncPieces(st, Date.now());
     if (evs.length) L.save(this, st);
     if (st.pieces.length) this._selPid = st.pieces[0].pid;
+    for (var di = 0; di < st.pieces.length; di++) {
+      if (st.pieces[di].phase === 'due' || st.pieces[di].phase === 'restdue') { this._selPid = st.pieces[di].pid; break; }
+    }
     L.attachYaw(this);
     var self = this;
     this._timer = setInterval(function () { self._tick(); }, 500);
@@ -42,11 +46,8 @@ export default {
     this._blink = 1 - this._blink;
     var st = L.load(this);
     var evs = L.syncPieces(st, Date.now());
-    for (var i = 0; i < evs.length; i++) {
-      var p = evs[i].piece, m = L.meatById(p.meat);
-      if (evs[i].type === 'flipdue') L.speak(this, p.pid + '번 ' + m.name + ' 뒤집으세요.');
-      else L.speak(this, p.pid + '번 ' + m.name + ' 레싱 끝났습니다. 빼세요.');
-    }
+    L.speakEvents(this, evs);
+    for (var ei = 0; ei < evs.length; ei++) this._selPid = evs[ei].piece.pid;
     if (evs.length) L.save(this, st);
     this._recompute();
     this._draw();
@@ -99,24 +100,33 @@ export default {
       d.info = p ? (p.pid + '번 ' + L.meatById(p.meat).name + ' - ' + this._phaseText(p) + (p.phase === 'cook' || p.phase === 'rest' ? ' - ' + this._remain(p) + '초 남음' : '')) : '';
     }
     d.evt = 'EVT: grill ' + st.pieces.length + ' due ' + due;
+    if (this._sensorOk === false) d.evt += ' E7001';
+    this._status = d.status; this._info = d.info; this._evt = d.evt;
     this.setData(d);
   },
   _draw() {
     try {
       var ctx = wx.createCanvasContext('grillCv');
       if (!ctx) { L.fail(this, 'E2002', 'canvas'); return; }
-      var W = 452, H = 200;
-      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
+      L.chrome(ctx, '불판 - 굽는 중', this._status, this._info, this._evt);
       var st = L.load(this);
       var now = Date.now();
-      var cx = 186, cy = 100, R = 94;
+      var cx = 168, cy = 168, R = 108;
+      // 시선 원뿔: 뒤집을 점이 있으면 그 점을, 없으면 고른 점을 가리킨다
+      var coneIdx = -1, coneStrong = false;
+      for (var ci = 0; ci < st.pieces.length; ci++) {
+        if (st.pieces[ci].phase === 'due') { coneIdx = ci; coneStrong = true; break; }
+      }
+      if (coneIdx < 0) for (var cj = 0; cj < st.pieces.length; cj++) {
+        if (st.pieces[cj].pid === this._selPid) { coneIdx = cj; break; }
+      }
+      if (coneIdx >= 0) L.sightCone(ctx, SLOTS[coneIdx].x, SLOTS[coneIdx].y, 34, coneStrong);
       // 불판 몸통: 겹원 + 석쇠 살
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.fillStyle = '#04140a'; ctx.fill();
+      ctx.fillStyle = 'rgba(4,20,10,0.55)'; ctx.fill();
       ctx.strokeStyle = L.C_MD; ctx.lineWidth = 2.4; ctx.stroke();
       ctx.strokeStyle = L.C_FAINT; ctx.lineWidth = 1;
-      var ring;
-      for (ring = 1; ring <= 3; ring++) {
+      for (var ring = 1; ring <= 3; ring++) {
         ctx.beginPath(); ctx.arc(cx, cy, R * ring / 4, 0, Math.PI * 2); ctx.stroke();
       }
       for (var b = 0; b < 12; b++) {
@@ -126,7 +136,6 @@ export default {
         ctx.lineTo(cx + Math.cos(ba) * (R - 4), cy + Math.sin(ba) * (R - 4));
         ctx.stroke();
       }
-      // 손잡이
       ctx.strokeStyle = L.C_MD; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(cx - R - 12, cy); ctx.lineTo(cx - R + 2, cy); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx + R - 2, cy); ctx.lineTo(cx + R + 12, cy); ctx.stroke();
@@ -135,75 +144,76 @@ export default {
       for (var e = st.pieces.length; e < 6; e++) {
         var es = SLOTS[e];
         for (var ds = 0; ds < 8; ds++) {
-          ctx.beginPath(); ctx.arc(es.x, es.y, 27, ds * Math.PI / 4, ds * Math.PI / 4 + Math.PI / 8); ctx.stroke();
+          ctx.beginPath(); ctx.arc(es.x, es.y, 30, ds * Math.PI / 4, ds * Math.PI / 4 + Math.PI / 8); ctx.stroke();
         }
         L.textC(ctx, String(e + 1), es.x, es.y + 4, '11px sans-serif', L.C_FAINT);
       }
       // 고기 점들
       for (var i = 0; i < st.pieces.length; i++) {
         var p = st.pieces[i];
-        var s = SLOTS[i];
+        var s2 = SLOTS[i];
         var isSel = (p.pid === this._selPid);
-        var cook = 0;
-        if (p.phase === 'cook') cook = Math.min(1, (now - p.t0) / (p.sideSec * 1000));
-        else if (p.phase === 'due') cook = 1;
-        else cook = 1;
-        var frac = (p.phase === 'cook') ? cook : (p.phase === 'rest' ? Math.min(1, (now - p.t0) / (p.restSec * 1000)) : 1);
-        L.progArc(ctx, s.x, s.y, 27, frac);
-        L.drawMeat(ctx, p.meat, s.x, s.y, isSel ? 20 : 18, cook);
-        if (p.phase === 'due' && this._blink === 0) L.sizzle(ctx, s.x, s.y, 27, 8);
-        if (p.phase === 'restdue') L.sizzle(ctx, s.x, s.y, 27, 6);
-        L.badge(ctx, s.x - 20, s.y - 20, p.pid);
+        var cook = p.phase === 'cook' ? Math.min(1, (now - p.t0) / (p.sideSec * 1000)) : 1;
+        var frac = p.phase === 'cook' ? cook : (p.phase === 'rest' ? Math.min(1, (now - p.t0) / (p.restSec * 1000)) : 1);
+        L.progArc(ctx, s2.x, s2.y, 30, frac);
+        L.drawMeat(ctx, p.meat, s2.x, s2.y, isSel ? 21 : 19, cook);
+        if (p.phase === 'due' && this._blink === 0) L.sizzle(ctx, s2.x, s2.y, 30, 8);
+        if (p.phase === 'restdue') L.sizzle(ctx, s2.x, s2.y, 30, 6);
+        L.badge(ctx, s2.x - 22, s2.y - 22, p.pid);
         if (isSel) {
           ctx.strokeStyle = L.C_HI; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(s.x, s.y, 31, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(s2.x, s2.y, 34, 0, Math.PI * 2); ctx.stroke();
         }
-        L.sidePips(ctx, s.x, s.y + 35, p.sides, p.phase === 'cook' ? p.side - 1 : p.side);
+        L.sidePips(ctx, s2.x, s2.y + 38, p.sides, p.phase === 'cook' ? p.side - 1 : p.side);
       }
-      // 오른쪽 상세 칸
-      var px = 306, pw = 140;
-      L.rr(ctx, px, 8, pw, 184, 8);
-      ctx.fillStyle = '#04140a'; ctx.fill();
-      ctx.strokeStyle = L.C_MD; ctx.lineWidth = 1.4; ctx.stroke();
+      // 오른쪽: 고른 점을 크게, 상자 없이
       var sp = this._selPiece(st);
       if (sp) {
         var sm = L.meatById(sp.meat);
-        L.textC(ctx, sp.pid + '번 ' + sm.name, px + pw / 2, 30, 'bold 14px sans-serif', L.C_HI);
+        L.textC(ctx, sp.pid + '번 ' + sm.name, 384, 84, 'bold 15px sans-serif', L.C_HI);
         var scook = sp.phase === 'cook' ? Math.min(1, (now - sp.t0) / (sp.sideSec * 1000)) : 1;
-        L.drawMeat(ctx, sp.meat, px + pw / 2, 76, 40, scook);
-        L.sidePips(ctx, px + pw / 2, 122, sp.sides, sp.phase === 'cook' ? sp.side - 1 : sp.side);
-        L.textC(ctx, this._phaseShort(sp), px + pw / 2, 146, '12px sans-serif', L.C_MD);
+        var sfrac = sp.phase === 'cook' ? scook : (sp.phase === 'rest' ? Math.min(1, (now - sp.t0) / (sp.restSec * 1000)) : 1);
+        L.progArc(ctx, 384, 142, 52, sfrac);
+        L.drawMeat(ctx, sp.meat, 384, 142, 42, scook);
+        if (sp.phase === 'due' && this._blink === 0) L.sizzle(ctx, 384, 142, 52, 10);
+        L.sidePips(ctx, 384, 212, sp.sides, sp.phase === 'cook' ? sp.side - 1 : sp.side);
+        L.textC(ctx, this._phaseShort(sp), 384, 236, '12px sans-serif', L.C_MD);
         if (sp.phase === 'cook' || sp.phase === 'rest') {
-          L.textC(ctx, this._remain(sp) + '초', px + pw / 2, 176, 'bold 22px sans-serif', L.C_HI);
+          L.textC(ctx, this._remain(sp) + '초', 384, 268, 'bold 24px sans-serif', L.C_HI);
         } else if (sp.phase === 'due') {
-          L.textC(ctx, '뒤집기!', px + pw / 2, 176, 'bold 20px sans-serif', L.C_HI);
+          L.textC(ctx, '뒤집기!', 384, 268, 'bold 22px sans-serif', L.C_HI);
         } else {
-          L.textC(ctx, '빼세요', px + pw / 2, 176, 'bold 20px sans-serif', L.C_HI);
+          L.textC(ctx, '빼세요', 384, 268, 'bold 22px sans-serif', L.C_HI);
         }
       } else {
-        L.textC(ctx, '빈 불판', px + pw / 2, 100, 'bold 15px sans-serif', L.C_DIM);
-        L.textC(ctx, '도감에서 고르기', px + pw / 2, 124, '11px sans-serif', L.C_DIM);
+        ctx.strokeStyle = L.C_FAINT; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(384, 142, 52, 0, Math.PI * 2); ctx.stroke();
+        L.textC(ctx, '빈 불판', 384, 138, 'bold 15px sans-serif', L.C_DIM);
+        L.textC(ctx, '도감에서 고르기', 384, 162, '11px sans-serif', L.C_DIM);
       }
       if (ctx.flush) ctx.flush();
     } catch (e) { L.fail(this, 'E2002', 'canvas draw'); }
   },
   primaryTap() {
     var st = L.load(this);
+    if (!st.pieces.length) { L.nav(this, '/pages/index/index'); return; }
+    // 끄덕임은 언제나 급한 일부터: 뒤집기 대기 점을 먼저 뒤집는다
+    for (var i = 0; i < st.pieces.length; i++) {
+      if (st.pieces[i].phase === 'due') {
+        this._selPid = st.pieces[i].pid;
+        this._doFlip(st, st.pieces[i]);
+        return;
+      }
+    }
     var p = this._selPiece(st);
-    if (!p) { L.nav(this, '/pages/index/index'); return; }
-    if (p.phase === 'due') { this._doFlip(st, p); return; }
-    if (p.phase === 'restdue') {
+    if (p && p.phase === 'restdue') {
       var m = L.meatById(p.meat);
       L.servePiece(st, p); L.save(this, st);
       L.speak(this, m.name + ' 냈습니다. 기록했습니다.');
       this._selPid = st.pieces.length ? st.pieces[0].pid : null;
       this._recompute(); this._draw(); return;
     }
-    // 굽는 중이면 뒤집기 대기 중인 점으로 이동
-    for (var i = 0; i < st.pieces.length; i++) {
-      if (st.pieces[i].phase === 'due') { this._selPid = st.pieces[i].pid; this._recompute(); this._draw(); return; }
-    }
-    L.speak(this, p.pid + '번 아직 ' + this._remain(p) + '초 남았습니다.');
+    if (p) L.speak(this, p.pid + '번 아직 ' + this._remain(p) + '초 남았습니다.');
   },
   _doFlip(st, p) {
     var m = L.meatById(p.meat);
@@ -233,39 +243,33 @@ export default {
   flipTap() { L.nav(this, '/pages/flip/index'); },
   backTap() { L.back(this); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
-  onKeyDown(event) {
-    var key = event.key;
+  onKeyDown(event) { this._handleKey(event); },
+  onKeyUp(event) { this._handleKey(event); },
+  _handleKey(event) {
+    var key = L.keyGate(this, event);
+    if (!key) { if (event && event.preventDefault) event.preventDefault(); return; }
     if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.primaryTap(); return; }
     if (key === 'ArrowDown') { event.preventDefault(); this._yawStep(1); return; }
     if (key === 'ArrowUp') { event.preventDefault(); this._yawStep(-1); return; }
     if (key === 'Backspace') { event.preventDefault(); this.backTap(); return; }
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(event.key) >= 0) event.preventDefault(); }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="band">불판 - 굽는 중</div>
-    <div class="status">{{ status }}</div>
-    <canvas id="grillCv" width="452" height="200" class="cv"></canvas>
-    <div class="info">{{ info }}</div>
-    <div class="btnrow">
+<page>
+  <view class="page">
+    <canvas id="grillCv" width="480" height="352" class="cv"></canvas>
+    <view class="btnrow">
       <button class="btn main" bindtap="primaryTap">뒤집기 확인</button><button class="btn" bindtap="earlyTap">일찍 뒤집기</button><button class="btn" bindtap="addTap">점 추가</button><button class="btn" bindtap="flipTap">빼기·레싱</button><button class="btn" bindtap="backTap">돌아가기</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+    </view>
+  </view>
+</page>
 
 <style>
-.page{width:480px;height:352px;background-color:#000000;padding:10px 14px;box-sizing:border-box;position:relative;}
-.band{background-color:#0a2a12;color:#7dff9e;font-size:19px;font-weight:bold;padding:6px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
-.status{color:#7dff9e;font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;}
-.cv{width:452px;height:200px;margin-top:4px;background-color:#04140a;border:1px solid rgba(64,255,94,0.4);}
-.info{color:#40ff5e;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;}
-.btnrow{position:absolute;left:14px;top:296px;width:452px;display:flex;flex-direction:row;}
-.btn{flex:1;margin-right:6px;background-color:#0a2a12;color:#7dff9e;border:1px solid #40ff5e;border-radius:8px;font-size:13px;padding:7px 0;text-align:center;}
+.page{width:480px;height:352px;background-color:#000000;position:relative;box-sizing:border-box;}
+.cv{position:absolute;left:0;top:0;width:480px;height:352px;background-color:#000000;}
+.btnrow{position:absolute;left:14px;top:304px;width:452px;display:flex;flex-direction:row;}
+.btn{flex:1;margin-right:6px;background-color:rgba(13,51,23,0.88);color:#7dff9e;border:1px solid rgba(64,255,94,0.55);border-radius:14px;font-size:12px;padding:6px 0;text-align:center;}
 .btnrow .btn:last-child{margin-right:0;}
-.btn.main{background-color:#1d6b33;color:#7dff9e;font-weight:bold;}
-.foot{position:absolute;left:14px;top:340px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
+.btn.main{background-color:rgba(29,107,51,0.92);font-weight:bold;border-color:#40ff5e;}
 </style>

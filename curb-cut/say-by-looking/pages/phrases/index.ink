@@ -35,7 +35,7 @@ export default {
   _recompute() {
     this.setData({
       status: this._spoken ? '已代说 — 声音朝向对方' : '选一句，让眼镜替你说出来',
-      info: this._spoken ? ('已说：「' + this._spoken + '」· 已记一条') : ('场景「' + SCENES[this._sel].name + '」· 滑动选句 · 点头代说'),
+      info: this._spoken ? ('已说：「' + this._spoken + '」' + (this._repeat ? '· 再说一遍，不重复记' : '· 已记一条')) : ('场景「' + SCENES[this._sel].name + '」· 滑动选句 · 点头代说'),
       evt: 'EVT: ' + SCENES[this._sel].name + (this._spoken ? ' spoken' : '') + ' v' + L.VERSION
     });
   },
@@ -67,39 +67,49 @@ export default {
   },
   primaryTap() {
     var ph = this._phrases[this._idx];
-    var st = L.load();
-    if (!st.records) st.records = [];
-    st.records.push({ kind: '代说记录', item: ph, at: new Date().toISOString() });
-    L.save(this, st);
-    L.speak(this, ph);
+    var repeat = this._spoken === ph;
+    // 先出声、成功才记：播报失败不冒充已代说（E3005 由 lib 写入 lastError）
+    if (!L.speak(this, ph)) {
+      this.setData({ status: '播报失败 E3005 — 这句没有说出去', info: '换个姿势再点头，或单击「替我说这句」重试' });
+      return;
+    }
+    if (!repeat) {
+      var st = L.load();
+      if (!st.records) st.records = [];
+      st.records.push({ kind: '代说记录', scene: SCENES[this._sel].name, item: ph, at: new Date().toISOString() });
+      if (st.records.length > 100) st.records = st.records.slice(st.records.length - 100);
+      L.save(this, st);
+    }
     this._spoken = ph;
+    this._repeat = repeat;
     this._recompute(); this._draw();
   },
-  nextTap() { this._idx = (this._idx + 1) % 4; this._spoken = ''; this._recompute(); this._draw(); },
-  prevTap() { this._idx = (this._idx + 3) % 4; this._spoken = ''; this._recompute(); this._draw(); },
-  speakTap() { L.speak(this, this._phrases[this._idx]); },
+  nextTap() { this._idx = (this._idx + 1) % 4; this._spoken = ''; this._repeat = false; this._recompute(); this._draw(); },
+  prevTap() { this._idx = (this._idx + 3) % 4; this._spoken = ''; this._repeat = false; this._recompute(); this._draw(); },
   backTap() { L.back(this); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
-  onKeyDown(event) { var key = event.key; if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.primaryTap(); return; } if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; } if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { event.preventDefault(); this.backTap(); return; } },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(event.key) >= 0) event.preventDefault(); }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) { this._key(event, 'up'); },
+  // Simulator 滑动只送 keyup、bindtap 不触发；真机 down+up 成对。双监听 + lib.keyOnce 去重（见 lib.js）。
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this.primaryTap(); return; } if (key === 'ArrowUp') { this.prevTap(); return; } if (key === 'ArrowDown') { this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="band">选句代说</div>
-    <div class="status">{{ status }}</div>
+<page>
+  <view class="page">
+    <text class="band">选句代说</text>
+    <text class="status">{{ status }}</text>
     <canvas id="sectorCv" width="452" height="224" class="cv"></canvas>
-    <div class="info">{{ info }}</div>
-    <div class="btnrow">
+    <text class="info">{{ info }}</text>
+    <view class="btnrow">
       <button class="btn" bindtap="backTap">返回</button>
       <button class="btn main" bindtap="primaryTap">替我说这句</button>
       <button class="btn" bindtap="nextTap">下一个</button>
-      <button class="btn" bindtap="speakTap">语音播报</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+      <button class="btn" bindtap="prevTap">上一个</button>
+    </view>
+    <text class="foot">{{ evt }}</text>
+  </view>
+</page>
 
 <style>
 .page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}

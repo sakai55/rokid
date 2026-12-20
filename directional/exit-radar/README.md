@@ -8,6 +8,8 @@ https://github.com/sakai55/rokid/tree/agent-exit-radar
 
 **AIX 直接下载**（最新版）：[exit-radar.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/exit-radar.aix)
 
+**Icon**（Studio Basic Information 上传，1:1，Spatial Joy 五件统一视觉语言版）：[icons/exit-radar.png](https://raw.githubusercontent.com/sakai55/rokid/main/icons/exit-radar.png)
+
 
 50 个「指向性生活问题」Agent 的第 DI10 个。入住陌生酒店、走进
 陌生办公楼时，几乎没人会留意紧急出口在哪——真出事时在烟雾和
@@ -15,7 +17,8 @@ https://github.com/sakai55/rokid/tree/agent-exit-radar
 环视一周，每看到一个出口标志，看着它点一下 MARK，眼镜把
 「这个出口的方向 = 你当时的头部朝向」存下来。之后点一下
 GUIDE，它按角度差找出离你当前朝向最近的已登记出口，用极坐标环视图（出口按登记方位落在环上、
-视线扇区随头转动）+ 中文朗读告诉你往哪边转。
+视线扇区随头转动）告诉你往哪边转；转到正对出口（±15°）时自动中文朗读播报，
+不用低头读屏。
 
 > ⚠️ **安全定位（先读）**：本 Agent 是**备灾记忆辅助**，不是
 > 逃生导航。登记的朝向是你登记时所站位置相对的方向——你换了
@@ -39,25 +42,32 @@ GUIDE，它按角度差找出离你当前朝向最近的已登记出口，用极
 
 
 
-截图统一存放于仓库根目录 `screenshots/exit-radar/`。以下为 v1.1.0
+截图统一存放于仓库根目录 `screenshots/exit-radar/`。以下为 v1.2.0
 极坐标环视图的本地预览渲染（480×352 眼镜画布，2× 出图），不是
 效果图。预览主机无方向传感器，初始态如实显示 `SRC NONE` 与
 E7001；登记/引导流程走 Agent 自带的 DEMO 模拟朝向（屏上标注
-DEMO），不伪造真机数据。
+DEMO），不伪造真机数据。15 秒全流程视频（脚本驱动走查，非静态
+拼图）：[preview-exit-radar-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/exit-radar/preview-exit-radar-video.mp4)
 
 ![01 初始空状态：无朝向 E7001 SRC NONE，环视图无出口](../../screenshots/exit-radar/preview-exit-radar-01-initial-empty.png)
 
-![02 GUIDE：DEMO 登记 3 出口，朝向 0°，最近出口 40° TURN 40°](../../screenshots/exit-radar/preview-exit-radar-02-guide-nearest.png)
+![02 无朝向点 MARK：拒绝登记 E7001，绝不编造角度](../../screenshots/exit-radar/preview-exit-radar-02-mark-refused-e7001.png)
 
-![03 GUIDE：朝向 45°，EXIT AHEAD 高亮](../../screenshots/exit-radar/preview-exit-radar-03-guide-exit-ahead.png)
+![03 GUIDE：DEMO 登记 3 出口，朝向 0°，最近出口 40° TURN 40°](../../screenshots/exit-radar/preview-exit-radar-03-guide-nearest.png)
 
-![04 MARK：已登记 3 出口，视线扇区与 90° 处待登记幽灵出口](../../screenshots/exit-radar/preview-exit-radar-04-mark-registered.png)
+![04 GUIDE：朝向 45°，EXIT AHEAD 高亮并自动朗读播报（页脚 TTS auto）](../../screenshots/exit-radar/preview-exit-radar-04-guide-exit-ahead.png)
 
-![05 MARK：90° 登记完成（4/6），标签轮换到楼梯间](../../screenshots/exit-radar/preview-exit-radar-05-mark-after-register.png)
+![05 MARK：已登记 3 出口，视线扇区与 90° 处待登记幽灵出口](../../screenshots/exit-radar/preview-exit-radar-05-mark-ghost.png)
 
-![06 GUIDE：朝向 135°，转 35° 指向楼梯间 170°](../../screenshots/exit-radar/preview-exit-radar-06-guide-turn.png)
+![06 MARK：90° 登记完成（4/6），标签轮换到楼梯间](../../screenshots/exit-radar/preview-exit-radar-06-mark-after-register.png)
 
-![07 CLEAR 后空状态：NO EXITS YET](../../screenshots/exit-radar/preview-exit-radar-07-cleared-empty.png)
+![07 PHOTO：预览主机无相机，失败如实报 E1009 裸码](../../screenshots/exit-radar/preview-exit-radar-07-photo-fail.png)
+
+![08 GUIDE：朝向 135°，转 35° 指向楼梯间 170°](../../screenshots/exit-radar/preview-exit-radar-08-guide-turn.png)
+
+![09 SPEAK：中文朗读最近出口句（页脚 TTS 全文）](../../screenshots/exit-radar/preview-exit-radar-09-speak.png)
+
+![10 CLEAR 后空状态：登记清空、退出 DEMO、回到传感器朝向](../../screenshots/exit-radar/preview-exit-radar-10-cleared-empty.png)
 
 ## 解决的问题
 
@@ -82,7 +92,9 @@ DEMO），不伪造真机数据。
   「NEAREST: 楼梯间 · reg 170° · 时间」；|相对角| ≤ 15° 高亮
   **EXIT AHEAD — look for the green sign**。永远不报东南西北，
   只报相对你的左/右/前/后。
-- **耳朵收结果**：SPEAK 用中文朗读由实时计算值生成的句子：
+- **耳朵收结果**：GUIDE 中转头进入 EXIT AHEAD 区（|相对角|
+  ≤ 15°）时自动朗读一次（8 秒冷却、不重复轰炸），SPEAK 随时
+  手动朗读；句子由实时计算值生成：
   「最近的出口在你左后方 130 度，是楼梯间。转身找绿色标志。」
   或正前方时「最近的出口就在你正前方，是安全出口。往前走，
   找绿色标志。」紧急感之下不用盯屏幕读字。
@@ -102,7 +114,8 @@ DEMO），不伪造真机数据。
 2. 想核对时：点 GUIDE（或 MODE 切过去），转头——箭头实时
    指向角度上最近的出口，正对时亮 EXIT AHEAD；点 SPEAK
    听中文播报
-3. 换地方了：CLEAR 清空旧登记，到新地方重新环视登记
+3. 换地方了：CLEAR 清空旧登记并回到 MARK（若在 DEMO 中，
+   同时退出 DEMO、回到传感器朝向），到新地方重新环视登记
    （朝向只对登记时站的位置成立，见文首安全定位）
 4. DEMO 仿真：点 DEMO 在 40° / 170° / 300° 登记 3 个标注
    DEMO 的出口（安全出口 / 楼梯间 / 消防通道）并切到 GUIDE；
@@ -110,7 +123,7 @@ DEMO），不伪造真机数据。
    朝向 45° 时 40° 的出口相对角 −5°，进入 EXIT AHEAD
    高亮态
 
-## 界面（v1.1.0 极坐标环视图）
+## 界面（v1.2.0 极坐标环视图）
 
 单页 canvas 绘制（480×352、单色绿、最亮 #7dff9e）：同心环 +
 方位刻度（0° 上、顺时针）为底，视线扇区（±26°）与扫掠线随
@@ -120,17 +133,32 @@ DEMO），不伪造真机数据。
 高亮加圈，虚线射线 + 转向弧从当前朝向画到该出口，右侧大箭头
 按相对角旋转并报 TURN 度数 / EXIT AHEAD。下方六个出口槽位
 随登记逐个点亮（不是列表）。无朝向时扇区消失、环变虚线并
-显示 E7001 SRC NONE，不画假方向。
+显示 E7001 SRC NONE，不画假方向。当前模式按钮（MARK/GUIDE）
+高亮，实心绿按钮是当前手势焦点，画布右下角钉版本号 v1.2.0。
 
 ## 手势映射
 
-- 单指单击（Enter）：MARK 态 = MARK 登记；GUIDE 态 = SPEAK 朗读
-- 上/下滑（ArrowUp/Down）：MARK 态轮换标签；GUIDE 态无动作
-  （引导跟随头部朝向，转头即可）
-- 点头（头部稳定时）：MARK 态 = MARK；GUIDE 态 = SPEAK
+八个按钮带可见焦点环（实心绿 = 当前焦点，初始在 MARK），
+全部功能不用触摸按钮就能走到：
+
+- 上/下滑（ArrowUp/Down）：移动焦点环（MODE → LABEL → MARK →
+  GUIDE → PHOTO → DEMO → SPEAK → CLEAR 循环）
+- 单指单击（Enter）：执行当前焦点按钮（焦点在 DEMO 时即进
+  DEMO 仿真；焦点在 MARK/GUIDE 时即登记/引导）
+- 点头（头部稳定时）：MARK 态 = MARK 登记；GUIDE 态 = SPEAK
+  朗读（核心动作的快捷方式，不看焦点）
 - 双击（Backspace）：返回（宿主处理关闭）
-- 转头：视线扇区与 GUIDE 最近出口实时跟随朝向
-- 按钮：MODE / LABEL / MARK / GUIDE / PHOTO / DEMO / SPEAK / CLEAR
+- 转头：视线扇区与 GUIDE 最近出口实时跟随朝向，转到正对出口
+  自动朗读播报
+- 按钮点按（bindtap）：与焦点执行等价，点哪个焦点跟到哪个
+
+**模拟器说明（实测）**：Studio Simulator 滑动只送 `keyup`
+不送 `keydown`、`bindtap` 不触发、Enter 通、无朝向时 E7001
+属预期。本页 keydown 与 keyup 同时监听并做配对去重——真机
+的 keydown+keyup 配对只执行一次（keyup 被识别为配对而忽略，
+长按自动重复也被压掉），模拟器的孤立 keyup 则被正常执行，
+所以模拟器里滑动移焦点能走到 DEMO、Enter 执行，真机不双触发、
+不回归。
 
 ## 错误码
 
@@ -150,16 +178,19 @@ E5001（记录保存失败）、E5002（记录读取失败）、E2002（画布
 ## 打包与预览
 
 ```bash
-cd ~/workspace/rokid/exit-radar
-~/tools/bin/aix pack . -o ../dist/exit-radar.aix
-~/tools/bin/aix preview . --html-out artifacts/preview.html
+cd ~/workspace/rokid/git-rokid/directional/exit-radar
+~/tools/bin/aix check .
+~/tools/bin/aix pack . -o ../../aix/exit-radar.aix
+~/tools/bin/aix preview . --html-out /tmp/er-preview.html
 ```
 
 本地预览截图走 `~/workspace/preview-tools/www-exit-radar/`（Ink
-0.22 本地运行时）+ puppeteer，端口 8912；流程 = 初始空状态 →
-DEMO（GUIDE TURN 40°）→ DEMO（EXIT AHEAD）→ DEMO 90° + MODE
-（MARK 幽灵落点）→ MARK + LABEL → GUIDE + DEMO 135°（TURN 35°）
-→ CLEAR 空状态，共 7 张。按钮 canvas 坐标：行一 y≈287
+0.22 本地运行时，preview.html 的运行时地址改指本地 `/ink/index.js`）
++ puppeteer，端口 8912；流程 = 初始空状态 → MARK 被拒 E7001 →
+DEMO（GUIDE TURN 40°）→ DEMO（EXIT AHEAD 自动播报）→ DEMO 90°
++ MODE（MARK 幽灵落点）→ MARK + LABEL → PHOTO 失败 E1009 →
+GUIDE + DEMO 135°（TURN 35°）→ SPEAK → CLEAR 空状态，共 10 张；
+15 秒视频同流程脚本驱动录制。按钮 canvas 坐标：行一 y≈287
 （MODE 66 / LABEL 177 / MARK 288 / GUIDE 400），行二 y≈315
 （PHOTO 66 / DEMO 177 / SPEAK 288 / CLEAR 400）。
 
@@ -181,13 +212,13 @@ DEMO（GUIDE TURN 40°）→ DEMO（EXIT AHEAD）→ DEMO 90° + MODE
 
 | 项目 | 值 |
 |---|---|
-| Agent Name（Studio） | 待导入后回填 |
-| Version（Build） | 1.1.0（待导入后回填） |
-| App Category | 待导入后回填 |
-| Intent Description | 待导入后回填 |
+| Agent Name（Studio） | Exit Radar（导入后是同名 Draft「sakai55/rokid」，须改名为 Exit Radar，≤20 字符；待回填确认） |
+| Version（Build） | 1.2.0（待导入后回填 Build 号） |
+| App Category | 待导入后回填（建议选工具/实用类，以 Studio 实际类目为准） |
+| Intent Description | Register exit signs by head heading on arrival; GUIDE points to the nearest registered exit.（待回填确认） |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 约 21.1 KB（本地打包 `aix/exit-radar.aix` v1.1.0） |
-| 状态 | 本地完成，待导入 Studio |
+| AIX Package Size | 约 25.1 KB（本地打包 `aix/exit-radar.aix` v1.2.0） |
+| 状态 | 本地完成到可提审（提审资料齐，见下），待 GO 真机测试后导入 Studio 提审 |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
 
@@ -207,14 +238,22 @@ DEMO（GUIDE TURN 40°）→ DEMO（EXIT AHEAD）→ DEMO 90° + MODE
 - 打包：`aix pack` 成功（大小见上表）；`aix list` 核对包内含
   AGENTS.md、app.js、app.json、package.json、README.md、
   pages/index/index.ink（artifacts/ 已被 .aixignore 排除）。
-- 预览渲染（v1.1.0）：aix preview + 本地 Ink 0.22 + puppeteer
-  （端口 8912）全流程截图 7 张（见预览截图节）：初始空状态
-  E7001 SRC NONE、GUIDE TURN 40°、EXIT AHEAD、MARK 幽灵落点、
-  登记后 4/6、GUIDE TURN 35°、CLEAR 空状态，逐张读图核对。
+- 预览渲染（v1.2.0）：aix preview + 本地 Ink 0.22 + puppeteer
+  （端口 8912）全流程截图 10 张（见预览截图节）：初始空状态
+  E7001 SRC NONE、MARK 被拒、GUIDE TURN 40°、EXIT AHEAD 自动
+  播报、MARK 幽灵落点、登记后 4/6、PHOTO 失败 E1009、GUIDE
+  TURN 35°、SPEAK、CLEAR 退出 DEMO，逐张读图核对两遍（修掉
+  长状态文案挤换行移位、版本号重叠、失败行顶移按钮等问题）。
   预览无传感器，流程走 DEMO 模拟朝向并在屏上标注 DEMO。
+- 15 秒视频：同流程脚本驱动录制 `screenshots/exit-radar/preview-exit-radar-video.mp4`，ffprobe 验证时长/尺寸（见提审资料）。
 - `aix check` 0 诊断（无 AIX050，页 def title 与
   navigationBarTitleText 并存）；禁用 API 静态 grep 干净
   （无 Page(/App(/Widget(/window.open/localStorage/FileReader）。
+- 按键焦点导航（本地预览实测）：keydown+keyup 配对按
+  ArrowDown 三次焦点 MARK → GUIDE → PHOTO → DEMO（每对只走
+  一步，去重成立），Enter 执行 DEMO 进 GUIDE TURN 40°；孤立
+  keyup（模拟器滑动形态）同样移焦点。Studio Simulator 本体
+  的 keyup-only 行为为 GO 实测输入，本机以等价事件形态验证。
 
 **未验证**
 
@@ -233,25 +272,51 @@ DEMO（GUIDE TURN 40°）→ DEMO（EXIT AHEAD）→ DEMO 90° + MODE
 
 > Global AIUI Studio → Submit 页签的 Review Information 逐项对应下面四段，
 > 提交时整段复制。每次提交前重新确认 Preview Media。
+> **注意**：GitHub 分支导入后 Studio 里是同名 Draft
+> （「sakai55/rokid」），**打包/提审前必须先在 Studio 改名为
+> Exit Radar**，否则下发到眼镜与商店里都是仓库名。
 
 ### Feature Description
 
-Exit Radar helps you learn a new place's exits before you ever need them. On arrival, turn around slowly: look at each exit sign, pick a label (emergency exit, stairwell, fire passage, lobby) and tap MARK — the exit is stored bound to your head heading. Later, tap GUIDE and it finds the angularly nearest registered exit relative to where your head faces now, with a big arrow and a spoken sentence. A preparedness and memory aid: in a real emergency, follow the building's signs and alarms.
+Exit Radar helps you learn a new place's exits before you need them. On arrival, look at each exit sign, pick a label (emergency exit, stairwell, fire passage, lobby) and tap MARK — the exit is stored bound to your head heading. Later, GUIDE finds the angularly nearest registered exit relative to where your head faces now, with a drawn polar ring, a turn arrow, and a spoken announcement when you face it. A preparedness aid: in a real emergency, follow the building's signs and alarms.
 
 ### Opening Message
 
 Hi, I'm **Exit Radar** — let's learn this place's exits while all is calm.
 
-On arrival, turn around slowly. Look at an **exit sign**, pick a **LABEL** and tap **MARK**: I store that exit *in the direction you are facing*. Later, tap **GUIDE** and turn your head — my **arrow** points to the *nearest registered exit* relative to you, and **SPEAK** reads it aloud. Changed rooms? **CLEAR** and register again. In a real emergency, always follow the building's own signs and alarms first.
+On arrival, turn around slowly. Look at an **exit sign**, pick a **LABEL** and tap **MARK**: I store that exit *in the direction you face*. Later, tap **GUIDE** and turn your head — my **arrow** points to the *nearest registered exit*; face it and I **announce it aloud**. Changed rooms? **CLEAR** and register again. In a real emergency, follow the building's signs and alarms first.
 
 ### Preview Media
 
 提交要求：3–5 个 JPG/PNG 图片或 MP4 视频，至少含 1 张图和 1 个视频，每次提交前重新确认。
 
-- Image 1–7：`screenshots/exit-radar/preview-exit-radar-01-initial-empty.png` 至 `07-cleared-empty.png`（v1.1.0 极坐标环视图全流程：空状态 E7001 / GUIDE TURN / EXIT AHEAD / MARK 幽灵落点 / 登记后 / GUIDE 转向 / CLEAR 空状态；本地预览渲染，DEMO 朝向屏上标注）
-- 状态：未齐（已有 7 张图，提交时选 3–4 张；还需至少 1 个视频，总数补到 3–5 个后才可提交）
+- Image 1：`screenshots/exit-radar/preview-exit-radar-03-guide-nearest.png`（GUIDE TURN 40°，极坐标环视图）
+- Image 2：`screenshots/exit-radar/preview-exit-radar-04-guide-exit-ahead.png`（EXIT AHEAD + 自动播报）
+- Image 3：`screenshots/exit-radar/preview-exit-radar-05-mark-ghost.png`（MARK 幽灵落点环视登记）
+- Image 4：`screenshots/exit-radar/preview-exit-radar-08-guide-turn.png`（GUIDE TURN 35° 转向）
+- Video：[preview-exit-radar-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/exit-radar/preview-exit-radar-video.mp4)（15 秒，脚本驱动全流程走查：MARK 被拒 → DEMO 登记 → GUIDE 转向 → EXIT AHEAD 自动播报 → 环视登记 → SPEAK → CLEAR；本地预览渲染，DEMO 朝向屏上标注）
+- Icon：[icons/exit-radar.png](https://raw.githubusercontent.com/sakai55/rokid/main/icons/exit-radar.png)（1024×1024，Basic Information 上传）
+- 状态：齐（4 图 + 1 视频 = 5 个，本地预览素材；真机录屏待真机轮后可替换）
 
 ### Change Log
+
+#### Build 1.2.0
+
+**Features added**
+
+- Hands-free turn announcement: in GUIDE, turning into the EXIT AHEAD zone (within 15 degrees of the nearest registered exit) speaks the nearest-exit sentence aloud once (8-second cooldown); SPEAK still repeats it on demand.
+- Gesture-complete focus navigation: swipe up/down moves a visible focus ring across all eight buttons and Enter activates the focused one (nod remains the MARK/SPEAK shortcut), so every function — including DEMO — is reachable without touch. Key handling listens to both keydown and keyup with pair dedup: the Studio Simulator sends swipe as keyup only and bindtap does not fire there, while a real device sends keydown+keyup pairs that must execute exactly once.
+- CLEAR now also exits DEMO simulation and returns to the real heading sensor and MARK mode, so a new place starts clean.
+
+**Improvements**
+
+- Current-mode button (MARK/GUIDE) highlights; version stamp v1.2.0 on the ring view; long status lines shortened so the header never wraps and shifts the layout.
+- Storage/canvas/photo failures surface as bare codes on screen (E5001/E5002/E2002/E1009) instead of raw error text or silence.
+
+**Fixes**
+
+- Photo failure showed raw error text instead of E1009; heading 359.6 degrees could register as 360; DEMO could silently drop a real registered exit when storage was full (now refused with an explanation); stopping the camera stream corrupted the sweep timer state.
+
 
 #### Build 1.1.0
 

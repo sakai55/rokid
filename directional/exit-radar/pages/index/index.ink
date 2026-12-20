@@ -49,7 +49,7 @@ export default {
   data: {
     status: 'MARK: look at an exit sign, tap MARK',
     headingLine: 'HEAD: --- deg · SRC: NONE',
-    steadyText: 'HEAD: moving - hold still',
+    steadyText: 'HEAD moving',
     modeLine: 'MODE: MARK · LABEL: 安全出口',
     countLine: 'EXITS: 0/6 · stored on this device only',
     photoLine: 'PHOTO record only',
@@ -61,7 +61,9 @@ export default {
     relCls: 'rel',
     nearLine: 'NEAREST: ---',
     lastEvent: 'EVT: real emergency: follow building signs + alarms first',
-    busy: false
+    busy: false,
+    cls0: 'btn', cls1: 'btn', cls2: 'btn btn-main btn-focus', cls3: 'btn',
+    cls4: 'btn', cls5: 'btn', cls6: 'btn', cls7: 'btn'
   },
 
   onLoad() {
@@ -80,10 +82,17 @@ export default {
     this._sweep = 0;
     this._drawTimer = null;
     this._lastError = '';
+    this._wasAhead = false;
+    this._lastAutoSpeak = 0;
+    this._canvasErrShown = false;
+    this._sensorEvtMuteUntil = 0;
+    this._focus = 2; // MARK button; swipe moves focus, Enter activates
+    this._keysDown = {};
     try { this.enableWorldAwareness(); } catch (e) { /* optional on preview host */ }
     this._startHeading();
     this._startTimer();
     this._recompute();
+    if (this._lastError === ERR.LOAD) this.setData({ lastEvent: 'EVT: ' + ERR.LOAD + ' saved exits could not be read' });
   },
 
   onReady() { this._draw(); },
@@ -109,7 +118,7 @@ export default {
   onOrientationStabilityChange(event) {
     this._steady = !!(event && event.stable);
     this.setData({
-      steadyText: this._steady ? 'HEAD STEADY' : 'HEAD: moving - hold still'
+      steadyText: this._steady ? 'HEAD STEADY' : 'HEAD moving'
     });
   },
 
@@ -129,24 +138,60 @@ export default {
     this.setData({ lastEvent: 'EVT: wakeup ' + ((event && event.keyword) || '') });
   },
 
-  onKeyDown(event) {
+  // Simulator swipe sends keyup only (no keydown) and bindtap does not
+  // fire there, while a real device sends keydown+keyup pairs. Handle
+  // both phases with pair dedup: a keyup that matches a handled keydown
+  // is ignored; a lone keyup (simulator) is handled. Swipe moves a
+  // visible focus ring across the 8 buttons, Enter activates the
+  // focused one, so every button (incl. DEMO) is reachable by gesture.
+  onKeyDown(event) { this._key(event, true); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, false);
+  },
+
+  _key(event, isDown) {
     var code = event && event.code;
-    if (code === 'ArrowUp' || code === 'ArrowDown') {
-      if (this._mode === 'MARK') this.labelTap();
-      else this.setData({ lastEvent: 'EVT: GUIDE follows your heading - turn your head' });
+    if (!code) return;
+    var now = Date.now();
+    if (isDown) {
+      var prev = this._keysDown[code];
+      if (prev && now - prev < 1200) return; // auto-repeat / same press
+      this._keysDown[code] = now;
+    } else {
+      if (this._keysDown[code]) { delete this._keysDown[code]; return; } // pair of handled keydown
+      // lone keyup: simulator swipe - handle it below
+    }
+    if (code === 'ArrowDown') {
+      this._focus = (this._focus + 1) % 8;
+      this.setData({ lastEvent: 'EVT: focus -> ' + this._btnName(this._focus) });
+      this._recompute();
+    } else if (code === 'ArrowUp') {
+      this._focus = (this._focus + 7) % 8;
+      this.setData({ lastEvent: 'EVT: focus -> ' + this._btnName(this._focus) });
+      this._recompute();
     } else if (code === 'Enter' || code === 'GlobalHook') {
-      this.setData({ lastEvent: 'EVT: ' + code + ' confirm' });
-      if (this._mode === 'MARK') this.markTap(); else this.speakTap();
+      this._activateFocus();
     } else if (code === 'Backspace') {
       this.setData({ lastEvent: 'EVT: Backspace back (host handles close)' });
     }
   },
 
-  onKeyUp(event) {
-    var code = event && event.code;
-    if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'Enter') {
-      if (event && typeof event.preventDefault === 'function') event.preventDefault();
-    }
+  _btnName(i) {
+    return ['MODE', 'LABEL', 'MARK', 'GUIDE', 'PHOTO', 'DEMO', 'SPEAK', 'CLEAR'][i] || '?';
+  },
+
+  _activateFocus() {
+    var i = this._focus;
+    this.setData({ lastEvent: 'EVT: Enter -> ' + this._btnName(i) });
+    if (i === 0) this.modeTap();
+    else if (i === 1) this.labelTap();
+    else if (i === 2) this.markTap();
+    else if (i === 3) this.guideTap();
+    else if (i === 4) this.photoTap();
+    else if (i === 5) this.demoTap();
+    else if (i === 6) this.speakTap();
+    else if (i === 7) this.clearTap();
   },
 
   _err(e) {
@@ -176,6 +221,7 @@ export default {
   _label() { return this._labels()[this._labelIdx || 0]; },
 
   labelTap() {
+    this._focus = 1;
     if (this._mode !== 'MARK') {
       this.setData({ lastEvent: 'EVT: LABEL only applies in MARK mode' });
       return;
@@ -213,7 +259,10 @@ export default {
   _saveRecords() {
     try {
       wx.setStorageSync('exitRadar', this._records || []);
-    } catch (e) { this._lastError = ERR.SAVE; /* records stay in memory */ }
+    } catch (e) {
+      this._lastError = ERR.SAVE; /* records stay in memory */
+      try { this.setData({ lastEvent: 'EVT: ' + ERR.SAVE + ' exits kept in memory only' }); } catch (e2) {}
+    }
   },
 
   // Beyond 6 records the oldest is dropped.
@@ -243,7 +292,7 @@ export default {
         try { s.stop(); } catch (e) {}
         if (self._sensor === s) self._sensor = null;
         self._lastError = ERR.SENSOR;
-        self.setData({ lastEvent: 'EVT: ' + ERR.SENSOR + ' heading NONE' });
+        if (Date.now() > self._sensorEvtMuteUntil) self.setData({ lastEvent: 'EVT: ' + ERR.SENSOR + ' heading NONE' });
         self._recompute();
       });
       s.start();
@@ -306,6 +355,7 @@ export default {
   // ---------- modes ----------
 
   modeTap() {
+    this._focus = 0;
     this._mode = this._mode === 'MARK' ? 'GUIDE' : 'MARK';
     this.setData({
       status: this._mode === 'MARK'
@@ -317,6 +367,7 @@ export default {
   },
 
   guideTap() {
+    this._focus = 3;
     if (this._mode !== 'GUIDE') {
       this._mode = 'GUIDE';
       this.setData({
@@ -332,6 +383,7 @@ export default {
   // ---------- MARK ----------
 
   markTap() {
+    this._focus = 2;
     if (this._mode !== 'MARK') {
       this.setData({ lastEvent: 'EVT: MARK only applies in MARK mode (MODE toggles)' });
       return;
@@ -339,20 +391,22 @@ export default {
     if (this._heading === null) {
       // Same honesty rule as find-my-thing: never invent a heading.
       this.setData({
-        status: 'MARK FAIL ' + ERR.SENSOR + ': no heading - DEMO or wait for sensor',
+        status: 'MARK FAIL ' + ERR.SENSOR + ': no heading',
         lastEvent: 'EVT: ' + ERR.SENSOR + ' MARK refused - never invent a heading'
       });
       return;
     }
+    var droppedOldest = (this._records || []).length >= 6;
     var rec = {
       label: this._label(),
-      heading: Math.round(this._heading),
+      heading: ((Math.round(this._heading) % 360) + 360) % 360,
       time: this._nowTime(),
       demo: !!this._demo
     };
     this._addRecord(rec);
     this.setData({
-      status: 'MARKED: ' + rec.label + ' · ' + rec.heading + '° · ' + rec.time,
+      status: 'MARKED: ' + rec.label + ' · ' + rec.heading + '° · ' + rec.time +
+        (droppedOldest ? ' (oldest out)' : ''),
       lastEvent: 'EVT: exit registered ' + rec.label + ' at heading ' + rec.heading +
         ' deg' + (rec.demo ? ' (DEMO heading)' : '')
     });
@@ -360,14 +414,18 @@ export default {
   },
 
   clearTap() {
+    this._focus = 7;
     this._records = [];
     this._saveRecords();
+    var wasDemo = this._demo;
+    this._demo = false; // CLEAR is also the way out of DEMO simulation
+    this._mode = 'MARK';
+    this._wasAhead = false;
+    if (wasDemo) { this._heading = null; this._headingSrc = 'NONE'; this._sensorEvtMuteUntil = Date.now() + 2000; this._startHeading(); }
     this.setData({
-      status: this._mode === 'MARK'
-        ? 'MARK: look at an exit sign, tap MARK'
-        : 'GUIDE: no exits - MARK some first',
+      status: 'MARK: look at an exit sign, tap MARK',
       photoLine: 'PHOTO record only',
-      lastEvent: 'EVT: all exits cleared'
+      lastEvent: 'EVT: all exits cleared' + (wasDemo ? ' - DEMO off, back to sensor' : '')
     });
     this._recompute();
   },
@@ -378,13 +436,12 @@ export default {
     if (this._stream) {
       try { this._stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       this._stream = null;
-    this._sweep = 0;
-    this._drawTimer = null;
-    this._lastError = '';
     }
   },
 
   async photoTap() {
+    this._focus = 4;
+    this._recompute();
     if (this.data.busy) return;
     if (this._mode !== 'MARK') {
       this.setData({ lastEvent: 'EVT: PHOTO is for MARK - look at the sign, record it' });
@@ -392,7 +449,7 @@ export default {
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       this.setData({
-        photoLine: 'PHOTO: FAIL ' + ERR.CAMERA + ' - no camera here, no photo taken',
+        photoLine: 'PHOTO: FAIL ' + ERR.CAMERA,
         lastEvent: 'EVT: ' + ERR.CAMERA + ' photo FAIL (host has no camera)'
       });
       return;
@@ -429,8 +486,8 @@ export default {
         });
       } catch (e2) {
         this.setData({
-          photoLine: 'PHOTO: FAIL - ' + this._err(firstErr) + ', no photo taken',
-          lastEvent: 'EVT: photo FAIL - ' + this._err(firstErr)
+          photoLine: 'PHOTO: FAIL ' + ERR.PHOTO,
+          lastEvent: 'EVT: ' + ERR.PHOTO + ' photo FAIL - ' + this._err(firstErr)
         });
       }
     } finally {
@@ -446,7 +503,13 @@ export default {
   // nearest exit changes - at heading 45 the 40 deg exit is 5 deg off
   // and the EXIT AHEAD state lights up.
   demoTap() {
+    this._focus = 5;
     if (!this._demo) {
+      var realCount = (this._records || []).filter(function (r) { return !r.demo; }).length;
+      if (realCount > 3) {
+        this.setData({ lastEvent: 'EVT: DEMO refused - ' + realCount + ' real exits kept, CLEAR first' });
+        return;
+      }
       this._demo = true;
       this._demoHeading = 0;
       this._heading = 0;
@@ -459,7 +522,7 @@ export default {
       this._addRecord({ label: '消防通道', heading: 300, time: t, demo: true });
       this._mode = 'GUIDE';
       this.setData({
-        status: 'DEMO GUIDE: 3 exits in (DEMO steps +45)',
+        status: 'DEMO GUIDE: 3 exits (DEMO +45/tap)',
         lastEvent: 'EVT: DEMO on - exits at 40/170/300 deg, mode GUIDE'
       });
     } else {
@@ -467,7 +530,7 @@ export default {
       this._heading = this._demoHeading;
       this._headingSrc = 'DEMO';
       this.setData({
-        status: 'DEMO MODE - heading ' + this._demoHeading + ' deg (tap DEMO: +45)',
+        status: 'DEMO heading ' + this._demoHeading + '° (DEMO: +45)',
         lastEvent: 'EVT: DEMO heading -> ' + this._demoHeading + ' deg'
       });
     }
@@ -497,12 +560,21 @@ export default {
     return best;
   },
 
+  _cls(i) {
+    var c = 'btn';
+    if ((i === 2 && this._mode === 'MARK') || (i === 3 && this._mode === 'GUIDE')) c += ' btn-main';
+    if (i === this._focus) c += ' btn-focus';
+    return c;
+  },
+
   _recompute() {
     var headTxt = this._heading === null ? '---' : String(Math.round(this._heading));
     var patch = {
       headingLine: 'HEAD ' + (this._heading === null ? '---' : headTxt + '°') + ' · SRC ' + this._headingSrc +
         (this._demo ? ' (DEMO)' : ''),
-      modeLine: 'MODE: ' + this._mode + ' · LABEL: ' + this._label()
+      modeLine: 'MODE: ' + this._mode + ' · LABEL: ' + this._label(),
+      cls0: this._cls(0), cls1: this._cls(1), cls2: this._cls(2), cls3: this._cls(3),
+      cls4: this._cls(4), cls5: this._cls(5), cls6: this._cls(6), cls7: this._cls(7)
     };
     var recs = this._records || [];
     if (!recs.length) {
@@ -524,6 +596,7 @@ export default {
       // In MARK the SPEAK button reads the nearest exit too, so
       // compute the speak payload here as well.
       var nb = this._nearest();
+      this._wasAhead = false;
       this._lastSpeak = nb ? {
         kind: 'guide', label: nb.rec.label, zh: this._dirName(nb.rel).zh,
         deg: Math.round(Math.abs(nb.rel)), ahead: Math.abs(nb.rel) <= 15
@@ -539,6 +612,7 @@ export default {
       patch.relCls = 'rel';
       patch.nearLine = 'NEAREST: ---';
       this._lastSpeak = null;
+      this._wasAhead = false;
       this.setData(patch);
       this._draw();
       return;
@@ -549,6 +623,7 @@ export default {
       patch.relCls = 'rel';
       patch.nearLine = 'NEAREST: ---';
       this._lastSpeak = null;
+      this._wasAhead = false;
       this.setData(patch);
       this._draw();
       return;
@@ -573,6 +648,13 @@ export default {
     this._lastSpeak = { kind: 'guide', label: b.rec.label, zh: dir.zh, deg: deg, ahead: ahead };
     this.setData(patch);
     this._draw();
+    // Turn guidance spoken hands-free: announce once when the nearest
+    // exit enters the EXIT AHEAD zone, not on every recompute.
+    if (ahead && !this._wasAhead && Date.now() - this._lastAutoSpeak > 8000) {
+      this._lastAutoSpeak = Date.now();
+      this._doSpeak(true);
+    }
+    this._wasAhead = ahead;
   },
 
 
@@ -767,14 +849,23 @@ export default {
           ctx.setLineDash([]);
         }
       }
-      txt(ctx, 'on-device only · emergency: signs first', rx, 216, '8px monospace', C_DIM);
+      txt(ctx, 'on-device · signs first', rx, 216, '8px monospace', C_DIM);
+      txt(ctx, 'v1.2.0', W - 2, 216, '8px monospace', C_FAINT, 'right');
       if (ctx.flush) ctx.flush();
-    } catch (e) { this._lastError = ERR.CANVAS; }
+    } catch (e) {
+      this._lastError = ERR.CANVAS;
+      if (!this._canvasErrShown) {
+        this._canvasErrShown = true;
+        try { this.setData({ lastEvent: 'EVT: ' + ERR.CANVAS + ' ring view draw failed' }); } catch (e2) {}
+      }
+    }
   },
 
   // ---------- speech ----------
 
-  speakTap() {
+  speakTap() { this._focus = 6; this._recompute(); this._doSpeak(false); },
+
+  _doSpeak(auto) {
     try {
       if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
         this.setData({ lastEvent: 'EVT: ' + ERR.SPEECH + ' SPEAK FAIL - speechSynthesis n/a' });
@@ -790,7 +881,7 @@ export default {
         text = '最近的出口在你' + s.zh + ' ' + s.deg + '度，是' + s.label + '。转身找绿色标志。';
       }
       speechSynthesis.speak(new SpeechSynthesisUtterance(text), 'immediate');
-      this.setData({ lastEvent: 'EVT: TTS speak sent: ' + text });
+      this.setData({ lastEvent: 'EVT: TTS' + (auto ? ' auto (EXIT AHEAD)' : '') + ' speak sent: ' + text });
     } catch (e) {
       this.setData({ lastEvent: 'EVT: ' + ERR.SPEECH + ' SPEAK FAIL - ' + this._err(e) });
     }
@@ -807,16 +898,16 @@ export default {
     <canvas id="radarCv" width="452" height="224" class="cv"></canvas>
     <text class="sub">{{headingLine}} · {{steadyText}} · {{photoLine}}</text>
     <view class="actions">
-      <button class="btn" bindtap="modeTap">MODE</button>
-      <button class="btn" bindtap="labelTap">LABEL</button>
-      <button class="btn btn-main" bindtap="markTap">MARK</button>
-      <button class="btn" bindtap="guideTap">GUIDE</button>
+      <button class="{{cls0}}" bindtap="modeTap">MODE</button>
+      <button class="{{cls1}}" bindtap="labelTap">LABEL</button>
+      <button class="{{cls2}}" bindtap="markTap">MARK</button>
+      <button class="{{cls3}}" bindtap="guideTap">GUIDE</button>
     </view>
     <view class="actions">
-      <button class="btn" bindtap="photoTap">PHOTO</button>
-      <button class="btn" bindtap="demoTap">DEMO</button>
-      <button class="btn" bindtap="speakTap">SPEAK</button>
-      <button class="btn" bindtap="clearTap">CLEAR</button>
+      <button class="{{cls4}}" bindtap="photoTap">PHOTO</button>
+      <button class="{{cls5}}" bindtap="demoTap">DEMO</button>
+      <button class="{{cls6}}" bindtap="speakTap">SPEAK</button>
+      <button class="{{cls7}}" bindtap="clearTap">CLEAR</button>
     </view>
     <text class="foot">{{lastEvent}}</text>
   </view>
@@ -825,12 +916,13 @@ export default {
 <style>
 .page { display: flex; flex-direction: column; height: 100vh; padding: 6px 14px; background-color: #000000; }
 .head { display: flex; flex-direction: row; align-items: center; }
-.title { color: #7dff9e; font-size: 19px; font-weight: 700; line-height: 23px; margin-right: 12px; }
-.status { color: rgba(125,255,158,0.72); font-family: monospace; font-size: 11px; line-height: 15px; }
+.title { color: #7dff9e; font-size: 19px; font-weight: 700; line-height: 23px; margin-right: 12px; flex-shrink: 0; }
+.status { color: rgba(125,255,158,0.72); font-family: monospace; font-size: 11px; line-height: 15px; flex-grow: 1; }
 .cv { width: 452px; height: 224px; }
 .sub { color: rgba(125,255,158,0.48); font-family: monospace; font-size: 9px; line-height: 12px; margin-top: 2px; }
 .actions { display: flex; flex-direction: row; gap: 7px; margin-top: 4px; }
 .btn { flex-grow: 1; color: rgba(125,255,158,0.78); border: 1px solid rgba(125,255,158,0.42); border-radius: 4px; padding: 3px; font-size: 11px; font-weight: 600; line-height: 15px; text-align: center; }
 .btn-main { color: #7dff9e; border-color: rgba(125,255,158,0.8); background-color: rgba(125,255,158,0.14); }
+.btn-focus { color: #000000; border-color: #7dff9e; background-color: #7dff9e; }
 .foot { color: rgba(125,255,158,0.6); font-family: monospace; font-size: 9px; line-height: 12px; margin-top: 3px; }
 </style>

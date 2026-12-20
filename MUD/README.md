@@ -42,8 +42,11 @@ MUD/
   GAME-DESIGN.md       游戏规划 v0.1
   concepts/            概念图 10 张 + 合辑（png/jpg）
   real-mud-probe/      探针工程本体（真境探针）
+  real-mud/            游戏本体（真境漫游 RealMUD，单机最小闭环 v1.0.0）
   screenshots/real-mud-probe/   探针全页预览截图（15 张：7 页 + 结果单四段明细屏 + 信号探测四态）
+  screenshots/real-mud/         本体预览截图 19 张 + 15 秒演示视频
   aix/real-mud-probe.aix        探针打包产物
+  aix/real-mud.aix              本体打包产物
 ```
 
 ## 路线图与状态
@@ -52,7 +55,7 @@ MUD/
 |---|---|---|---|
 | 阶段 0 | 架构与规划（ARCHITECTURE v0.1 + GAME-DESIGN v0.1 + 概念图） | 已交付，待 GO 点头 | 2026-10-29 |
 | 探针 | real-mud-probe：存储 / 手势认对率 / 朝向误差与头稳 / 判定分段耗时 四站 + 结果单 | 已建成 v1.0.0（main `b547077`；AIX 31,785 B；截图 7 张）；v1.0.1 修复真机滑动选择（按键改 event.code 优先 + 焦点高亮 + 右下角版本号 + 结果单扩为 5 屏带回全部原始数）（main `2041f78`；AIX 43,900 B；截图 11 张）；GO 真机复测 v1.0.1 后选择仍有问题 → v1.0.2 诊断版：首页加按键/头部手势原始事件探头（KEY/GES 两行屏显 + logq 上报，只记录不改选择逻辑），先抓真机事件真实形状（main `979814c`；AIX 45,460 B；截图 11 张）；v1.0.3 信号自动探测版：首页点头（或 5 秒自动）开始五项逐项探测（隔离串行 + 屏显状态区 + 项间过渡屏），走完自动汇总屏 → 结果图逐帧循环，全量事件经 logq 回传（diag-ev / diag-1…5 / diag-summary），看门狗保证永远走完（main `51d1c56`；AIX 54,465 B；截图 15 张）；真机状态：待 GO 以 v1.0.3 跑一轮信号自动探测（点头 + 按提示五项动作，结果经汇总屏/结果图/日志任一路带回） | 2026-11-12 |
-| 阶段 1 | 单机测试版：最小闭环上真机，GO 玩一轮只盯操作，收尾冻结《操作定义 v1》 | 未开工（等架构点头；探针数据是开工输入） | — |
+| 阶段 1 | 单机测试版：最小闭环上真机，GO 玩一轮只盯操作，收尾冻结《操作定义 v1》 | 本体已本地建成 v1.0.0（8 页：拍照建房/朝向+GPS 连房/五动词/补字任务/战斗/对话/存档/DEMO；aix check 0 诊断；preview 走查截图 19 张 + 15 秒视频；模拟器 keyup-only 已适配去重，DEMO 闭环走通；探针存储站模拟器全过）；未推送、未提审，待 GO 真机一轮（Studio 导入后同名 Draft 改名 RealMUD 再打包） | 2026-12-20 |
 | 阶段 2 | 单机完整版 | 未开工 | — |
 | 阶段 3 | 联机版（自建后端，复用 rokidpost 的 Cloudflare 模式） | 未开工 | — |
 | 阶段 4 | 提审与发布 | 未开工 | — |
@@ -63,7 +66,7 @@ MUD/
 |---|---|---|---|---|
 | 真境探针（探针，不占正式游戏本体） | `real-mud-probe` | `agent-real-mud-probe` | `https://github.com/sakai55/rokid/tree/agent-real-mud-probe` | 已建成 v1.0.3 信号自动探测版（v1.0.0 main `b547077`；v1.0.1 修复滑动选择与结果单 5 屏，main `2041f78`；v1.0.2 首页原始事件探头，main `979814c`；v1.0.3 首页自动探测序列 + 全量回传 + 结果图，main `51d1c56`），待 GO 真机跑一轮信号探测；不提审 |
 
-正式游戏本体建成后在同表登记（同放本文件夹，分支与导入地址照此例）。
+| 真境漫游 RealMUD（游戏本体，单机最小闭环） | `real-mud` | `agent-real-mud` | `https://github.com/sakai55/rokid/tree/agent-real-mud` | 已本地建成 v1.0.0（2026-12-20；8 页，aix check 0 诊断，截图 19 张 + 15 秒视频在 `screenshots/real-mud/`，包在 `aix/real-mud.aix`，icon 在仓库根 `icons/real-mud.png` 与本体 `assets/icon.png`）；未推送、未提审；Studio 导入后同名 Draft 须改名 RealMUD；待 GO 真机一轮 |
 
 ## 真机测试与反馈
 

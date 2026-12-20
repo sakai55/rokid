@@ -15,7 +15,7 @@ var HALF = 15;
 
 export default {
   data: { status: '', info: '', evt: 'EVT: ready' },
-  onLoad() { try { this.enableWorldAwareness(); } catch (e) {} this._recompute(); this._draw(); },
+  onLoad() { try { this.enableWorldAwareness(); } catch (e) {} this._idx = 0; this._recompute(); this._draw(); },
   onShow() { this._recompute(); this._draw(); },
   onReady() { this._draw(); },
   _recent() {
@@ -28,7 +28,7 @@ export default {
     var r = this._recent();
     this.setData({
       status: '代说记录 — 说过的话，留在这里',
-      info: '共 ' + r.all.length + ' 条 · 保存在本机 · 点头播报条数',
+      info: '共 ' + r.all.length + ' 条 · 保存在本机 · 滑动翻看 · 点头下一条',
       evt: 'EVT: records ' + r.all.length + ' v' + L.VERSION
     });
   },
@@ -43,18 +43,18 @@ export default {
       L.text(ctx, '还没有代说记录。', L.TX, 108, 'bold 17px sans-serif', L.C_DIM);
       L.text(ctx, '点头说出第一句，这里会出现一道声束。', L.TX, 136, '12px sans-serif', L.C_FAINT);
     } else {
-      for (i = 0; i < 6; i++) L.wedge(ctx, ROWY[i] - HALF, ROWY[i] + HALF, i === 0, i === 0);
+      for (i = 0; i < 6; i++) L.wedge(ctx, ROWY[i] - HALF, ROWY[i] + HALF, i === this._idx, i === this._idx);
       L.sectorFrame(ctx, ROWY[0] - HALF, ROWY[5] + HALF);
       for (i = r.recent.length; i < 6; i++) L.dot(ctx, L.TX - 18, ROWY[i], false);
       for (i = 0; i < r.recent.length; i++) {
-        var hot = i === 0;
+        var hot = i === this._idx;
         var item = r.recent[i].item || r.recent[i].kind || '';
         L.dot(ctx, L.TX - 18, ROWY[i], hot);
         L.text(ctx, item, L.TX, ROWY[i] + (hot ? 6 : 5), (hot ? 'bold 16px' : '13px') + ' sans-serif', hot ? L.C_HI : L.C_DIM);
         if (hot) {
           L.line(ctx, L.TX, ROWY[i] + 12, L.TX + item.length * 16, ROWY[i] + 12, 2.2, L.C_HI);
           L.waves(ctx, Math.min(418, L.TX + item.length * 16 + 24), ROWY[i], false);
-          L.text(ctx, '最近一句', L.TX, ROWY[i] - 18, '10px sans-serif', L.C_MD);
+          L.text(ctx, i === 0 ? '最近一句' : '第 ' + (i + 1) + ' 近', L.TX, i === 0 ? ROWY[i] - 18 : ROWY[i] + 24, '10px sans-serif', L.C_MD);
         }
       }
     }
@@ -62,33 +62,32 @@ export default {
     L.textC(ctx, '我看着对方', L.EYE.x, 28, '11px sans-serif', L.C_DIM);
     if (ctx.flush) ctx.flush();
   },
-  primaryTap() {
-    var rr = L.load().records;
-    L.speak(this, rr && rr.length ? ('代说记录共' + rr.length + '条。') : '还没有记录。');
-  },
-  nextTap() { this._recompute(); this._draw(); },
-  prevTap() { this._recompute(); this._draw(); },
-  speakTap() { this.primaryTap(); },
+  primaryTap() { this.nextTap(); },
+  nextTap() { var n = this._recent().recent.length; if (n) this._idx = (this._idx + 1) % n; this._recompute(); this._draw(); },
+  prevTap() { var n = this._recent().recent.length; if (n) this._idx = (this._idx + n - 1) % n; this._recompute(); this._draw(); },
   backTap() { L.back(this); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
-  onKeyDown(event) { var key = event.key; if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.primaryTap(); return; } if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; } if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { event.preventDefault(); this.backTap(); return; } },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(event.key) >= 0) event.preventDefault(); }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) { this._key(event, 'up'); },
+  // Simulator 滑动只送 keyup、bindtap 不触发；真机 down+up 成对。双监听 + lib.keyOnce 去重（见 lib.js）。
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this.primaryTap(); return; } if (key === 'ArrowUp') { this.prevTap(); return; } if (key === 'ArrowDown') { this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="band">代说记录</div>
-    <div class="status">{{ status }}</div>
+<page>
+  <view class="page">
+    <text class="band">代说记录</text>
+    <text class="status">{{ status }}</text>
     <canvas id="sectorCv" width="452" height="224" class="cv"></canvas>
-    <div class="info">{{ info }}</div>
-    <div class="btnrow">
+    <text class="info">{{ info }}</text>
+    <view class="btnrow">
       <button class="btn" bindtap="backTap">返回</button>
-      <button class="btn main" bindtap="primaryTap">语音播报</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+      <button class="btn" bindtap="prevTap">上一条</button>
+      <button class="btn main" bindtap="nextTap">下一条</button>
+    </view>
+    <text class="foot">{{ evt }}</text>
+  </view>
+</page>
 
 <style>
 .page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
