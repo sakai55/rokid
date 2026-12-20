@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "전주 여행 수첩", "keywords": [], "license": "ISC", "main": "app.js", "name": "jeonju-trip-hub", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "전주 여행 수첩",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "jeonju-trip-hub",
+  "version": "1.1.0"
+}
