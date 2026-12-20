@@ -6,11 +6,34 @@
 https://github.com/sakai55/rokid/tree/agent-china-herbal-watch
 ```
 
-[china-herbal-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-herbal-watch.aix)
+**AIX 直接下载**（最新版）：[china-herbal-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-herbal-watch.aix)
+
+WA49 · 注意力（守候）× 指向性（转头切锅位）。v1.1.0 界面改为砂锅剖面绘制：一只砂锅的剖面就是时钟——药液水位随剩余时间下降，火苗与蒸汽卷曲随煎煮阶段生长，药材在液中沉浮，到时蒸汽顶开锅盖。没有圆环倒计时，没有条目行；时间长在液面与蒸汽里。
+
+![机制绘制图：一只砂锅的剖面就是时钟——冷锅盖严、煎煮中水位即剩余时间、到时蒸汽顶盖](../screenshots/china-herbal-watch/proposal-pot-section.png)
+
+## 为什么做它 — 煎药的人，双手从来不在锅边
+
+煎一锅中药要守二三十分钟，守的人却不在锅边：一只手扶着老人，一只手在切菜、晾衣、回消息。多锅同煎时更乱——哪锅先下、哪锅该出，全靠脑子记，记错一锅，一副药就煎过了。厨房定时器能响，但它不知道你面朝哪口锅，也分不清六口锅各自还剩多少；响起来的时候，你还得放下手里的事，走过去一口口掀盖确认。
+
+这台智能体把守候放回视线里：看向一口锅，点头登记计时；转头换锅，每口锅的阶段都画在灶上——冷锅盖严、煎煮中水位缓降、到时蒸汽顶盖并语音提醒出锅。瞥一眼液面，就知道还剩多少，不用掏任何东西。
+
+## 为什么是眼镜 — 与手机、手表、耳机的区别
+
+- **手机**：要掏、要解锁、要低头点。双手正忙的时候，手机计时器等于不存在；油手和水手也不该碰屏幕。
+- **手表**：能震动，但一口锅一个倒计时数字，六口锅要逐个翻；抬腕低头看的那一刻，视线已经离开了灶台。
+- **耳机**：能报时，但声音没有位置——「到时了」是哪一锅？它指不出灶上那口具体的锅。
+- **眼镜**：显示与视线同轴，头朝向就是选择器。转头切锅位、点头登记，确认的动作就是日常点头；六口锅的阶段同时画在眼前，水位即剩余时间，一瞥即知。
+
+诚实地说：「看向」是头部朝向，不是眼动追踪，眼镜没有眼动追踪器，本台不假装有。无传感器时滑动与按钮切锅位，判定不变；传感器失败如实报 E7001。
+
+## 指向性哲学 — 朝向即锅位
+
+这台的指向性不是罗盘方位，而是灶台前的身体方向：左转是上一口锅，右转是下一口锅，回中再武装——锅位被绑在转头的方向上，就像真实厨房里你转身面对的那口锅。守候的本质是注意力分配：六口锅同时在煎，注意力只能给一口，于是界面把六口锅同时画在灶上，中央剖面放大你正面对的那口，两侧小锅保留其余五味的状态。方向决定你守哪口，水位告诉你守到哪一步。
 
 ## 功能
 
-中国家庭煎中药时煎药者双手忙，看向一锅中药、点头登记计时，到时提醒出锅，出锅记录跨会话保存。
+中国家庭煎中药时煎药者双手忙，看向一锅中药、点头登记计时，到时提醒出锅，出锅记录跨会话保存。6 组中药各有家庭煎药计时预设秒数，多锅可同时计时、互不干扰；计时未到时点登记只报剩余时间、不写记录；到时提醒每锅只说一次，出锅记录只由到时后的登记确认写下。
 
 ## 场景
 
@@ -26,11 +49,13 @@ https://github.com/sakai55/rokid/tree/agent-china-herbal-watch
 
 ## 页面
 
+三页均为 canvas 绘制的砂锅剖面（单色绿、480×352），每页构成不同：
+
 | 页面 | 页面 |
 |---|---|
-| pages/index | 6 组中药与家庭煎药计时预设秒数 |
-| pages/watch | 看向切药位、点头登记计时、到时提醒 |
-| pages/record | 出锅记录 |
+| pages/index | 选药 — 灶台长卷：六口砂锅沿灶面排开，选中那口升起、半掀盖、点火初沸，其余冷锅盖严；药材各有形态（当归须根／黄芪切片／甘草棒束／茯苓方块／白芍圆片／陈皮卷瓣） |
+| pages/watch | 守候 — 中央大砂锅剖面：水位=剩余时间、火苗与蒸汽=煎煮阶段、到时蒸汽顶盖；两侧小锅是六味各自的状态；药签挂在锅沿 |
+| pages/record | 出锅记录 — 灶边一排药碗：最近一碗最大、还冒余汽，往前依次变小变凉；无记录是倒扣的空碗 |
 
 ## 内容集
 
@@ -46,69 +71,80 @@ https://github.com/sakai55/rokid/tree/agent-china-herbal-watch
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
+| 手势（镜腿触控板） | 键事件 | 在本 Agent 中的作用 |
+|---|---|---|
+| 单指点按 | Enter | 主确认（开始守候／登记计时／确认出锅） |
+| 上滑／下滑 | ArrowUp / ArrowDown | 切换锅位（上一／下一种中药） |
 | 点头 | onHeadGesture('nod') | 等同主确认 |
 | 双击 | Backspace | 返回上一页 |
+| 转头（守候页） | AbsoluteOrientationSensor yaw | 左转上一种、右转下一种，回中再武装 |
+
+屏上按钮为点按兜底（开始守候／登记计时／下一个／看记录／返回／播报），与手势等价。
 
 ## 错误码
+
+失败时眼镜屏显裸码、最近一次错误写入持久数据的 `lastError`（含码、本台 slug、版本与原文）。本台可能出现的码：
 
 - `E5001` 存储写入失败
 - `E5002` 存储读取失败
 - `E3005` 语音播报失败
 - `E8001` 页面跳转失败
 - `E7001` 头部传感器不可用或读数失败
+- `E2002` 画布创建失败（v1.1.0 新增画布界面后接入，码表既有码）
 
 ## 判定说明
 
 原拟 china-soup-watch（WA49）已存在为 WA16（watch/china-soup-watch），故不用；本台中药煎药守候为替代概念，herbal／中药在全仓 .ink 中 0 命中；既有中国守候台均为菜肴计时，无煎药守候。
 
-
 ## 诚实边界
 
 - 只按时间提醒，不声称测药效、不给用药建议；本智能体不提供医疗建议，用药与煎药请遵医嘱。
 - 计时秒数为家庭计时预设，不是实测标准，也不是医嘱。
+- 水位、火苗、蒸汽是计时阶段的绘制表达，不测量真实药液、温度或火力。
 - 计时未到时点登记只报剩余时间，不写记录。
 - 到时提醒每锅只说一次，出锅记录只由到时后的登记确认写下。
 - 无传感器时按钮切药位可玩，计时本身不依赖传感器。
+- 预览截图与视频为本地预览渲染：预览主机无头部传感器，转头切锅走滑动／按钮路径；记录页为空记录态（真实出锅需等满预设秒数，预览不造状态），到时顶盖态见上方机制绘制图。
 
 ## 预览截图
 
-![preview-china-herbal-watch-index.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-index.png)
-![preview-china-herbal-watch-watch.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-watch.png)
-![preview-china-herbal-watch-watch-s2.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-watch-s2.png)
-![preview-china-herbal-watch-record.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-record.png)
+全流程（选药 → 切换 → 守候冷锅 → 登记煎煮中 → 出锅记录空态），本地预览渲染 480×352 眼镜画布 2× 出图：
 
+![选药：灶台长卷六口砂锅，选中当归升起半掀盖点火](../screenshots/china-herbal-watch/preview-china-herbal-watch-index.png)
+![选药切换到甘草：选中锅换位，预设 20 分](../screenshots/china-herbal-watch/preview-china-herbal-watch-index-s2.png)
+![守候：甘草冷锅盖严、水满无火，点头点火登记](../screenshots/china-herbal-watch/preview-china-herbal-watch-watch.png)
+![守候登记后：火苗蒸汽起，水位标注还剩 1199 秒，两侧小锅同步状态](../screenshots/china-herbal-watch/preview-china-herbal-watch-watch-s2.png)
+![出锅记录空态：倒扣的空碗与冷锅](../screenshots/china-herbal-watch/preview-china-herbal-watch-record.png)
 
 ## 提审资料
 
 ### Feature Description
 
-中国家庭煎中药时煎药者双手忙，看向一锅中药、点头登记计时，到时提醒出锅，出锅记录跨会话保存。
+中国家庭煎中药时煎药者双手忙：看向一锅中药、点头登记计时，转头切锅位，六口锅同时守候。界面是一只砂锅的剖面——药液水位随剩余时间下降，火苗与蒸汽随煎煮阶段生长，到时蒸汽顶开锅盖并语音提醒出锅，出锅记录跨会话保存。只按时间提醒，不提供医疗建议。
 
 ### Opening Message
 
-煎药守候开始！看向一锅药、点头登记计时，到时提醒你出锅。
+煎药守候开始！看向一锅药、点头登记计时，水位就是剩余时间，到时提醒你出锅。
 
 ### Preview Media
 
 [preview-china-herbal-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-herbal-watch/preview-china-herbal-watch-video.mp4)
 ![preview-china-herbal-watch-index.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-index.png)
-![preview-china-herbal-watch-watch.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-watch.png)
 ![preview-china-herbal-watch-watch-s2.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-watch-s2.png)
+![preview-china-herbal-watch-record.png](../screenshots/china-herbal-watch/preview-china-herbal-watch-record.png)
 
 ### Change Log
 
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+- Features added：v1.0.0 首版——6 组中药预设计时、转头切锅位、点头登记、到时语音提醒、出锅记录跨会话保存。v1.1.0 无新增功能。
+- Improvements：v1.1.0 界面重构为砂锅剖面 canvas 绘制（三页构成各异：灶台长卷／大锅剖面＋两侧小锅／药碗排），水位、火苗、蒸汽、药材沉浮随煎煮阶段变化；页 def 补 navigationBarTitleText；机制、内容集、存储键、权限与原有错误码不变，新增画布失败码 E2002。
+- Fixes：无。
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| 项目 | 内容 |
 |---|---|
 | Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Version / Build | 1.1.0（Build 待填） |
 | App Category | 待填 |
 | Intent Description | 待填 |
 | Agent ID | 待填 |
