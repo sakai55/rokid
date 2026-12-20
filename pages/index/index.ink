@@ -138,12 +138,17 @@ export default {
     this.setData({ lastEvent: 'EVT: wakeup ' + ((event && event.keyword) || '') });
   },
 
-  // Simulator swipe sends keyup only (no keydown) and bindtap does not
-  // fire there, while a real device sends keydown+keyup pairs. Handle
-  // both phases with pair dedup: a keyup that matches a handled keydown
-  // is ignored; a lone keyup (simulator) is handled. Swipe moves a
-  // visible focus ring across the 8 buttons, Enter activates the
-  // focused one, so every button (incl. DEMO) is reachable by gesture.
+  // Host key fact (key-probe, Studio Simulator measured 2026-12-20):
+  // every Temple gesture is prefixed with a GlobalHook keydown/keyup
+  // pair - swipe = GlobalHook pair + Arrow pair, tap = GlobalHook
+  // pair + Enter pair, double-tap = GlobalHook pair + Backspace
+  // pair. GlobalHook is a host prefix, never an action: it is
+  // explicitly ignored below (not executed, not ledgered), and so
+  // is any unknown code. Execution is Enter / nod only. Both phases
+  // are handled with pair dedup (a keyup matching a handled keydown
+  // is swallowed; a lone keyup still acts), so one gesture acts
+  // exactly once. Swipe moves the focus ring across the 8 buttons,
+  // Enter activates the focused one (incl. DEMO).
   onKeyDown(event) { this._key(event, true); },
   onKeyUp(event) {
     if (event && typeof event.preventDefault === 'function') event.preventDefault();
@@ -152,7 +157,8 @@ export default {
 
   _key(event, isDown) {
     var code = event && event.code;
-    if (!code) return;
+    if (code !== 'ArrowDown' && code !== 'ArrowUp' &&
+        code !== 'Enter' && code !== 'Backspace') return; // GlobalHook + unknown: ignore
     var now = Date.now();
     if (isDown) {
       var prev = this._keysDown[code];
@@ -170,7 +176,7 @@ export default {
       this._focus = (this._focus + 7) % 8;
       this.setData({ lastEvent: 'EVT: focus -> ' + this._btnName(this._focus) });
       this._recompute();
-    } else if (code === 'Enter' || code === 'GlobalHook') {
+    } else if (code === 'Enter') {
       this._activateFocus();
     } else if (code === 'Backspace') {
       this.setData({ lastEvent: 'EVT: Backspace back (host handles close)' });
@@ -850,7 +856,7 @@ export default {
         }
       }
       txt(ctx, 'on-device · signs first', rx, 216, '8px monospace', C_DIM);
-      txt(ctx, 'v1.2.0', W - 2, 216, '8px monospace', C_FAINT, 'right');
+      txt(ctx, 'v1.2.1', W - 2, 216, '8px monospace', C_FAINT, 'right');
       if (ctx.flush) ctx.flush();
     } catch (e) {
       this._lastError = ERR.CANVAS;

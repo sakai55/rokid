@@ -18,8 +18,9 @@ Rokid 眼镜出口雷达智能体（AIUI Agent）。
 MARK 态虚线幽灵出口标下一次落点，GUIDE 态虚线射线+转向弧指向
 高亮的最近出口；转入 EXIT AHEAD 区自动朗读一次（8 秒冷却）；
 滑动移焦点环（八按钮，实心绿）、Enter 执行焦点按钮，点头为
-MARK/SPEAK 快捷；keydown+keyup 配对去重（模拟器滑动只有 keyup、
-bindtap 不触发，真机配对只执行一次）；
+MARK/SPEAK 快捷；keydown+keyup 配对去重；key-probe 实测每手势前
+宿主送 GlobalHook 对（滑动=GlobalHook+Arrow），v1.2.1 起 GlobalHook
+显式忽略不记账、未知 code 一律忽略，执行只认 Enter/点头；
 CLEAR 同时退出 DEMO 回到传感器。当前模式按钮高亮，画布钉版本号。错误码裸码：E7001 朝向、E1001/E1009 相机/拍照、
 E3005 播报、E5001/E5002 存储、E2002 画布。
 
