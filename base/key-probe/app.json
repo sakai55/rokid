@@ -1,0 +1,13 @@
+{
+  "description": "Rokid Glasses AIUI key probe - raw event stream logger for the Global Studio Simulator swipe-executes-primary mystery: three contrast pages (plain views + world awareness, focusable buttons + bindtap, plain views without world awareness) record keydown/keyup codes, tap, focus/blur, head gesture, stability and page lifecycle verbatim on screen. Probe only; not for review submission.",
+  "name": "Key Probe",
+  "pages": [
+    "pages/a/index",
+    "pages/b/index",
+    "pages/c/index"
+  ],
+  "permissions": [],
+  "window": {
+    "navigationBarTitleText": "按键探针"
+  }
+}
