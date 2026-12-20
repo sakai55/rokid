@@ -62,7 +62,8 @@ export default {
   },
   onKeyDown(event) { this._keyEvent(event, 'down'); },
   onKeyUp(event) { this._keyEvent(event, 'up'); },
-  // Simulator 只送 keyup 不送 keydown、bindtap 不触发、Enter 通、无点头/朝向；
+  // Simulator 只送 keyup 不送 keydown、Enter 通、无点头/朝向；动作项为非交互 view，
+  // 宿主无可聚焦按钮可默认激活，滑动/返回不会误执行主动作，执行只认 Enter/点头。
   // 真机 keydown+keyup 成对到达。双监听 + 去重：keydown 处理并记账，
   // 配对的 keyup 吞掉；无配对 keydown 的 keyup（模拟器）照常处理。
   _keyEvent(event, phase) {
@@ -77,8 +78,15 @@ export default {
     else if (code === 'ArrowUp') this._move(-1);
     else if (code === 'Enter' || code === 'GlobalHook') this.doAct();
     else if (code === 'Backspace') {
-      if (this._walkMode) { this._walkMode = false; this._render(); }
-      else { try { wx.navigateBack({}); } catch (e) { fail(ERR.NAV, e); } }
+      // 双击返回是一次手势、宿主送两记 Backspace：选门态第一记只取消选门并记时刻，
+      // 900ms 内第二记吞掉（只退一层，停房间层，不走门不退首页）；超时后正常返回。
+      if (this._walkMode) {
+        this._walkMode = false;
+        this._backSwallowUntil = Date.now() + 900;
+        this._render();
+      } else if (this._backSwallowUntil && Date.now() < this._backSwallowUntil) {
+        this._backSwallowUntil = 0;
+      } else { try { wx.navigateBack({}); } catch (e) { fail(ERR.NAV, e); } }
     }
   },
   _room() {
@@ -98,14 +106,6 @@ export default {
       this._focus = (this._focus + d + VERBS.length) % VERBS.length;
     }
     this._render();
-  },
-  actTap(e) {
-    var idx = e && e.currentTarget && e.currentTarget.dataset ? Number(e.currentTarget.dataset.idx) : NaN;
-    if (!isNaN(idx)) {
-      if (this._walkMode && idx === 1) { /* 走按钮在选门态 = 确认 */ }
-      else { this._walkMode = false; this._focus = idx; }
-    }
-    this.doAct();
   },
   _nav(url) {
     try { wx.navigateTo({ url: url }); }
@@ -261,14 +261,14 @@ export default {
     </view>
     <canvas id="cv" width="452" height="252" class="cv"></canvas>
     <view class="actions">
-      <button class="{{cls0}}" bindtap="actTap" data-idx="0">看</button>
-      <button class="{{cls1}}" bindtap="actTap" data-idx="1">走</button>
-      <button class="{{cls2}}" bindtap="actTap" data-idx="2">摆</button>
-      <button class="{{cls3}}" bindtap="actTap" data-idx="3">动</button>
-      <button class="{{cls4}}" bindtap="actTap" data-idx="4">说</button>
-      <button class="{{cls5}}" bindtap="actTap" data-idx="5">拍</button>
-      <button class="{{cls6}}" bindtap="actTap" data-idx="6">图</button>
-      <button class="{{cls7}}" bindtap="actTap" data-idx="7">我</button>
+      <view class="{{cls0}}" data-idx="0">看</view>
+      <view class="{{cls1}}" data-idx="1">走</view>
+      <view class="{{cls2}}" data-idx="2">摆</view>
+      <view class="{{cls3}}" data-idx="3">动</view>
+      <view class="{{cls4}}" data-idx="4">说</view>
+      <view class="{{cls5}}" data-idx="5">拍</view>
+      <view class="{{cls6}}" data-idx="6">图</view>
+      <view class="{{cls7}}" data-idx="7">我</view>
     </view>
     <view class="foot-row">
       <text class="foot">{{evt}}</text>

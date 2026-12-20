@@ -37,7 +37,8 @@ export default {
   },
   onKeyDown(event) { this._keyEvent(event, 'down'); },
   onKeyUp(event) { this._keyEvent(event, 'up'); },
-  // Simulator 只送 keyup 不送 keydown、bindtap 不触发、Enter 通、无点头/朝向；
+  // Simulator 只送 keyup 不送 keydown、Enter 通、无点头/朝向；动作项为非交互 view，
+  // 宿主无可聚焦按钮可默认激活，滑动/返回不会误执行主动作，执行只认 Enter/点头。
   // 真机 keydown+keyup 成对到达。双监听 + 去重：keydown 处理并记账，
   // 配对的 keyup 吞掉；无配对 keydown 的 keyup（模拟器）照常处理。
   _keyEvent(event, phase) {
@@ -56,11 +57,6 @@ export default {
   _move(d) {
     this._focus = (this._focus + d + ACTS.length) % ACTS.length;
     this._render();
-  },
-  actTap(e) {
-    var idx = e && e.currentTarget && e.currentTarget.dataset ? Number(e.currentTarget.dataset.idx) : NaN;
-    if (!isNaN(idx)) this._focus = idx;
-    this.doAct();
   },
   _back() { try { wx.navigateBack({}); } catch (e) { fail(ERR.NAV, e); } },
   doAct() {
@@ -175,9 +171,9 @@ export default {
     </view>
     <canvas id="cv" width="452" height="252" class="cv"></canvas>
     <view class="actions">
-      <button class="{{cls0}}" bindtap="actTap" data-idx="0">立即存档</button>
-      <button class="{{cls1}}" bindtap="actTap" data-idx="1">回房休整</button>
-      <button class="{{cls2}}" bindtap="actTap" data-idx="2">返回</button>
+      <view class="{{cls0}}" data-idx="0">立即存档</view>
+      <view class="{{cls1}}" data-idx="1">回房休整</view>
+      <view class="{{cls2}}" data-idx="2">返回</view>
     </view>
     <view class="foot-row">
       <text class="foot">{{evt}}</text>
