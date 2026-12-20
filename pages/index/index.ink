@@ -108,10 +108,10 @@ export default {
   recordTap() { L.nav(this, '/pages/record/index'); },
   backTap() { L.back(this); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
-  onKeyDown(event) { this._handleKey(event); },
-  onKeyUp(event) { this._handleKey(event); },
-  _handleKey(event) {
-    var key = L.keyGate(this, event);
+  onKeyDown(event) { this._handleKey(event, 'down'); },
+  onKeyUp(event) { this._handleKey(event, 'up'); },
+  _handleKey(event, phase) {
+    var key = L.keyGate(this, event, phase);
     if (!key) { if (event && event.preventDefault) event.preventDefault(); return; }
     if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.primaryTap(); return; }
     if (key === 'ArrowDown') { event.preventDefault(); this._yawStep(1); return; }
