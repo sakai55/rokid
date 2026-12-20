@@ -1,83 +1,140 @@
-# Sijang Shopping（시장 장보기）
+# 시장 장보기 (Sijang Shopping)
 
-**Studio 导入地址**（复制到 Global AIUI Studio 的 Import Project 输入框）：
+**Studio 가져오기 주소**(Global AIUI Studio의 Import Project 입력란에 붙여 넣으세요):
 
 ```
 https://github.com/sakai55/rokid/tree/agent-sijang-shopping
 ```
 
-**AIX 直接下载**（最新版）：[sijang-shopping.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/sijang-shopping.aix)
+**AIX 직접 다운로드**(최신 v1.1.0): [sijang-shopping.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/sijang-shopping.aix)
 
-KR15 · 韩国在地 × 路缘坡 × 注意力。精品线合并重做：由 CC09 `high-shelf-ask`（超市高货架求助话）与 KR14 `sijang-basket`（시장 바구니 核销）按同一场景（韩国传统市场购物）合并而成；原两个 Agent 原样封存、不删不改。一句话场景：坐轮椅或坐姿逛韩国传统市场的人，高处摊位前生成一句准确的求助话（TTS 代说或大字出示），再按摊位逐件核销篮子，差一件不结账。
+![기구 그림: 위에서 본 엮인 장바구니 안에 가게 여섯 곳의 칸이 나뉘고 열두 품목이 작은 그림으로 놓이며, 담은 것은 밝게 채워지고 빠진 것은 윤곽만 남는다](../screenshots/sijang-shopping/proposal-sijang-shopping-drawn.png)
 
-## 预览截图
+> *바구니 그 자체가 화면이고, 빠진 물건은 윤곽으로 남는다.* KR15 · 한국 현지 × 커브 컷 × 주의. v1.1.0의 화면은 위에서 내려다본 엮인 장바구니 그 자체입니다. 가게 여섯 곳이 바구니 안의 칸으로 나뉘고, 열두 품목이 시금치 다발·고등어·송편 같은 작은 그림으로 놓입니다. 담은 품목은 밝게 채워지고 확인 표시가 붙으며, 빠진 품목은 윤곽만 남아 한눈에 보입니다. 도움 카드 페이지에서는 높은 선반과 닿지 않는 손, 큰 말풍선이 그려지고, 바구니 페이지에서는 빠진 물건이 있는 동안 계산 자물쇠가 잠겨 있습니다. 부티크 라인 통합 재제작으로, CC09 `high-shelf-ask`(높은 진열대 도움 요청 문구)와 KR14 `sijang-basket`(시장 바구니 확인)을 같은 장면(한국 전통시장 쇼핑)으로 합쳤으며, 원래 두 Agent는 그대로 봉인해 삭제도 수정도 하지 않습니다.
 
-![预览-index](<../screenshots/sijang-shopping/preview-sijang-shopping-index.png>)
-![预览-ask](<../screenshots/sijang-shopping/preview-sijang-shopping-ask.png>)
-![预览-ask-s2](<../screenshots/sijang-shopping/preview-sijang-shopping-ask-s2.png>)
-![预览-basket](<../screenshots/sijang-shopping/preview-sijang-shopping-basket.png>)
+## 왜 만드는가 — 높은 가판대 앞에서, 손은 이미 바쁘다
 
-## 结构与功能（闭环）
+휠체어를 타거나 앉아서 시장을 도는 사람에게 전통시장은 두 가지 벽을 동시에 세웁니다. 하나는 높이입니다. 물건이 높은 선반에 있으면 손이 닿지 않고, 그 자리에서 정중한 부탁 문장을 즉석에서 만들어야 합니다. 다른 하나는 확인입니다. 가게 여섯 곳을 돌며 열두 가지를 담다 보면, 집에 와서야 한 가지가 빠진 것을 알게 됩니다.
 
-三页结构（市场摊位招牌网格 / 大字求助卡 / 篮子核销清单），状态跨会话持久化（wx storage `sijangShoppingV1`）：
+이 Agent는 장보기 한 번을 처음부터 끝까지 맡습니다. 높은 가판대 앞에서는 정확한 도움 요청 문구를 만들어 TTS가 대신 말하거나 큰 글자로 보여 주고, 바구니에서는 가게별로 하나씩 확인하며, 한 가지라도 빠지면 계산을 거부합니다.
 
-- **总览（pages/index）**：6 个摊位（채소가게/생선가게/과일가게/반찬가게/잡화가게/떡집）× 每摊 2 件商品的进度网格，总进度（已装件数/求助完成数/完成趟数）一目了然。
-- **求助卡（pages/ask）**：高处商品内容集 4 件（사과/수세미/멸치볶음/송편）× 求助话模板 4 句。看向锁定商品后，大字卡出示整句韩语，SPEAK 由 TTS 代说；点头（头稳时）或 CONFIRM 把「요청 완료」写入持久化。求助话只生成与出示/代说，Agent 不代断是否得到帮助。
-- **篮子核销（pages/basket）**：12 件商品按摊位逐件打勾，缺件清单实时显示；未满 12 件时 CHECKOUT 锁定并语音说明，齐全后结算、记一次完成、清单清空待下次。
+## 왜 안경인가 — 휴대전화, 손목시계, 이어폰과의 차이
 
-方向分工：路缘坡（轮椅/坐姿者先行）是本体，不为一般购物便利稀释；注意力承担逐件核销与缺件守候；韩国在地承担 시장 摊位与礼貌求助话的真实场景。
+- **휴대전화**: 목록 앱은 정확하지만, 휠체어 바퀴를 굴리거나 지팡이를 쥔 손으로 꺼내 들고 보는 일이 먼저입니다.
+- **손목시계**: 남은 개수는 보여도, 열두 품목 중 무엇이 빠졌는지는 작은 화면에 다 들어가지 않습니다.
+- **이어폰**: 부탁 문장을 읽어 줄 수는 있지만, 가판대 주인에게 보여 줄 큰 글자는 만들지 못합니다.
+- **안경**: 바구니 그림이 시선 축 위에 떠 있어, 가게를 보면서 빠진 물건의 윤곽을 확인할 수 있습니다. 도움 문장은 큰 말풍선으로 눈앞에 뜨고, 고개를 끄덕이는 것만으로 요청 완료가 기록됩니다.
 
-## 手势映射
+확인해야 할 것은 확인하는 대상과 같은 시야에 있어야 합니다. 그것이 이 Agent의 주의 분담입니다.
 
-| 手势（镜腿触控板） | 键事件 | 在本 Agent 中的作用 |
-|---|---|---|
-| 单击 | Enter | 篮子页勾选当前摊位第一件／求助页确认请求 |
-| 上滑 / 下滑 | ArrowUp / ArrowDown | 切换摊位或高处商品 |
-| 点头（头稳时） | `onHeadGesture('nod')` | 求助页记「요청 완료」 |
-| 双击 | Backspace | 系统返回（子页 BACK 键亦可） |
+## 기능
 
-## 权限
+전체 보기에서 가게 여섯 곳 × 품목 열두 개의 진행을 바구니 그림으로 확인합니다. 도움 카드에서는 높은 곳 상품 네 가지와 정중한 문형 네 가지를 조합해 큰 글자 카드로 보여 주거나 TTS로 읽어 주며, 고개 끄덕임(머리가 안정됐을 때)이나 완료 라벨이 요청 완료를 기록합니다. 바구니 확인에서는 가게별로 품목을 하나씩 담았는지 표시하고, 열두 개가 다 차기 전에는 계산이 잠기며 음성으로 설명합니다. 다 차면 계산하고 완료를 한 번 기록한 뒤 목록을 비워 다음 장보기를 준비합니다.
 
-无。TTS 用宿主固定音色，永不设置 utterance 的 `lang`。
+## 장면
 
-## 诚实边界
+휠체어를 타거나 앉아서 한국 전통시장을 도는 사람이, 높은 가판대 앞에서 도움 요청 문구를 만들고, 가판대별로 장바구니를 항목마다 확인해 빠진 것 없이 계산하는 장면.
 
-- 摊位与商品为内置内容集，不联网，无实时价格/库存。
-- 语言纯度机检：全部 .ink 假名 = 0、CJK 汉字 = 0。
+## 방향 구성
 
-## 设备测试信息
+한국 현지 × 커브 컷 × 주의. 커브 컷(휠체어/앉은 자세의 쇼핑객 우선)이 본체이며 일반 쇼핑 편의로 희석하지 않습니다. 주의는 항목마다의 확인과 빠진 항목 대기를 맡고, 한국 현지는 시장 가판대와 정중한 도움 요청 문구의 실제 장면을 맡습니다.
 
-| 项 | 值 |
+## 안경만의 능력
+
+시선 축 위의 바구니와 끄덕임 기록: 담은 품목과 빠진 품목이 같은 바구니 그림 안에서 채워짐과 윤곽으로 갈리므로, 가게를 보면서 시선을 내리지 않고 확인할 수 있습니다. 도움 요청 완료는 머리 안정 상태(`onOrientationStabilityChange`)에서 고개 끄덕임(`onHeadGesture('nod')`)으로 기록되어, 손이 바쁜 상황에서도 확인이 끝납니다. 권한 선언은 필요 없습니다. TTS는 호스트 고정 음색을 사용하고 utterance의 `lang`은 설정하지 않습니다(공식 문서에 효과가 없다고 명시됨).
+
+## 페이지
+
+세 페이지 모두 canvas 그림(480×352, 단색 녹색 계조)이며 페이지마다 구도가 다르고, 선택 상자도 항목 줄도 없습니다:
+
+| 페이지 | 화면 |
 |---|---|
-| Studio name | Sijang Shopping（待导入后回填） |
-| Version / Build | 1.0.0 |
-| App Category | Life（待导入时确认） |
-| Intent Description | 시장에서 높은 선반 도움 요청과 장바구니 확인 |
-| Agent ID | 待导入后回填 |
-| 状态 | 已打包、已推送；未导入 Studio、未真机测试、未提审 |
+| pages/index | 위에서 본 엮인 장바구니: 가게 여섯 칸, 열두 품목 그림, 담은 것은 채워지고 빠진 것은 윤곽만, 진행 원호 |
+| pages/ask | 높은 선반 위 네 품목과 닿지 않는 손, 문장이 담긴 큰 말풍선, 완료 도장 |
+| pages/basket | 현재 가게 칸이 빛나는 바구니와, 빠진 물건이 있는 동안 잠긴 계산 자물쇠 |
 
-## 提审资料 (Review Submission)
+## 콘텐츠 집합
 
-### Feature Description (≤500 chars)
+가게 여섯 곳 × 품목 열두 개: 채소가게(시금치·대파), 생선가게(고등어·오징어), 과일가게(사과·배), 반찬가게(김치·멸치볶음), 잡화가게(고무장갑·수세미), 떡집(인절미·송편). 높은 곳 상품 네 가지(사과·수세미·멸치볶음·송편)와 도움 요청 문형 네 문장이 도움 카드의 콘텐츠입니다.
 
-A full traditional-market trip for wheelchair and seated shoppers: six stalls and twelve items on one checklist that refuses checkout while anything is missing, plus a big-text help-phrase card for high stalls - four polite Korean phrases, spoken by TTS or shown large, with each request recorded on a nod.
+## 세션을 넘는 저장
 
-### Opening Message (≤500, Markdown)
+wx storage 키 `sijangShoppingV1`(담은 품목, 도움 요청 완료 목록, 완료한 장보기 횟수).
+
+## 권한
+
+없음. TTS는 호스트 고정 음색을 사용하고, utterance의 `lang`은 절대 설정하지 않습니다.
+
+## 제스처 매핑
+
+| 제스처 (안경다리 터치패드) | 키 이벤트 | 이 Agent에서의 역할 |
+|---|---|---|
+| 한 번 탭 | Enter | 그려진 라벨 중 초점이 있는 것 실행(첫째/둘째 담기, 계산, 완료 등) |
+| 위로 / 아래로 스와이프 | ArrowUp / ArrowDown | 라벨 사이 초점 이동만. 스와이프로는 절대 실행하지 않음 |
+| 고개 끄덕임 (머리가 안정됐을 때) | `onHeadGesture('nod')` | 도움 페이지에 「요청 완료」 기록 |
+| 두 번 탭 | Backspace | 이전 페이지로 돌아가기 |
+
+라벨은 canvas에 그려진 것이며 버튼이 아닙니다. 시뮬레이터 스와이프(keyup만)에서는 초점만 움직이고 실행되지 않으며, 길게 눌렀다 떼어도 두 번 실행되지 않습니다. 실행은 탭과 끄덕임만 맡습니다.
+
+## 오류 코드
+
+현재 코드는 맨 오류 코드를 전혀 연결하지 않았습니다. 저장·읽어 주기·페이지 이동의 실패는 조용히 삼켜지며 화면에도 `lastError`에도 남지 않습니다. v1.0.0부터 이어진 기존의 빈틈이며, v1.1.0 그림 개조에서는 기구에 손대지 않았으므로 그대로 적어 둡니다.
+
+## 판정 설명
+
+CC09 `high-shelf-ask`와 KR14 `sijang-basket`은 따로 보면 기능점이지만 장면은 같은 「전통시장 장보기」입니다. 부티크 라인의 판정(하나의 완전한 장면에 하나의 Agent)에 따라 통합 재제작했고 원래 둘은 봉인해 남깁니다. 도움 문구는 만들고 보여 주거나 대신 말할 뿐이며, 도움을 받았는지는 Agent가 대신 판단하지 않습니다.
+
+## 정직한 경계
+
+- 가게와 품목은 내장 콘텐츠 집합이며, 온라인 연결이 없고 실시간 가격/재고가 없습니다.
+- 도움 요청은 문구를 만들고 기록할 뿐, 실제 도움 여부는 현장의 사람이 결정합니다.
+- 미리보기 환경에는 머리 안정 신호가 없어 끄덕임 기록은 닿지 않지만, 완료 라벨로는 같은 기록에 닿을 수 있습니다. 바구니를 다 채운 계산 완료 상태도 미리보기 안에서 품목을 모두 담으면 닿을 수 있습니다. 실기기 검증은 아직 하지 않았습니다.
+
+## 미리보기 스크린샷
+
+v1.1.0 로컬 미리보기 그림(480×352 안경 화면, 2배 출력 960×704):
+
+![preview-sijang-shopping-index.png](../screenshots/sijang-shopping/preview-sijang-shopping-index.png)
+![preview-sijang-shopping-ask.png](../screenshots/sijang-shopping/preview-sijang-shopping-ask.png)
+![preview-sijang-shopping-ask-s2.png](../screenshots/sijang-shopping/preview-sijang-shopping-ask-s2.png)
+![preview-sijang-shopping-basket.png](../screenshots/sijang-shopping/preview-sijang-shopping-basket.png)
+
+## 심사 자료
+
+### Feature Description
+
+휠체어와 앉은 자세의 쇼핑객을 위한 전통시장 장보기 전체 여정: 가게 여섯 곳과 상품 열두 개가 위에서 본 엮인 장바구니 그림 안에 놓이고, 담은 것은 밝게 채워지며 빠진 것은 윤곽만 남아 한 가지라도 빠지면 계산을 거부합니다. 여기에 높은 가판대를 위한 큰 글자 도움 문구 카드(정중한 한국어 문구 네 가지, TTS가 말하거나 크게 표시, 요청은 고개 끄덕임으로 기록)가 더해집니다.
+
+### Opening Message
 
 **시장 장보기에 오신 것을 환영합니다.** 높은 선반에서는 도움 카드를, 장바구니에서는 빠진 물건을 확인하세요.
 
 ### Preview Media
 
-图片 4 张（本页预览截图）；视频待真机阶段补（提审要求 3–5 个文件、≥1 图 ≥1 视频）。
+[preview-sijang-shopping-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/sijang-shopping/preview-sijang-shopping-video.mp4)
+![preview-sijang-shopping-index.png](../screenshots/sijang-shopping/preview-sijang-shopping-index.png)
+![preview-sijang-shopping-ask-s2.png](../screenshots/sijang-shopping/preview-sijang-shopping-ask-s2.png)
+![preview-sijang-shopping-basket.png](../screenshots/sijang-shopping/preview-sijang-shopping-basket.png)
 
 ### Change Log
 
+#### Build 1.1.0
+
+- Features added: 그림판 장바구니 인터페이스(세 페이지 canvas: 위에서 본 바구니 전체 보기, 높은 선반과 말풍선의 도움 카드, 계산 자물쇠의 바구니 확인); 기구 그림 proposal-sijang-shopping-drawn.png; 15초 미리보기 동영상 재녹화; keyup 짝짓기 장부(시뮬레이터 스와이프는 초점 이동만, 길게 눌러도 두 번 실행 안 됨)
+- Improvements: 각 페이지 def에 navigationBarTitleText 병기(aix check 깨끗함); 그리기 원시 요소를 lib.js로 모음; 버튼 대신 canvas 위 라벨로 조작; README를 해설 서사로 재구성
+- Fixes: 없음(기구, 콘텐츠 집합, 저장 키, 권한은 v1.0.0과 동일. 오류 코드 미연결의 빈틈도 그대로 명시)
+
 #### Build 1.0.0
-- Features added: 三页新作（总览/求助卡/篮子核销）；CC09+KR14 合并重做，摊位 6 个、商品 12 件、高处求助 4 商品 × 4 句式、状态跨会话持久化。
-- Improvements: 无（首版）。
-- Fixes: 无（首版）。
 
-## 打包与预览
+- Features added: 세 페이지 신작(전체 보기/도움 카드/장바구니 확인). CC09+KR14 통합 재제작, 가게 6곳, 상품 12개, 높은 곳 도움 상품 4개 × 문형 4가지, 상태의 세션을 넘는 저장.
 
-- 打包：`~/tools/bin/aix pack . -o sijang-shopping.aix`（仓库副本在 `aix/sijang-shopping.aix`）
-- 预览：`~/tools/bin/aix preview . --html-out artifacts/preview.html` 后走本地截图管线（端口 8902）
+## 기기 테스트 정보
+
+| 항목 | 값 |
+|---|---|
+| Studio name | Sijang Shopping (가져오기 후 기입 예정) |
+| Version / Build | 1.1.0 |
+| App Category | Life (가져올 때 확인) |
+| Intent Description | 시장에서 높은 선반 도움 요청과 장바구니 확인 |
+| Agent ID | 가져오기 후 기입 예정 |
+| 상태 | 실기기 미검증, 심사 제출 전 |
