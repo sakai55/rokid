@@ -1,12 +1,12 @@
 import wx from 'wx';
 
-// 看向代说 (CC16) 公用库 v1.1.0
+// 看向代说 (CC16) 公用库 v1.2.2
 // 界面语言 = 策划案里的视线扇区图：眼部原点在左下，视线锥扇形展开指向右侧候选；
 // 选中扇区高亮，点头确认时代说扇区收束成一束并发出声波。存储/TTS/错误码与 v1.0.0 一致。
 
 export var KEY = 'sayByLookingV1';
 export var SLUG = 'say-by-looking';
-export var VERSION = '1.1.0';
+export var VERSION = '1.2.2';
 export var DEF = { selected: 0, checked: {}, records: [] };
 
 export var C_HI = '#7dff9e';
@@ -40,7 +40,7 @@ export function fail(page, code, orig) {
 }
 export function speak(page, text) {
   try {
-    if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') { fail(page, 'E3005', 'tts unavailable'); return false; }
     speechSynthesis.speak(new SpeechSynthesisUtterance(text), 'immediate');
     return true;
   } catch (e) { fail(page, 'E3005', 'speak'); return false; }
@@ -50,6 +50,21 @@ export function nav(page, url) {
 }
 export function back(page) {
   try { wx.navigateBack(); } catch (e) { fail(page, 'E8001', 'back'); }
+}
+// ---- 按键去重（Simulator 兼容，v1.2.1）----
+// Global Studio Simulator 滑动只送 keyup（不送 keydown）、bindtap 不触发，Temple 单击 Enter 通；
+// 真机 keydown+keyup 成对到达。三页双监听靠这里去重：keydown 处理并记账，800ms 内配对的
+// keyup 吞掉；无配对 keydown 的 keyup（模拟器滑动）照常处理，滑动可移焦点走通流程。
+// 账本在 lib 模块级、跨页共享：Enter 跳页后落在新页的 keyup 也会被吞，不误触发新页主确认（如误代说）。
+// GlobalHook 与 Enter 同账。快速连滑（up,up 或 down/up/down/up）逐次处理，不受窗口影响。
+var _keyDownAt = {};
+export function keyOnce(key, phase) {
+  var k = (key === 'GlobalHook') ? 'Enter' : key;
+  var now = Date.now();
+  if (phase === 'down') { _keyDownAt[k] = now; return true; }
+  var t = _keyDownAt[k];
+  if (t) { delete _keyDownAt[k]; if (now - t < 800) return false; }
+  return true;
 }
 export function canvas(page, id) {
   try {
@@ -142,16 +157,16 @@ export function eye(ctx, nodHot) {
   line(ctx, tipX, tipY, tipX - 4, tipY + 12, nodHot ? 3 : 2.2, nodHot ? C_HI : C_DIM);
   textC(ctx, '点头=确认', ex, ey + 42, '10px sans-serif', nodHot ? C_HI : C_DIM);
 }
-// 代说声波：从选中句右端向外三道弧
-export function waves(ctx, cx, cy, big) {
-  ctx.strokeStyle = C_HI; ctx.lineCap = 'round';
+// 代说声波：从选中句右端向外三道弧（dim=true 时用暗色，供未选中的「看记录」焦点项）
+export function waves(ctx, cx, cy, big, dim) {
+  ctx.strokeStyle = dim ? C_DIM : C_HI; ctx.lineCap = 'round';
   var radii = big ? [12, 22, 32] : [9, 17, 25];
   for (var i = 0; i < radii.length; i++) {
     ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.arc(cx, cy, radii[i], -0.95, 0.95); ctx.stroke();
   }
   ctx.beginPath(); ctx.arc(cx, cy, 3.4, 0, Math.PI * 2);
-  ctx.fillStyle = C_HI; ctx.fill();
+  ctx.fillStyle = dim ? C_DIM : C_HI; ctx.fill();
 }
 // 候选行首圆点
 export function dot(ctx, x, y, hot) {
