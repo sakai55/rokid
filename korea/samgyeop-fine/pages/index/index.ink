@@ -116,7 +116,7 @@ export default {
   _handleKey(event, phase) {
     var key = L.keyGate(this, event, phase);
     if (!key) { if (event && event.preventDefault) event.preventDefault(); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.primaryTap(); return; }
+    if (key === 'Enter') { event.preventDefault(); this.primaryTap(); return; }
     if (key === 'ArrowDown') { event.preventDefault(); this._yawStep(1); return; }
     if (key === 'ArrowUp') { event.preventDefault(); this._yawStep(-1); return; }
     if (key === 'Backspace') { event.preventDefault(); this.backTap(); return; }

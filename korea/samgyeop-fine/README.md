@@ -80,7 +80,7 @@ https://github.com/sakai55/rokid/tree/agent-samgyeop-fine
 | 끄덕임 | onHeadGesture('nod') | 주 확인과 동일 |
 | 두 번 누르기 | Backspace | 돌아가기 |
 
-키 처리는 keydown과 keyup을 모두 받되 같은 키가 300ms 안에 겹치면 한 번만 처리한다(GlobalHook은 Enter로 정규화). Global Studio Simulator의 밀기는 keyup(`code=ArrowDown`)만 보내며, 아래 조작 줄은 포커스되지 않는 표시(view)라 호스트가 밀기로 활성화할 수 없고, 관자놀이 한 번 누르기 Enter는 통한다 — 그래서 시뮬레이터에서도 밀기로 초점을 옮기고 Enter로 확정하는 흐름이 그대로 돈다. 실기기에서 한 번의 입력에 keydown과 keyup이 함께 와도 중복 실행되지 않는다. 시뮬레이터에는 끄덕임·머리 방향 시뮬레이션이 없어 E7001이 표시되는 것이 정상이다.
+키 처리는 keydown과 keyup을 모두 받되 짝 keyup은 누른 시간과 무관하게 삼킨다. key-probe 실측(2026-12-20, Global Studio Simulator): 모든 관자놀이 제스처 앞에 호스트가 GlobalHook keydown/keyup 쌍을 먼저 보낸다 — 밀기=GlobalHook 쌍+Arrow 쌍, 한 번 누르기=GlobalHook 쌍+Enter 쌍, 두 번 누르기=GlobalHook 쌍+Backspace 쌍. GlobalHook은 확인이 아니라 호스트 접두라 명시적으로 무시하고(장부에도 안 남김), 모르는 코드는 전부 무시한다. v1.1.2까지 GlobalHook을 Enter로 정규화해 밀기 때마다 주 동작이 먼저 실행됐다. 실기기에서 한 번의 입력에 keydown과 keyup이 함께 와도 중복 실행되지 않는다. 시뮬레이터에는 끄덕임·머리 방향 시뮬레이션이 없어 E7001이 표시되는 것이 정상이다.
 
 ## 오류 코드
 
@@ -140,6 +140,7 @@ GitHub 가져오기로 만든 Draft는 전부 `sakai55/rokid`라는 같은 이�
 
 - Features：고기 7종 × 두께·익힘 시간 공식, 점 6개까지 면별 병행 타이머, 머리 방향 선택과 끄덕임 확정, 뒤집기·레싱 음성 알림, 고기별 지난 설정 기억, 기록 tally.
 - Improvements：v1.1.0 — 다섯 페이지 전 화면 캔버스 그림으로 다시 그림(시선 원뿔이 고른 고기와 뒤집을 점을 가리킴), 어느 페이지에서든 뒤집기·레싱 완료 음성 알림, 뒤집기 페이지 머리 방향 선택 연결, 기록 페이지 7종 전부 표시, 키 keydown/keyup 중복 방지(시뮬레이터 밀기 대응).
+- Fixes：v1.1.3 — key-probe Studio 실측으로 정정: 밀기=GlobalHook 쌍+Arrow 쌍인데 GlobalHook을 Enter로 정규화해 밀기가 주 동작을 실행하던 문제(v1.1.2의 button 가설은 반증됨). GlobalHook 명시 무시, 모르는 코드 전부 무시, 실행은 Enter 한 번 누르기와 끄덕임뿐.
 - Fixes：v1.1.2 — Simulator에서 밀기(ArrowUp/ArrowDown keyup)가 선택 이동과 함께 포커스된 버튼의 주 동작까지 실행해 설정·불판으로 들어가 버리던 문제. 다섯 페이지의 버튼을 포커스·활성화되지 않는 view로 바꾸고 bindtap을 없앴다. 밀기는 선택 이동만 하고, 실행은 Enter 한 번 누르기와 끄덕임으로만 한다.
 - Fixes：v1.1.1 — Enter를 길게 눌렀다 떼면 keyup이 새 확인으로 처리되어 두께 확인 단계를 건너뛰던 문제(2026-12-20 기능 감사 실측 재현). 키 중복 방지를 페이지 공용 장부 방식으로 바꿔, 짝 keyup은 누른 시간과 무관하게 삼키고 길게 누를 때의 반복 keydown은 실행하지 않는다. 시뮬레이터 keyup-only 밀기와 빠른 연속 밀기는 영향 없음.
 - Fixes：v1.1.0 — 센서가 없을 때 E7001을 기록하지 않던 문제, 뒤집기 페이지가 머리 방향 선택을 안내만 하고 연결하지 않던 문제.
@@ -149,7 +150,7 @@ GitHub 가져오기로 만든 Draft는 전부 `sakai55/rokid`라는 같은 이�
 | 항목 | 내용 |
 |---|---|
 | Studio 이름 | 미기입 (가져온 뒤 Samgyeop Fine으로 변경) |
-| Version / Build | 1.1.2 (로컬 패키지, Studio Build 미기입) |
+| Version / Build | 1.1.3 (로컬 패키지, Studio Build 미기입) |
 | App Category | 미기입 |
 | Intent Description | 미기입 |
 | Agent ID | 미기입 |

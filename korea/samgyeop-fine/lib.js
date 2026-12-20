@@ -5,7 +5,7 @@ import wx from 'wx';
 
 export var KEY = 'samgyeopFineV1';
 export var SLUG = 'samgyeop-fine';
-export var VERSION = '1.1.2';
+export var VERSION = '1.1.3';
 
 // 고기 7종: 면당 기준 초(보통 두께, 완숙), 모두 굽는 면 수, 레싱 기준 초.
 export var MEATS = [
@@ -95,12 +95,15 @@ export function keyOf(event) {
   return event.code || event.key || '';
 }
 
-// Simulator swipe sends only keyup (code=ArrowDown), no keydown, and
-// temple tap Enter works. The button row is plain non-focusable views
-// (no bindtap): a focusable <button> let the host's default keyup
-// navigation/activation fire the focused button's tap on swipe, so
-// swiping also executed the primary action (audit 2026-12-20). Pages
-// therefore
+// Studio Simulator measured by key-probe (2026-12-20): every temple
+// gesture is preceded by a GlobalHook keydown/keyup pair - swipe =
+// GlobalHook pair + Arrow pair, tap = GlobalHook pair + Enter pair,
+// double-tap = GlobalHook pair + Backspace pair. GlobalHook is a
+// host prefix, NOT a confirm: normalising it to Enter made every
+// swipe execute the primary action before the Arrow moved selection.
+// It is ignored outright below (no ledger entry), and unknown codes
+// are ignored too - nothing falls through to execution. The button
+// row is plain non-focusable views (no bindtap). Pages therefore
 // handle keydown AND keyup through this gate. The ledger is module-level
 // and shared across pages: a keydown is processed and recorded, its
 // paired keyup is always swallowed (no time window — a long press held
@@ -109,13 +112,11 @@ export function keyOf(event) {
 // (simulator) is processed. Long-press auto-repeat keydowns only
 // refresh the ledger and never act; a ledger entry older than 5 s with
 // no keyup is treated as a lost keyup so the next press still works.
-// GlobalHook is normalised to Enter so the two spellings of one tap
-// also dedupe.
 var _keyDownAt = {};
 export function keyGate(page, event, phase) {
   var key = keyOf(event);
-  if (key === 'GlobalHook') key = 'Enter';
-  if (!key) return '';
+  if (key === 'GlobalHook') return '';
+  if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return '';
   var now = Date.now();
   if (phase === 'down') {
     var prev = _keyDownAt[key];
