@@ -8,7 +8,7 @@
 <script setup>
 import wx from 'wx';
 
-// Sound Compass v1.2.3 — azimuth ripple map UI.
+// Sound Compass v1.2.4 — azimuth ripple map UI.
 // v1.2.3: the five action labels are non-interactive views, not
 // host-focusable buttons, so a Simulator Arrow keyup can only move
 // the focus ring and can never also activate the focused label;
@@ -144,16 +144,18 @@ export default {
   // running scan/DEMO is swipe to STOP, then Enter. Nod while
   // steady = SPEAK.
   //
-  // Simulator fact (measured): a Simulator swipe sends ONLY keyup,
-  // never keydown — with keydown-only handling DEMO was unreachable
-  // in the Simulator. So both phases feed one handler: keydown acts
-  // and stamps the code; a keyup paired with that keydown (within
-  // 3s) is the same press and is swallowed, while an unpaired
-  // keyup (Simulator) acts. One physical tap/swipe = one action on
-  // every host. The action labels are plain views (not host-
-  // focusable buttons), so the host's default keyup activation has
-  // nothing to activate: an Arrow keyup cannot execute SCAN/STOP/
-  // CLEAR on its way to moving the ring.
+  // Host key fact (key-probe, Studio Simulator measured 2026-12-20):
+  // every Temple gesture is prefixed with a GlobalHook keydown/keyup
+  // pair - swipe = GlobalHook pair + Arrow pair, tap = GlobalHook
+  // pair + Enter pair, double-tap = GlobalHook pair + Backspace
+  // pair. GlobalHook is a host prefix, never an action: it falls
+  // outside the whitelist below and is explicitly ignored (not
+  // executed, not ledgered), and so is any unknown code. Execution
+  // is Enter / steady nod only. Both phases feed one handler:
+  // keydown acts and stamps the code; a keyup paired with that
+  // keydown (within 3s) is the same press and is swallowed, while
+  // an unpaired keyup acts. One physical tap/swipe = one action on
+  // every host. The action labels are plain views, not buttons.
   onKeyDown(event) { this._onKey(event, 'down'); },
 
   onKeyUp(event) {
@@ -164,7 +166,7 @@ export default {
   _onKey(event, phase) {
     var raw = event && (event.code || event.key);
     if (!raw) return;
-    var code = raw === 'GlobalHook' ? 'Enter' : raw;
+    var code = raw; // GlobalHook/unknown: not whitelisted, ignored
     if (code !== 'Enter' && code !== 'ArrowUp' &&
         code !== 'ArrowDown' && code !== 'Backspace') return;
     if (typeof event.preventDefault === 'function') event.preventDefault();
@@ -229,7 +231,7 @@ export default {
     this._errCode = code;
     try {
       wx.setStorageSync('sound-compass:lastError', {
-        code: code, slug: 'sound-compass', version: '1.2.3',
+        code: code, slug: 'sound-compass', version: '1.2.4',
         orig: String(detail || '').slice(0, 60)
       });
     } catch (e) { /* error handling must never create a new error */ }
@@ -973,7 +975,7 @@ export default {
     // permanent honesty line + version, on the drawing itself
     this._txt(ctx, 'COARSE: loudest while you turned', 14, H - 6,
       '9px monospace', C_DIM);
-    this._txt(ctx, 'v1.2.3', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
+    this._txt(ctx, 'v1.2.4', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
   },
 
   // ---------- speech ----------

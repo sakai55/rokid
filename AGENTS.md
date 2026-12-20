@@ -42,7 +42,8 @@ Rokid 眼镜声源罗盘智能体（AIUI Agent）。
 - 点头朗读：开启世界感知（`enableWorldAwareness`）显示头部
   稳定状态；有结果时头部稳定点头 = SPEAK。滑动（ArrowUp/
   Down）在 SCAN/STOP/DEMO/SPEAK/CLEAR 间移焦点（高亮显示，
-  默认 SCAN），Enter / GlobalHook 执行焦点项；五个动作标签
+  默认 SCAN），Enter 执行焦点项（key-probe 实测每手势前宿主送
+  GlobalHook 对，v1.2.4 起显式忽略不记账、未知 code 一律忽略）；五个动作标签
   是非交互 `<view>`（非宿主可聚焦按钮），执行只认 Enter /
   点头，动作处理函数从不自动跳焦点——停止先滑动到 STOP
   再 Enter。按键 keydown 与无配对 keyup 都动作、配对 keyup
