@@ -6,7 +6,7 @@
 https://github.com/sakai55/rokid/tree/agent-real-mud
 ```
 
-**AIX 直接下载**（最新版 v1.0.0）：[real-mud.aix](https://raw.githubusercontent.com/sakai55/rokid/main/MUD/aix/real-mud.aix)（MUD 项目自有 `MUD/aix/`，不走仓库根 `aix/`）
+**AIX 直接下载**（最新版 v1.0.1）：[real-mud.aix](https://raw.githubusercontent.com/sakai55/rokid/main/MUD/aix/real-mud.aix)（MUD 项目自有 `MUD/aix/`，不走仓库根 `aix/`）
 
 > **导入后改名**：Studio 里已有同名 Draft，GitHub 导入后请把 Draft 改名为 **RealMUD** 再打包，避免与旧 Draft 混淆；眼镜端显示名以打包时的 Studio 名称为准。
 
@@ -127,7 +127,7 @@ preview 脚本化走查 DEMO 闭环（DEMO 世界 → 看 → 走 → 动/战斗
 
 ## 提审资料 (Review Submission)
 
-**Studio 名称**：RealMUD（导入后把同名 Draft 改名为 RealMUD 再打包） · **Version**：1.0.0 · **App Category**：Games / Entertainment（提审时以 Studio 选项为准） · **Agent ID**：待 Studio 导入后回填 · **状态**：本地建成，未提审，待真机测试。
+**Studio 名称**：RealMUD（导入后把同名 Draft 改名为 RealMUD 再打包） · **Version**：1.0.1 · **App Category**：Games / Entertainment（提审时以 Studio 选项为准） · **Agent ID**：待 Studio 导入后回填 · **状态**：本地建成，未提审，待真机测试。
 
 ### Feature Description（≤500 字）
 
@@ -152,6 +152,12 @@ RealMUD is a first-person reality MUD for Rokid glasses. Photograph the place be
 - 图片：`MUD/screenshots/real-mud/preview-real-mud-14-create.png`（拍照建房）
 
 ### Change Log
+
+**Build 1.0.1**
+
+- Features added：无。
+- Improvements：无。
+- Fixes：8 页按键处理在去重判断之前先 `preventDefault`，防宿主对 keyup Backspace 的默认 navigateBack 与页面返回叠加退两层——选门态按返回曾直接退回首页（应只取消选门），对话页返回曾一次退到首页（2026-12-20 功能点审计实跑复现）；现返回只退一层。
 
 **Build 1.0.0**
 

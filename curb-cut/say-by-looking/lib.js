@@ -1,12 +1,12 @@
 import wx from 'wx';
 
-// 看向代说 (CC16) 公用库 v1.2.2
+// 看向代说 (CC16) 公用库 v1.2.3
 // 界面语言 = 策划案里的视线扇区图：眼部原点在左下，视线锥扇形展开指向右侧候选；
 // 选中扇区高亮，点头确认时代说扇区收束成一束并发出声波。存储/TTS/错误码与 v1.0.0 一致。
 
 export var KEY = 'sayByLookingV1';
 export var SLUG = 'say-by-looking';
-export var VERSION = '1.2.2';
+export var VERSION = '1.2.3';
 export var DEF = { selected: 0, checked: {}, records: [] };
 
 export var C_HI = '#7dff9e';
@@ -51,19 +51,27 @@ export function nav(page, url) {
 export function back(page) {
   try { wx.navigateBack(); } catch (e) { fail(page, 'E8001', 'back'); }
 }
-// ---- 按键去重（Simulator 兼容，v1.2.1）----
+// ---- 按键去重（Simulator 兼容，v1.2.1；长按修复 v1.2.3）----
 // Global Studio Simulator 滑动只送 keyup（不送 keydown）、bindtap 不触发，Temple 单击 Enter 通；
-// 真机 keydown+keyup 成对到达。三页双监听靠这里去重：keydown 处理并记账，800ms 内配对的
-// keyup 吞掉；无配对 keydown 的 keyup（模拟器滑动）照常处理，滑动可移焦点走通流程。
+// 真机 keydown+keyup 成对到达。三页双监听靠这里去重：keydown 处理并记账，配对的 keyup
+// 一律吞掉——不设时间窗：长按 Enter 超过旧 800ms 窗松开时，keyup 曾被当新确认在选句页
+// 误代说（2026-12-20 审计实跑复现），与「未点头不发声」冲突。无配对 keydown 的 keyup
+// （模拟器滑动）照常处理，滑动可移焦点走通流程。
+// 长按的重复 keydown（auto-repeat）不执行、只刷新账本时间；账本超过 5s 未见 keyup 视为
+// keyup 丢失，下一次 keydown 按新按压处理，避免账本残留把按键锁死。
 // 账本在 lib 模块级、跨页共享：Enter 跳页后落在新页的 keyup 也会被吞，不误触发新页主确认（如误代说）。
-// GlobalHook 与 Enter 同账。快速连滑（up,up 或 down/up/down/up）逐次处理，不受窗口影响。
+// GlobalHook 与 Enter 同账。快速连滑（up,up 或 down/up/down/up）逐次处理。
 var _keyDownAt = {};
 export function keyOnce(key, phase) {
   var k = (key === 'GlobalHook') ? 'Enter' : key;
   var now = Date.now();
-  if (phase === 'down') { _keyDownAt[k] = now; return true; }
-  var t = _keyDownAt[k];
-  if (t) { delete _keyDownAt[k]; if (now - t < 800) return false; }
+  if (phase === 'down') {
+    var prev = _keyDownAt[k];
+    _keyDownAt[k] = now;
+    if (prev && now - prev < 5000) return false; // 长按重复 keydown：不执行
+    return true;
+  }
+  if (_keyDownAt[k]) { delete _keyDownAt[k]; return false; } // 配对 keyup：无论按了多久都吞
   return true;
 }
 export function canvas(page, id) {
