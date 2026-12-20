@@ -42,11 +42,15 @@ Rokid 眼镜声源罗盘智能体（AIUI Agent）。
 - 点头朗读：开启世界感知（`enableWorldAwareness`）显示头部
   稳定状态；有结果时头部稳定点头 = SPEAK。滑动（ArrowUp/
   Down）在 SCAN/STOP/DEMO/SPEAK/CLEAR 间移焦点（高亮显示，
-  默认 SCAN、运行中自动 STOP、结果后 SPEAK），Enter /
-  GlobalHook 执行焦点项。按键 keydown 与无配对 keyup 都
-  动作、配对 keyup 去重（Studio Simulator 滑动只送 keyup
-  且 bindtap 不触发，靠此在模拟器滑动到 DEMO 按 Enter 走
-  完 DEMO；真机一次手势只动作一次）。
+  默认 SCAN），Enter / GlobalHook 执行焦点项；五个动作标签
+  是非交互 `<view>`（非宿主可聚焦按钮），执行只认 Enter /
+  点头，动作处理函数从不自动跳焦点——停止先滑动到 STOP
+  再 Enter。按键 keydown 与无配对 keyup 都动作、配对 keyup
+  去重，`onKeyUp` 第一行 preventDefault（Studio Simulator
+  滑动只送 keyup，靠此在模拟器滑动到 DEMO 按 Enter 走完
+  DEMO 且滑动不误执行；真机一次手势只动作一次）。无朝向
+  SCAN 立即 E7001 硬拒绝，仅退出 DEMO 后 1.5 秒传感器重启
+  窗口内等首个读数。
 - DEMO：不用麦克风不用传感器（CLEAR / 中途 STOP / 真实
   SCAN 前都会退出 DEMO、把朝向交还真实传感器，真实扫描
   绝不用合成朝向记账），合成一次完整转头：朝向

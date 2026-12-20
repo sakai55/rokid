@@ -107,9 +107,10 @@ v1.2.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 5. DEMO：合成一次完整转头 — 朝向 0°→355°，电平剖面为
    140° 高斯峰 + 噪声底，填满 72 桶后停在朝向 0° 走正常
    结果路径（峰值桶 142°、相对角 +142°），无麦克风无
-   传感器也能完整演示。Studio Simulator 里 bindtap 不触发、
-   滑动只送 keyup：滑动两次把焦点移到 DEMO 再按 Enter 即可
-   走完 DEMO（v1.2.1 起，见「手势映射」）
+   传感器也能完整演示。Studio Simulator 里滑动只送 keyup：
+   滑动两次把焦点移到 DEMO 再按 Enter 即可走完 DEMO
+   （v1.2.3 起动作标签是非交互 view，滑动只移焦点、绝不
+   误执行，见「手势映射」）
 
 > 诚实说明：这是粗略的电平扫描，不是精密测向。它回答的是
 > 「你转这一圈里哪个朝向最响」，精度只有 5° 桶级。房间
@@ -134,23 +135,32 @@ v1.2.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 | 镜腿触控板手势 | 键 | 动作 |
 |---|---|---|
 | 单指滑动 | ArrowDown / ArrowUp | 焦点在 SCAN / STOP / DEMO / SPEAK / CLEAR 间移动（环绕，高亮显示） |
-| 单指单击 | Enter / GlobalHook | 执行当前焦点项（默认焦点 SCAN；扫描/DEMO 运行中焦点自动落 STOP，结果出来后落 SPEAK，单击开始/停止的习惯不变） |
+| 单指单击 | Enter / GlobalHook | 执行当前焦点项（默认焦点 SCAN；焦点环稳定，动作处理函数从不自动跳焦点——停止扫描/DEMO 先滑动到 STOP 再单击，结果出来后滑动到 SPEAK 再单击朗读，点头亦可） |
 | 双指双击 | Backspace | 返回（宿主处理关闭） |
 | 头部稳定点头 | —（head gesture nod） | 有结果时朗读结果（SPEAK） |
 
-按钮 SCAN / STOP / DEMO / SPEAK / CLEAR 与上表等价，预览
-点击与真机触控板走同一组处理函数。
+SCAN / STOP / DEMO / SPEAK / CLEAR 是非交互的动作标签
+（`<view>`，只画焦点环与文字），不是宿主可聚焦的按钮：
+执行只认 Enter（朗读另认头部稳定点头），滑动永远只移焦点。
 
-**Simulator 按键事实（实测，v1.2.1 修复）**：Studio Simulator
-里滑动只送 `keyup`、不送 `keydown`，且 `bindtap` 不触发；
-Enter 可用；无朝向时点 SCAN 如实报 E7001（预期行为，不是
-故障）。修复前按键只听 keydown，DEMO 在 Simulator 里走不到。
-v1.2.1 起 keydown 与 keyup 进同一处理函数：keydown 动作并
-记时，3 秒内配对的 keyup 视为同一次按压吞掉（真机单击/滑动
-只动作一次，不双触发；长按自动重复的 keydown 也不重复
-动作），无配对的 keyup（Simulator 滑动）直接动作。于是
+**Simulator 按键事实（实测，v1.2.1 起、v1.2.3 补完）**：
+Studio Simulator 里滑动只送 `keyup`、不送 `keydown`；
+Enter 可用；无朝向时执行 SCAN 立即如实报 E7001（预期行为，
+不是故障；只有退出 DEMO 后传感器重启的 1.5 秒窗口内 SCAN
+才等首个朝向读数）。修复前按键只听 keydown，DEMO 在
+Simulator 里走不到。v1.2.1 起 keydown 与 keyup 进同一处理
+函数：keydown 动作并记时，3 秒内配对的 keyup 视为同一次
+按压吞掉（真机单击/滑动只动作一次，不双触发；长按自动
+重复的 keydown 也不重复动作），无配对的 keyup（Simulator
+滑动）直接动作。但 v1.2.2 实测滑动仍会误执行：宿主可聚焦
+的 `<button>` 在 Arrow keyup 后被宿主默认激活，滑动移焦点
+同时执行了 SCAN/STOP/CLEAR，焦点跳变使 DEMO 落不到。
+v1.2.3 把五个标签改成非交互 `<view>`（宿主默认激活无的
+放矢）、`onKeyUp` 第一行 `preventDefault`，并删掉全部动作
+处理函数内的自动跳焦点，焦点环从此只由滑动移动。于是
 Simulator 里滑动两次把焦点移到 DEMO、按 Enter 即可走完
-DEMO 全流程；真机手势语义不变（默认 SCAN、运行中 STOP）。
+DEMO 全流程；真机手势语义为滑动选、单击执行（默认 SCAN，
+停止先滑动到 STOP）。
 
 ## 错误码
 
@@ -216,11 +226,11 @@ RIGHT-BACK 142° 结果；预览定时器在录制下被拖慢，录后
 | 项目 | 值 |
 |---|---|
 | Agent Name（Studio） | Sound Compass（13 字符；Studio 同名 Draft 导入后须改名为 Sound Compass，改名后再打包/提审） |
-| Version（Build） | 1.2.2（待导入后回填） |
+| Version（Build） | 1.2.3（待导入后回填） |
 | App Category | 待导入后回填 |
 | Intent Description | 拟填：Find which direction a sound came from by turning your head（导入后回填确认） |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 约 27.7 KB（本地打包 `aix/sound-compass.aix`，v1.2.2） |
+| AIX Package Size | 29.08 KB（本地打包 `aix/sound-compass.aix`，v1.2.3） |
 | 状态 | 本地完成，待导入 Studio |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
@@ -319,6 +329,21 @@ Tap **SCAN** and turn slowly in a full circle: for up to 20 seconds I bucket the
 - 状态：齐（4 张图 + 1 个视频 = 5 个，含 ≥1 图 ≥1 视频；Feature Description 434 字符、Opening Message 496 字符，均 ≤500）
 
 ### Change Log
+
+#### Build 1.2.3
+
+**Features added**
+
+- None.
+
+**Improvements**
+
+- None.
+
+**Fixes**
+
+- Simulator swipe no longer executes actions by accident: measured on v1.2.2, an Arrow keyup both moved the focus ring and host-activated the focused button, firing SCAN/STOP/CLEAR and making DEMO unreachable. The five action labels are now non-interactive views (focus ring and text kept, nothing host-focusable to activate), onKeyUp preventDefaults first, and no action handler moves the focus ring any more - swipe only moves focus, Enter (or a steady nod for SPEAK) is the only way to run an action, and stopping a scan or DEMO is swipe to STOP, then Enter. Event lines now say so ("swipe to STOP, Enter stops it").
+- SCAN without a heading now refuses immediately with E7001 instead of sitting in a waiting loop: the brief wait survives only inside the 1.5-second sensor-restart window after leaving DEMO, so a Simulator launch with src=NONE gets the honest refusal at once.
 
 #### Build 1.2.2
 

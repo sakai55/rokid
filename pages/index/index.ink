@@ -8,13 +8,18 @@
 <script setup>
 import wx from 'wx';
 
-// Sound Compass v1.2.2 — azimuth ripple map UI.
-// v1.2.1: keys act on keydown AND on an unpaired keyup (Studio
-// Simulator swipe sends keyup only, bindtap never fires there),
-// with paired keydown+keyup de-duplicated so a real-device tap or
-// swipe still acts exactly once. Swipe moves a visible focus over
-// SCAN/STOP/DEMO/SPEAK/CLEAR, Enter runs the focused action, so
-// DEMO is reachable in the Simulator (swipe, swipe, Enter).
+// Sound Compass v1.2.3 — azimuth ripple map UI.
+// v1.2.3: the five action labels are non-interactive views, not
+// host-focusable buttons, so a Simulator Arrow keyup can only move
+// the focus ring and can never also activate the focused label;
+// actions run only on Enter (or a steady nod for SPEAK), and no
+// action handler moves the focus ring — swipe to STOP, Enter stops.
+// Keys act on keydown AND on an unpaired keyup (Studio Simulator
+// swipe sends keyup only), with paired keydown+keyup de-duplicated
+// so a real-device tap or swipe still acts exactly once. Swipe
+// moves a visible focus over SCAN/STOP/DEMO/SPEAK/CLEAR, Enter
+// runs the focused action, so DEMO is reachable in the Simulator
+// (swipe, swipe, Enter).
 // The whole screen is one drawn picture, the same picture the
 // proposal uses to explain the agent: you at the centre of an
 // azimuth ring, loudness arriving as ripple arcs from the
@@ -53,10 +58,10 @@ var ACTIONS = ['SCAN', 'STOP', 'DEMO', 'SPEAK', 'CLEAR'];
 
 export default {
   data: {
-    status: 'Tap SCAN, turn slowly in a circle',
+    status: 'SCAN + Enter, turn slowly in a circle',
     lastEvent: 'EVT: coarse scan - loudest while you turned, not a bearing',
     busy: false,
-    // Button classes; the focused action is drawn highlighted.
+    // Action-label classes; the focused action is drawn highlighted.
     cls0: 'btn btn-focus', cls1: 'btn', cls2: 'btn', cls3: 'btn', cls4: 'btn'
   },
 
@@ -84,6 +89,7 @@ export default {
     this._pulseTimer = null;
     this._errCode = null;      // last bare error code shown on screen
     this._focusIdx = 0;        // focused action, default SCAN
+    this._demoExitAt = 0;      // when DEMO last handed heading back to the sensor
     this._keyDownAt = {};      // code -> keydown time, for keyup de-dupe
     try { this.enableWorldAwareness(); } catch (e) { /* optional on preview host */ }
     this._startHeading();
@@ -131,22 +137,29 @@ export default {
   },
 
   // Gesture map (temple touchpad -> keys): swipe = ArrowUp/Down
-  // moves the focus over SCAN/STOP/DEMO/SPEAK/CLEAR, tap = Enter
-  // runs the focused action, double-tap = Backspace (host back).
-  // Default focus is SCAN and a running scan/DEMO moves focus to
-  // STOP, so tap-to-start / tap-to-stop is unchanged on device.
-  // Nod while steady = SPEAK.
+  // moves the focus over SCAN/STOP/DEMO/SPEAK/CLEAR and nothing
+  // else, tap = Enter runs the focused action, double-tap =
+  // Backspace (host back). Default focus is SCAN. The focus ring
+  // is stable: no action handler ever moves it, so stopping a
+  // running scan/DEMO is swipe to STOP, then Enter. Nod while
+  // steady = SPEAK.
   //
   // Simulator fact (measured): a Simulator swipe sends ONLY keyup,
-  // never keydown, and bindtap does not fire there at all — with
-  // keydown-only handling DEMO was unreachable in the Simulator.
-  // So both phases feed one handler: keydown acts and stamps the
-  // code; a keyup paired with that keydown (within 3s) is the same
-  // press and is swallowed, while an unpaired keyup (Simulator)
-  // acts. One physical tap/swipe = one action on every host.
+  // never keydown — with keydown-only handling DEMO was unreachable
+  // in the Simulator. So both phases feed one handler: keydown acts
+  // and stamps the code; a keyup paired with that keydown (within
+  // 3s) is the same press and is swallowed, while an unpaired
+  // keyup (Simulator) acts. One physical tap/swipe = one action on
+  // every host. The action labels are plain views (not host-
+  // focusable buttons), so the host's default keyup activation has
+  // nothing to activate: an Arrow keyup cannot execute SCAN/STOP/
+  // CLEAR on its way to moving the ring.
   onKeyDown(event) { this._onKey(event, 'down'); },
 
-  onKeyUp(event) { this._onKey(event, 'up'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._onKey(event, 'up');
+  },
 
   _onKey(event, phase) {
     var raw = event && (event.code || event.key);
@@ -216,7 +229,7 @@ export default {
     this._errCode = code;
     try {
       wx.setStorageSync('sound-compass:lastError', {
-        code: code, slug: 'sound-compass', version: '1.2.2',
+        code: code, slug: 'sound-compass', version: '1.2.3',
         orig: String(detail || '').slice(0, 60)
       });
     } catch (e) { /* error handling must never create a new error */ }
@@ -293,7 +306,7 @@ export default {
       this._errCode = null;
       this.setData({
         status: this._peak ? 'SCAN DONE - turn back to the loudest direction'
-          : 'Tap SCAN, turn slowly in a circle',
+          : 'SCAN + Enter, turn slowly in a circle',
         lastEvent: 'EVT: heading back - SCAN ready'
       });
     }
@@ -371,19 +384,20 @@ export default {
 
   async scanTap() {
     if (this._scanning || this._demoTimer) {
-      this._setFocus(1); // STOP, so the next Enter stops it
-      this.setData({ lastEvent: 'EVT: scan already running - Enter stops it' });
+      this.setData({ lastEvent: 'EVT: scan already running - swipe to STOP, Enter stops it' });
       return;
     }
     if (this.data.busy) return;
-    this._setFocus(0);
     this._exitDemo(); // a real scan never runs on a synthetic heading
-    // Leaving DEMO restarts the sensor; its first reading lands a beat
-    // later. Wait briefly for it so the first SCAN after DEMO is not
-    // refused on a heading that is already on its way back.
-    if (this._heading === null) {
+    // Hard refusal, with one narrow exception: leaving DEMO restarts
+    // the sensor and its first reading lands a beat later, so only
+    // inside that 1.5s restart window may SCAN wait for the heading.
+    // Any other missing heading (e.g. Simulator from launch, src
+    // NONE) refuses immediately below — no waiting loop.
+    var _restartUntil = (this._demoExitAt || 0) + 1500;
+    if (this._heading === null && Date.now() < _restartUntil) {
       this.setData({ busy: true, status: 'SCAN: waiting for heading...' });
-      for (var _w = 0; _w < 15 && this._heading === null; _w++) {
+      while (this._heading === null && Date.now() < _restartUntil) {
         await new Promise(function (r) { setTimeout(r, 100); });
       }
       this.setData({ busy: false });
@@ -434,14 +448,13 @@ export default {
       this._lastSpeak = null;
       this._stopPulse();
       this._scanning = true;
-      this._setFocus(1); // STOP: tap-to-stop, as before focus existed
       this._scanLeft = 20;
       var self = this;
       this._scanTimer = setInterval(function () { self._sampleTick(); }, 100);
       this.setData({
         busy: false,
         status: 'SCANNING: turn slowly, full circle',
-        lastEvent: 'EVT: ' + micNote + 'scan started - keep turning slowly'
+        lastEvent: 'EVT: ' + micNote + 'scan running - swipe to STOP, Enter stops it'
       });
       this._recompute();
     } catch (e) {
@@ -479,17 +492,15 @@ export default {
   stopTap() {
     if (this._demoTimer) {
       this._exitDemo();
-      this._setFocus(2); // DEMO, so Enter re-runs it fully
       this.setData({
-        status: 'DEMO stopped - Enter re-runs DEMO fully',
+        status: 'DEMO stopped - swipe to DEMO, Enter re-runs it',
         lastEvent: 'EVT: demo sweep stopped early'
       });
       this._recompute();
       return;
     }
     if (!this._scanning) {
-      this._setFocus(0);
-      this.setData({ lastEvent: 'EVT: nothing scanning - SCAN or DEMO first' });
+      this.setData({ lastEvent: 'EVT: nothing scanning - swipe to SCAN or DEMO, Enter runs it' });
       return;
     }
     this._finishScan('stopped by you');
@@ -521,28 +532,25 @@ export default {
     if (this._peak && this._peak.level < 0.03) {
       // Silence has no loudest direction; never crown bucket zero.
       this._peak = null;
-      this._setFocus(0); // SCAN again
       this.setData({
         status: 'SCAN DONE: too quiet - no clear loudest',
-        lastEvent: 'EVT: peak level under 3 - sound too quiet or too short'
+        lastEvent: 'EVT: peak level under 3 - swipe to SCAN, Enter scans again'
       });
       this._recompute();
       return;
     }
     if (!this._peak) {
-      this._setFocus(0); // SCAN again
       this.setData({
         status: 'SCAN DONE: no samples - turn while scanning',
-        lastEvent: 'EVT: scan finished (' + why + ') - nothing captured'
+        lastEvent: 'EVT: scan finished (' + why + ') - swipe to SCAN, Enter scans again'
       });
       this._recompute();
       return;
     }
-    this._setFocus(3); // SPEAK: Enter (or a steady nod) reads it out
     this.setData({
       status: 'SCAN DONE - peak from ' + covered + ' buckets' +
         (covered < 24 ? ' (narrow turn)' : ''),
-      lastEvent: 'EVT: loudest bucket ' + this._peak.deg + ' deg - turn back to it' +
+      lastEvent: 'EVT: loudest bucket ' + this._peak.deg + ' deg - swipe to SPEAK, Enter reads it' +
         (covered < 24 ? ' - only within the arc you scanned' : '')
     });
     this._startPulse();
@@ -556,11 +564,9 @@ export default {
   // buckets, then the normal RESULT path runs - no mic, no sensor.
   demoTap() {
     if (this._scanning || this._demoTimer) {
-      this._setFocus(1); // STOP first
-      this.setData({ lastEvent: 'EVT: busy - Enter stops it first' });
+      this.setData({ lastEvent: 'EVT: busy - swipe to STOP, Enter stops it first' });
       return;
     }
-    this._setFocus(1); // STOP while the sweep runs
     this._demo = true;
     this._errCode = null;
     this._headingSrc = 'DEMO';
@@ -572,7 +578,7 @@ export default {
     this._heading = 0;
     this.setData({
       status: 'DEMO: synthetic sweep, peak at 140',
-      lastEvent: 'EVT: DEMO on - fake levels, no mic used'
+      lastEvent: 'EVT: DEMO running - swipe to STOP, Enter stops it'
     });
     var self = this;
     this._demoTimer = setInterval(function () { self._demoTick(); }, 90);
@@ -614,16 +620,15 @@ export default {
     this._demo = false;
     this._heading = null;
     this._headingSrc = 'NONE';
+    this._demoExitAt = Date.now(); // sensor-restart window for SCAN
     this._startHeading();
   },
 
   clearTap() {
     if (this._scanning || this._demoTimer) {
-      this._setFocus(1); // STOP first
-      this.setData({ lastEvent: 'EVT: stop the scan before CLEAR' });
+      this.setData({ lastEvent: 'EVT: stop before CLEAR - swipe to STOP, Enter stops it' });
       return;
     }
-    this._setFocus(0); // back to SCAN
     this._exitDemo();
     this._buckets = null;
     this._peak = null;
@@ -632,7 +637,7 @@ export default {
     this._errCode = null;
     this._stopPulse();
     this.setData({
-      status: 'Cleared - SCAN or DEMO to scan again',
+      status: 'Cleared - swipe to SCAN or DEMO, Enter scans again',
       lastEvent: 'EVT: buckets + result cleared'
     });
     this._recompute();
@@ -968,13 +973,12 @@ export default {
     // permanent honesty line + version, on the drawing itself
     this._txt(ctx, 'COARSE: loudest while you turned', 14, H - 6,
       '9px monospace', C_DIM);
-    this._txt(ctx, 'v1.2.2', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
+    this._txt(ctx, 'v1.2.3', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
   },
 
   // ---------- speech ----------
 
   speakTap() {
-    this._setFocus(3);
     try {
       if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
         this._fail(ERR.RUNTIME, 'speechSynthesis n/a on this host');
@@ -983,7 +987,7 @@ export default {
       var s = this._lastSpeak;
       var text;
       if (!s) {
-        text = '还没有扫描结果。先点扫描，慢慢转一圈。';
+        text = '还没有扫描结果。先扫描，慢慢转一圈。';
       } else if (s.ahead) {
         text = '刚才最响的声音就在你正前方。';
       } else {
@@ -1006,11 +1010,11 @@ export default {
     </view>
     <canvas id="rippleCv" width="460" height="238" class="cv"></canvas>
     <view class="actions">
-      <button class="{{cls0}}" bindtap="scanTap">SCAN</button>
-      <button class="{{cls1}}" bindtap="stopTap">STOP</button>
-      <button class="{{cls2}}" bindtap="demoTap">DEMO</button>
-      <button class="{{cls3}}" bindtap="speakTap">SPEAK</button>
-      <button class="{{cls4}}" bindtap="clearTap">CLEAR</button>
+      <view class="{{cls0}}">SCAN</view>
+      <view class="{{cls1}}">STOP</view>
+      <view class="{{cls2}}">DEMO</view>
+      <view class="{{cls3}}">SPEAK</view>
+      <view class="{{cls4}}">CLEAR</view>
     </view>
     <text class="foot">{{lastEvent}}</text>
   </view>
