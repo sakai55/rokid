@@ -66,6 +66,9 @@ export default {
   // 真机 keydown+keyup 成对到达。双监听 + 去重：keydown 处理并记账，
   // 配对的 keyup 吞掉；无配对 keydown 的 keyup（模拟器）照常处理。
   _keyEvent(event, phase) {
+    // 防宿主默认返回：keyup Backspace 的宿主 navigateBack 会与页面返回叠加退两层
+    // （选门态应只取消选门）。必须在去重 return 之前调用，配对 keyup 被吞时也要防。
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
     var _c = (event && event.code) || (event && event.key) || '';
     if (phase === 'down') { this._downSeen = this._downSeen || {}; this._downSeen[_c] = true; }
     else if (this._downSeen && this._downSeen[_c]) { delete this._downSeen[_c]; return; }
