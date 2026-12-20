@@ -244,7 +244,10 @@ export default {
   backTap() { L.back(this); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
   onKeyDown(event) { this._handleKey(event, 'down'); },
-  onKeyUp(event) { this._handleKey(event, 'up'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._handleKey(event, 'up');
+  },
   _handleKey(event, phase) {
     var key = L.keyGate(this, event, phase);
     if (!key) { if (event && event.preventDefault) event.preventDefault(); return; }
@@ -260,7 +263,7 @@ export default {
   <view class="page">
     <canvas id="grillCv" width="480" height="352" class="cv"></canvas>
     <view class="btnrow">
-      <button class="btn main" bindtap="primaryTap">뒤집기 확인</button><button class="btn" bindtap="earlyTap">일찍 뒤집기</button><button class="btn" bindtap="addTap">점 추가</button><button class="btn" bindtap="flipTap">빼기·레싱</button><button class="btn" bindtap="backTap">돌아가기</button>
+      <view class="btn main">뒤집기 확인</view><view class="btn">일찍 뒤집기</view><view class="btn">점 추가</view><view class="btn">빼기·레싱</view><view class="btn">돌아가기</view>
     </view>
   </view>
 </page>
@@ -269,7 +272,7 @@ export default {
 .page{width:480px;height:352px;background-color:#000000;position:relative;box-sizing:border-box;}
 .cv{position:absolute;left:0;top:0;width:480px;height:352px;background-color:#000000;}
 .btnrow{position:absolute;left:14px;top:304px;width:452px;display:flex;flex-direction:row;}
-.btn{flex:1;margin-right:6px;background-color:rgba(13,51,23,0.88);color:#7dff9e;border:1px solid rgba(64,255,94,0.55);border-radius:14px;font-size:12px;padding:6px 0;text-align:center;}
+.btn{display:block;flex:1;margin-right:6px;background-color:rgba(13,51,23,0.88);color:#7dff9e;border:1px solid rgba(64,255,94,0.55);border-radius:14px;font-size:12px;padding:6px 0;text-align:center;}
 .btnrow .btn:last-child{margin-right:0;}
 .btn.main{background-color:rgba(29,107,51,0.92);font-weight:bold;border-color:#40ff5e;}
 </style>

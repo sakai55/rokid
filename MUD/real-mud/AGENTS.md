@@ -1,6 +1,6 @@
 # 真境漫游 RealMUD — Design Contract
 
-v1.0.1 单机最小闭环（v1.0.1 修返回退两层：8 页按键先 preventDefault 防宿主默认 navigateBack）（Spatial Joy 2026 五件之一，策划案已提交审核中）。第一人称现实 MUD：拍照把真实场景写成字界房间，出口按头部朝向 cardinal 方向 + GPS 锚点连接，五动词看/走/摆/动/说推进，本地存档跨会话。单机先行、多人后置，未真机验证。
+v1.0.2 单机最小闭环（v1.0.2 修滑动间歇误执行 + 选门态双击返回退首页：8 页动作项改非交互 view、执行只认 Enter/点头，选门取消后 900ms 内第二记 Backspace 吞掉只退一层；v1.0.1 修返回退两层：8 页按键先 preventDefault 防宿主默认 navigateBack）（Spatial Joy 2026 五件之一，策划案已提交审核中）。第一人称现实 MUD：拍照把真实场景写成字界房间，出口按头部朝向 cardinal 方向 + GPS 锚点连接，五动词看/走/摆/动/说推进，本地存档跨会话。单机先行、多人后置，未真机验证。
 
 ## Design contract
 
@@ -8,7 +8,7 @@ v1.0.1 单机最小闭环（v1.0.1 修返回退两层：8 页按键先 preventDe
 - 分层：`world.js` 纯逻辑核心 + 存档（wx 存储 + localStorage 镜像、校验和、版本），`judge.js` 判定管线（拍照→arrayBuffer+分块 btoa→LanguageModel promptStreaming 轮询→JSON schema 校验），`sense.js` 朝向/定位，`draw.js` 绘制语言，`err.js` 裸码单点定义。规则归代码、叙事归 LLM；照片与 data URL 永不落盘。
 - 世界观：字界/物灵/蚀影/补字。P1 基调（温暖补字）/P2 货币名（界尘）/P3 五维名（洞察/脚力/巧手/身法/亲和）未拍板，用工作名默认，README 注明待定。
 - 任务只指向玩家自建房间与实体；物灵只从物生；无锚点房不接方位指引；定位/朝向失败不挡建房并如实标注（方向手动指定记 dirSource）。
-- 输入：滑动选、单击/点头执行、双击返回、转头选门。**模拟器实测**：滑动只送 keyup 不送 keydown、bindtap 不触发、Enter 通、无点头/朝向——8 页 keydown+keyup 双监听去重（真机成对只处理一次），模拟器 DEMO 闭环走通；bindtap 仅 preview 辅助。
+- 输入：滑动选、单击/点头执行、双击返回、转头选门。**模拟器实测**：滑动只送 keyup 不送 keydown、Enter 通、无点头/朝向——8 页 keydown+keyup 双监听去重（真机成对只处理一次），模拟器 DEMO 闭环走通；动作项为非交互 view（宿主无可聚焦按钮可默认激活，滑动/返回不误执行），执行只认 Enter/点头；房间页选门取消后 900ms 内第二记 Backspace 吞掉，双击只退一层。
 - 存档：探针存储站模拟器全过（双后端 500KB、2400B 房间块无损）；preview 存储随会话重置（截图 19 如实记录），真机跨会话与配额待真机一轮。
 - Studio 导入后须把同名 Draft 改名为 RealMUD 再打包（README 提审节已注明）。
 
