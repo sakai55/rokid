@@ -135,7 +135,7 @@ v1.2.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 | 镜腿触控板手势 | 键 | 动作 |
 |---|---|---|
 | 单指滑动 | ArrowDown / ArrowUp | 焦点在 SCAN / STOP / DEMO / SPEAK / CLEAR 间移动（环绕，高亮显示） |
-| 单指单击 | Enter / GlobalHook | 执行当前焦点项（默认焦点 SCAN；焦点环稳定，动作处理函数从不自动跳焦点——停止扫描/DEMO 先滑动到 STOP 再单击，结果出来后滑动到 SPEAK 再单击朗读，点头亦可） |
+| 单指单击 | Enter | 执行当前焦点项（默认焦点 SCAN；焦点环稳定，动作处理函数从不自动跳焦点——停止扫描/DEMO 先滑动到 STOP 再单击，结果出来后滑动到 SPEAK 再单击朗读，点头亦可） |
 | 双指双击 | Backspace | 返回（宿主处理关闭） |
 | 头部稳定点头 | —（head gesture nod） | 有结果时朗读结果（SPEAK） |
 
@@ -143,8 +143,16 @@ SCAN / STOP / DEMO / SPEAK / CLEAR 是非交互的动作标签
 （`<view>`，只画焦点环与文字），不是宿主可聚焦的按钮：
 执行只认 Enter（朗读另认头部稳定点头），滑动永远只移焦点。
 
-**Simulator 按键事实（实测，v1.2.1 起、v1.2.3 补完）**：
-Studio Simulator 里滑动只送 `keyup`、不送 `keydown`；
+**Simulator 按键事实（key-probe 实测，2026-12-20 定案）**：
+宿主每个镜腿手势前先送一对 `GlobalHook` keydown/keyup——
+滑动 = GlobalHook 对 + Arrow 对，单击 = GlobalHook 对 +
+Enter 对，双击 = GlobalHook 对 + Backspace 对。v1.2.4 起
+`GlobalHook` 显式忽略（不执行、不记账），未知 code 一律
+忽略，执行只认 Enter 单击/头部稳定点头。此前 GlobalHook
+被归一化为 Enter，滑动会先执行当前焦点（如 SCAN 被 E7001
+拒绝）再移焦点，只是被拒绝态掩盖；v1.2.3 的 button 宿主
+激活解释已被 key-probe 原文证伪（标签改 view 与焦点稳定
+保留，无害）。以下为此前各版的实测记录：
 Enter 可用；无朝向时执行 SCAN 立即如实报 E7001（预期行为，
 不是故障；只有退出 DEMO 后传感器重启的 1.5 秒窗口内 SCAN
 才等首个朝向读数）。修复前按键只听 keydown，DEMO 在
@@ -226,11 +234,11 @@ RIGHT-BACK 142° 结果；预览定时器在录制下被拖慢，录后
 | 项目 | 值 |
 |---|---|
 | Agent Name（Studio） | Sound Compass（13 字符；Studio 同名 Draft 导入后须改名为 Sound Compass，改名后再打包/提审） |
-| Version（Build） | 1.2.3（待导入后回填） |
+| Version（Build） | 1.2.4（待导入后回填） |
 | App Category | 待导入后回填 |
 | Intent Description | 拟填：Find which direction a sound came from by turning your head（导入后回填确认） |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 29.08 KB（本地打包 `aix/sound-compass.aix`，v1.2.3） |
+| AIX Package Size | 29.70 KB（本地打包 `aix/sound-compass.aix`，v1.2.4） |
 | 状态 | 本地完成，待导入 Studio |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
@@ -329,6 +337,20 @@ Tap **SCAN** and turn slowly in a full circle: for up to 20 seconds I bucket the
 - 状态：齐（4 张图 + 1 个视频 = 5 个，含 ≥1 图 ≥1 视频；Feature Description 434 字符、Opening Message 496 字符，均 ≤500）
 
 ### Change Log
+
+#### Build 1.2.4
+
+**Features added**
+
+- None.
+
+**Improvements**
+
+- None.
+
+**Fixes**
+
+- Swipe no longer executes the focused action first: key-probe measured in the Studio Simulator (2026-12-20) that every Temple gesture is prefixed with a GlobalHook keydown/keyup pair (swipe = GlobalHook pair + Arrow pair, tap = GlobalHook pair + Enter pair). This agent normalised GlobalHook to Enter, so a swipe fired the focused action (e.g. SCAN, refused with E7001) before moving focus - masked by the refusal state; the v1.2.3 button-activation explanation is superseded by the key-probe record. GlobalHook is now explicitly ignored (never executed, never ledgered), unknown codes are ignored, and execution is Enter / steady nod only. Swipe only moves focus, tap executes exactly once, DEMO is reachable and STOP exits it.
 
 #### Build 1.2.3
 

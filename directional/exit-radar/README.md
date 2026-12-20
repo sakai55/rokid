@@ -134,7 +134,7 @@ DEMO），不伪造真机数据。15 秒全流程视频（脚本驱动走查，�
 按相对角旋转并报 TURN 度数 / EXIT AHEAD。下方六个出口槽位
 随登记逐个点亮（不是列表）。无朝向时扇区消失、环变虚线并
 显示 E7001 SRC NONE，不画假方向。当前模式按钮（MARK/GUIDE）
-高亮，实心绿按钮是当前手势焦点，画布右下角钉版本号 v1.2.0。
+高亮，实心绿按钮是当前手势焦点，画布右下角钉版本号 v1.2.1。
 
 ## 手势映射
 
@@ -152,13 +152,16 @@ DEMO），不伪造真机数据。15 秒全流程视频（脚本驱动走查，�
   自动朗读播报
 - 按钮点按（bindtap）：与焦点执行等价，点哪个焦点跟到哪个
 
-**模拟器说明（实测）**：Studio Simulator 滑动只送 `keyup`
-不送 `keydown`、`bindtap` 不触发、Enter 通、无朝向时 E7001
-属预期。本页 keydown 与 keyup 同时监听并做配对去重——真机
-的 keydown+keyup 配对只执行一次（keyup 被识别为配对而忽略，
-长按自动重复也被压掉），模拟器的孤立 keyup 则被正常执行，
-所以模拟器里滑动移焦点能走到 DEMO、Enter 执行，真机不双触发、
-不回归。
+**模拟器说明（key-probe 实测，2026-12-20）**：宿主每个镜腿
+手势前先送一对 `GlobalHook` keydown/keyup——滑动 =
+GlobalHook 对 + Arrow 对，单击 = GlobalHook 对 + Enter 对，
+双击 = GlobalHook 对 + Backspace 对；无朝向时 E7001 属预期。
+v1.2.1 起 `GlobalHook` 显式忽略（不执行、不记账），未知
+code 一律忽略，执行只认 Enter 单击/点头——此前 GlobalHook
+与 Enter 等同，滑动会先执行当前焦点（如 MARK 被 E7001 拒绝）
+再移焦点，只是被拒绝态掩盖。本页 keydown 与 keyup 同时监听
+并做配对去重，一次手势只动作一次，滑动移焦点能走到 DEMO、
+Enter 执行，真机不双触发。
 
 ## 错误码
 
@@ -213,11 +216,11 @@ GUIDE + DEMO 135°（TURN 35°）→ SPEAK → CLEAR 空状态，共 10 张；
 | 项目 | 值 |
 |---|---|
 | Agent Name（Studio） | Exit Radar（导入后是同名 Draft「sakai55/rokid」，须改名为 Exit Radar，≤20 字符；待回填确认） |
-| Version（Build） | 1.2.0（待导入后回填 Build 号） |
+| Version（Build） | 1.2.1（待导入后回填 Build 号） |
 | App Category | 待导入后回填（建议选工具/实用类，以 Studio 实际类目为准） |
 | Intent Description | Register exit signs by head heading on arrival; GUIDE points to the nearest registered exit.（待回填确认） |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 约 25.1 KB（本地打包 `aix/exit-radar.aix` v1.2.0） |
+| AIX Package Size | 25.70 KB（本地打包 `aix/exit-radar.aix` v1.2.1） |
 | 状态 | 本地完成到可提审（提审资料齐，见下），待 GO 真机测试后导入 Studio 提审 |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
@@ -299,6 +302,20 @@ On arrival, turn around slowly. Look at an **exit sign**, pick a **LABEL** and t
 - 状态：齐（4 图 + 1 视频 = 5 个，本地预览素材；真机录屏待真机轮后可替换）
 
 ### Change Log
+
+#### Build 1.2.1
+
+**Features added**
+
+- None.
+
+**Improvements**
+
+- None.
+
+**Fixes**
+
+- Swipe no longer executes the focused button first: key-probe measured in the Studio Simulator (2026-12-20) that every Temple gesture is prefixed with a GlobalHook keydown/keyup pair (swipe = GlobalHook pair + Arrow pair, tap = GlobalHook pair + Enter pair). This agent treated GlobalHook as Enter, so a swipe fired the focused action (e.g. MARK, refused with E7001) before moving focus - masked by the refusal state. GlobalHook is now explicitly ignored (never executed, never ledgered), unknown codes are ignored, and execution is Enter / nod only. Swipe only moves focus, tap executes exactly once, DEMO is reachable and CLEAR exits it.
 
 #### Build 1.2.0
 
