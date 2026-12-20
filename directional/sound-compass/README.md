@@ -216,11 +216,11 @@ RIGHT-BACK 142° 结果；预览定时器在录制下被拖慢，录后
 | 项目 | 值 |
 |---|---|
 | Agent Name（Studio） | Sound Compass（13 字符；Studio 同名 Draft 导入后须改名为 Sound Compass，改名后再打包/提审） |
-| Version（Build） | 1.2.1（待导入后回填） |
+| Version（Build） | 1.2.2（待导入后回填） |
 | App Category | 待导入后回填 |
 | Intent Description | 拟填：Find which direction a sound came from by turning your head（导入后回填确认） |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 约 27.7 KB（本地打包 `aix/sound-compass.aix`，v1.2.1） |
+| AIX Package Size | 约 27.7 KB（本地打包 `aix/sound-compass.aix`，v1.2.2） |
 | 状态 | 本地完成，待导入 Studio |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
@@ -319,6 +319,20 @@ Tap **SCAN** and turn slowly in a full circle: for up to 20 seconds I bucket the
 - 状态：齐（4 张图 + 1 个视频 = 5 个，含 ≥1 图 ≥1 视频；Feature Description 434 字符、Opening Message 496 字符，均 ≤500）
 
 ### Change Log
+
+#### Build 1.2.2
+
+**Features added**
+
+- None.
+
+**Improvements**
+
+- None.
+
+**Fixes**
+
+- First SCAN after DEMO no longer refuses with E7001 while the restarted heading sensor's first reading is still on its way: SCAN now waits briefly for the heading before refusing, and the E7001 banner clears itself when the heading returns. The E3010 microphone-mode fallback note is kept in the scan-started event line instead of being overwritten by it.
 
 #### Build 1.2.1
 
