@@ -16,7 +16,7 @@ https://github.com/sakai55/rokid/tree/agent-sound-compass
 的方向在你右后方」，你转回去找。
 
 ## 预览截图
-![方位波纹图（策划案绘制图）：这台 Agent 的全部想法在一张图里——朝向是地址，响度按地址归档](../screenshots/sound-compass/proposal-ripple-cover.png)
+![方位波纹图（策划案绘制图）：这台 Agent 的全部想法在一张图里——朝向是地址，响度按地址归档](../../screenshots/sound-compass/proposal-ripple-cover.png)
 
 ## 为什么做它 — 听觉先丢掉的，是方向
 
@@ -41,13 +41,13 @@ v1.2.0 界面是一张 canvas 绘制的**方位波纹图**（与策划案解说�
 以下四张为本地预览渲染（预览主机无麦克风/朝向传感器，扫描
 过程与结果走 DEMO 合成路径、如实标注，不伪造真机数据）：
 
-![首页待机态（方位波纹图主视觉、朝向 SRC NONE 如实标注、常驻 COARSE 说明行）](../screenshots/sound-compass/preview-sound-compass-index.png)
+![首页待机态（方位波纹图主视觉、朝向 SRC NONE 如实标注、常驻 COARSE 说明行）](../../screenshots/sound-compass/preview-sound-compass-index.png)
 
-![错误态（预览主机无朝向传感器点 SCAN，如实拒绝并大字显示裸码 E7001，不编造方向）](../screenshots/sound-compass/preview-sound-compass-error.png)
+![错误态（预览主机无朝向传感器点 SCAN，如实拒绝并大字显示裸码 E7001，不编造方向）](../../screenshots/sound-compass/preview-sound-compass-error.png)
 
-![DEMO 扫描中（扫描扇区随合成朝向转到 210°，已扫方位的响度波纹在环上累积，峰值簇在右下，44/72 桶）](../screenshots/sound-compass/preview-sound-compass-scanning.png)
+![DEMO 扫描中（扫描扇区随合成朝向转到 210°，已扫方位的响度波纹在环上累积，峰值簇在右下，44/72 桶）](../../screenshots/sound-compass/preview-sound-compass-scanning.png)
 
-![DEMO 结果态（72/72 桶，峰值 142° 定格为波纹声源 + 指向箭头 + 转回弧，右侧 RIGHT-BACK 142° — turn around right 与 TOP3 电平条）](../screenshots/sound-compass/preview-sound-compass-result.png)
+![DEMO 结果态（72/72 桶，峰值 142° 定格为波纹声源 + 指向箭头 + 转回弧，右侧 RIGHT-BACK 142° — turn around right 与 TOP3 电平条）](../../screenshots/sound-compass/preview-sound-compass-result.png)
 
 ## 解决的问题
 
@@ -216,11 +216,11 @@ RIGHT-BACK 142° 结果；预览定时器在录制下被拖慢，录后
 | 项目 | 值 |
 |---|---|
 | Agent Name（Studio） | Sound Compass（13 字符；Studio 同名 Draft 导入后须改名为 Sound Compass，改名后再打包/提审） |
-| Version（Build） | 1.2.1（待导入后回填） |
+| Version（Build） | 1.2.2（待导入后回填） |
 | App Category | 待导入后回填 |
 | Intent Description | 拟填：Find which direction a sound came from by turning your head（导入后回填确认） |
 | Agent ID | 待导入后回填 |
-| AIX Package Size | 约 27.7 KB（本地打包 `aix/sound-compass.aix`，v1.2.1） |
+| AIX Package Size | 约 27.7 KB（本地打包 `aix/sound-compass.aix`，v1.2.2） |
 | 状态 | 本地完成，待导入 Studio |
 | Studio | aiui-global.rokid.com（en-US） |
 | 下发方式 | 云端下发 → Hi Rokid（海外版）更新眼镜资源包 |
@@ -319,6 +319,20 @@ Tap **SCAN** and turn slowly in a full circle: for up to 20 seconds I bucket the
 - 状态：齐（4 张图 + 1 个视频 = 5 个，含 ≥1 图 ≥1 视频；Feature Description 434 字符、Opening Message 496 字符，均 ≤500）
 
 ### Change Log
+
+#### Build 1.2.2
+
+**Features added**
+
+- None.
+
+**Improvements**
+
+- None.
+
+**Fixes**
+
+- First SCAN after DEMO no longer refuses with E7001 while the restarted heading sensor's first reading is still on its way: SCAN now waits briefly for the heading before refusing, and the E7001 banner clears itself when the heading returns. The E3010 microphone-mode fallback note is kept in the scan-started event line instead of being overwritten by it.
 
 #### Build 1.2.1
 

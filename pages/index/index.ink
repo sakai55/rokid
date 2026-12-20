@@ -8,7 +8,7 @@
 <script setup>
 import wx from 'wx';
 
-// Sound Compass v1.2.1 — azimuth ripple map UI.
+// Sound Compass v1.2.2 — azimuth ripple map UI.
 // v1.2.1: keys act on keydown AND on an unpaired keyup (Studio
 // Simulator swipe sends keyup only, bindtap never fires there),
 // with paired keydown+keyup de-duplicated so a real-device tap or
@@ -216,7 +216,7 @@ export default {
     this._errCode = code;
     try {
       wx.setStorageSync('sound-compass:lastError', {
-        code: code, slug: 'sound-compass', version: '1.2.1',
+        code: code, slug: 'sound-compass', version: '1.2.2',
         orig: String(detail || '').slice(0, 60)
       });
     } catch (e) { /* error handling must never create a new error */ }
@@ -287,6 +287,16 @@ export default {
     var changed = this._heading === null || Math.abs(deg - this._heading) >= 1;
     this._heading = deg;
     this._headingSrc = 'SENSOR';
+    if (this._errCode === ERR.HEADING && !this._scanning) {
+      // Heading is back (e.g. first reading after leaving DEMO): the
+      // E7001 refusal banner must not outlive the missing sensor.
+      this._errCode = null;
+      this.setData({
+        status: this._peak ? 'SCAN DONE - turn back to the loudest direction'
+          : 'Tap SCAN, turn slowly in a circle',
+        lastEvent: 'EVT: heading back - SCAN ready'
+      });
+    }
     if (changed && !this._scanning) this._recompute();
   },
 
@@ -368,6 +378,16 @@ export default {
     if (this.data.busy) return;
     this._setFocus(0);
     this._exitDemo(); // a real scan never runs on a synthetic heading
+    // Leaving DEMO restarts the sensor; its first reading lands a beat
+    // later. Wait briefly for it so the first SCAN after DEMO is not
+    // refused on a heading that is already on its way back.
+    if (this._heading === null) {
+      this.setData({ busy: true, status: 'SCAN: waiting for heading...' });
+      for (var _w = 0; _w < 15 && this._heading === null; _w++) {
+        await new Promise(function (r) { setTimeout(r, 100); });
+      }
+      this.setData({ busy: false });
+    }
     // Honest refusal: a turn-scan is meaningless without a heading.
     if (!this._demo && (this._heading === null || this._headingSrc === 'NONE')) {
       this._fail(ERR.HEADING, 'SCAN refused - turn-scan requires the orientation sensor');
@@ -385,6 +405,7 @@ export default {
     this.setData({ busy: true, status: 'SCAN: opening mic (omnidirectional)...' });
     var stream = null;
     var actx = null;
+    var micNote = '';
     try {
       try {
         stream = await this._withTimeout(navigator.mediaDevices.getUserMedia({
@@ -395,7 +416,7 @@ export default {
         // the default microphone and say so, do not fake the mode.
         if (!eMode || eMode.name !== 'OverconstrainedError') throw eMode;
         stream = await this._withTimeout(navigator.mediaDevices.getUserMedia({ audio: true }), 9000, 'mic');
-        this.setData({ lastEvent: 'EVT: ' + ERR.MIC_FALLBACK + ' omnidirectional n/a - default mic used' });
+        micNote = ERR.MIC_FALLBACK + ' omnidirectional n/a - default mic used - ';
       }
       this._stream = stream;
       actx = new AudioContext();
@@ -420,7 +441,7 @@ export default {
       this.setData({
         busy: false,
         status: 'SCANNING: turn slowly, full circle',
-        lastEvent: 'EVT: scan started - keep turning slowly'
+        lastEvent: 'EVT: ' + micNote + 'scan started - keep turning slowly'
       });
       this._recompute();
     } catch (e) {
@@ -947,7 +968,7 @@ export default {
     // permanent honesty line + version, on the drawing itself
     this._txt(ctx, 'COARSE: loudest while you turned', 14, H - 6,
       '9px monospace', C_DIM);
-    this._txt(ctx, 'v1.2.1', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
+    this._txt(ctx, 'v1.2.2', W - 10, H - 6, '9px monospace', C_FAINT, 'right');
   },
 
   // ---------- speech ----------
