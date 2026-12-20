@@ -5,7 +5,7 @@ import wx from 'wx';
 
 export var KEY = 'samgyeopFineV1';
 export var SLUG = 'samgyeop-fine';
-export var VERSION = '1.0.0';
+export var VERSION = '1.1.0';
 
 // 고기 7종: 면당 기준 초(보통 두께, 완숙), 모두 굽는 면 수, 레싱 기준 초.
 export var MEATS = [
@@ -88,10 +88,57 @@ export function back(page) {
   try { wx.navigateBack(); } catch (e) { fail(page, 'E8001', 'back'); }
 }
 
+// Temple touchpad keys arrive as event.code on device; preview sends
+// event.key. Accept both, code first.
+export function keyOf(event) {
+  if (!event) return '';
+  return event.code || event.key || '';
+}
+
+// Simulator swipe sends only keyup (code=ArrowDown), no keydown, and
+// bindtap does not fire there; temple tap Enter works. Pages therefore
+// handle keydown AND keyup through this gate: the same key within
+// 300 ms is processed once, so a real device sending both events for
+// one press does not double-trigger. GlobalHook is normalised to
+// Enter so the two spellings of one tap also dedupe.
+export function keyGate(page, event) {
+  var key = keyOf(event);
+  if (key === 'GlobalHook') key = 'Enter';
+  if (!key) return '';
+  var now = Date.now();
+  if (page._lastKey === key && now - (page._lastKeyAt || 0) < 300) return '';
+  page._lastKey = key;
+  page._lastKeyAt = now;
+  return key;
+}
+
+// Flip/rest alerts belong to the agent, not to one page: whichever page
+// is in front when a side finishes speaks the call. Hidden pages stop
+// their timer (onHide), so exactly one page speaks.
+export function speakEvents(page, evs) {
+  for (var i = 0; i < evs.length; i++) {
+    var p = evs[i].piece, m = meatById(p.meat);
+    if (evs[i].type === 'flipdue') speak(page, p.pid + '번 ' + m.name + ' 뒤집으세요.');
+    else speak(page, p.pid + '번 ' + m.name + ' 레싱 끝났습니다. 빼세요.');
+  }
+}
+export function startAlerts(page, cb) {
+  stopAlerts(page);
+  page._alertTimer = setInterval(function () {
+    var st = load(page);
+    var evs = syncPieces(st, Date.now());
+    if (evs.length) { speakEvents(page, evs); save(page, st); }
+    if (cb) cb(evs);
+  }, 500);
+}
+export function stopAlerts(page) {
+  if (page._alertTimer) { clearInterval(page._alertTimer); page._alertTimer = null; }
+}
+
 // 머리 방향 센서: 왼쪽/오른쪽 구역에 닿으면 콜백, 가운데로 돌아오면 다시 무장.
 export function attachYaw(page) {
   try {
-    if (typeof AbsoluteOrientationSensor === 'undefined') { page._sensorOk = false; return; }
+    if (typeof AbsoluteOrientationSensor === 'undefined') { page._sensorOk = false; fail(page, 'E7001', 'sensor unavailable'); return; }
     var s = new AbsoluteOrientationSensor({ frequency: 30 });
     page._armed = true;
     s.addEventListener('reading', function () {
@@ -347,4 +394,64 @@ export function sidePips(ctx, cx, cy, sides, doneSides) {
     if (i < doneSides) { ctx.fillStyle = C_HI; ctx.fill(); }
     else { ctx.strokeStyle = C_DIM; ctx.lineWidth = 1.2; ctx.stroke(); }
   }
+}
+
+// ---- 전 화면 그림의 공통 주석 ----
+// 제목·상태·정보·이벤트는 상자가 아니라 그림 위에 직접 쓴다.
+// 버튼 줄(y 304..)만 오버레이로 남는다.
+export function chrome(ctx, title, status, info, evt) {
+  ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 480, 352);
+  // 제목 옆 삼겹살 줄무늬 표식
+  ctx.strokeStyle = C_HI; ctx.lineWidth = 2.2;
+  for (var i = 0; i < 3; i++) {
+    var yy = 14 + i * 7;
+    ctx.beginPath();
+    ctx.moveTo(14, yy);
+    ctx.quadraticCurveTo(24, yy - 3, 34, yy);
+    ctx.quadraticCurveTo(44, yy + 3, 54, yy);
+    ctx.stroke();
+  }
+  ctx.fillStyle = C_HI; ctx.font = 'bold 17px sans-serif';
+  ctx.fillText(title, 64, 27);
+  ctx.fillStyle = 'rgba(125,255,158,0.78)'; ctx.font = '11px sans-serif';
+  ctx.fillText(status || '', 16, 47);
+  if (info) textC(ctx, info, 252, 293, '12px sans-serif', C_MD);
+  ctx.fillStyle = 'rgba(64,255,94,0.55)'; ctx.font = '8px monospace';
+  ctx.fillText(evt || '', 14, 348);
+  ctx.fillText('v' + VERSION, 436, 348);
+}
+
+// 시선 원뿔: 왼쪽 아래 눈 점에서 대상까지. 아이콘과 같은 시각 언어.
+// strong이면 화살촉까지 그려 「지금 이것」을 가리킨다.
+export function sightCone(ctx, tx, ty, r, strong, arrow) {
+  var ex = 26, ey = 284;
+  var dx = tx - ex, dy = ty - ey;
+  var d = Math.sqrt(dx * dx + dy * dy) || 1;
+  var ux = dx / d, uy = dy / d;
+  var px = -uy, py = ux;
+  var spread = Math.min(r * 0.62, d * 0.24);
+  var gx = tx - ux * r * 0.45, gy = ty - uy * r * 0.45;
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  ctx.lineTo(gx + px * spread, gy + py * spread);
+  ctx.lineTo(gx - px * spread, gy - py * spread);
+  ctx.closePath();
+  ctx.fillStyle = strong ? 'rgba(64,255,94,0.13)' : 'rgba(64,255,94,0.06)';
+  ctx.fill();
+  ctx.strokeStyle = strong ? C_HI : C_DIM; ctx.lineWidth = strong ? 2 : 1.2;
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(gx + px * spread, gy + py * spread); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(gx - px * spread, gy - py * spread); ctx.stroke();
+  if (strong && arrow !== false) {
+    var ax = tx - ux * (r + 4), ay = ty - uy * (r + 4);
+    ctx.fillStyle = C_HI;
+    ctx.beginPath();
+    ctx.moveTo(ax + ux * 10, ay + uy * 10);
+    ctx.lineTo(ax + px * 6, ay + py * 6);
+    ctx.lineTo(ax - px * 6, ay - py * 6);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+  ctx.fillStyle = C_HI; ctx.fill();
+  ctx.beginPath(); ctx.arc(ex, ey, 10, 0, Math.PI * 2);
+  ctx.strokeStyle = C_DIM; ctx.lineWidth = 1.2; ctx.stroke();
 }
