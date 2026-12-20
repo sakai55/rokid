@@ -1,6 +1,6 @@
 # 真境漫游 RealMUD — Design Contract
 
-v1.0.2 单机最小闭环（v1.0.2 修滑动间歇误执行 + 选门态双击返回退首页：8 页动作项改非交互 view、执行只认 Enter/点头，选门取消后 900ms 内第二记 Backspace 吞掉只退一层；v1.0.1 修返回退两层：8 页按键先 preventDefault 防宿主默认 navigateBack）（Spatial Joy 2026 五件之一，策划案已提交审核中）。第一人称现实 MUD：拍照把真实场景写成字界房间，出口按头部朝向 cardinal 方向 + GPS 锚点连接，五动词看/走/摆/动/说推进，本地存档跨会话。单机先行、多人后置，未真机验证。
+v1.0.3 单机最小闭环（v1.0.3 key-probe 定案：每手势前宿主送 GlobalHook 对，8 页显式忽略 GlobalHook 不记账、未知 code 一律忽略，滑动只移焦点；v1.0.2 8 页动作项改非交互 view，选门取消后 900ms 内第二记 Backspace 吞掉只退一层；v1.0.1 修返回退两层：8 页按键先 preventDefault 防宿主默认 navigateBack）（Spatial Joy 2026 五件之一，策划案已提交审核中）。第一人称现实 MUD：拍照把真实场景写成字界房间，出口按头部朝向 cardinal 方向 + GPS 锚点连接，五动词看/走/摆/动/说推进，本地存档跨会话。单机先行、多人后置，未真机验证。
 
 ## Design contract
 

@@ -62,8 +62,9 @@ export default {
   },
   onKeyDown(event) { this._keyEvent(event, 'down'); },
   onKeyUp(event) { this._keyEvent(event, 'up'); },
-  // Simulator 只送 keyup 不送 keydown、Enter 通、无点头/朝向；动作项为非交互 view，
-  // 宿主无可聚焦按钮可默认激活，滑动/返回不会误执行主动作，执行只认 Enter/点头。
+  // key-probe Studio 原文（2026-12-20）：每手势前宿主先送 GlobalHook 对——
+  // 滑动=GlobalHook 对+Arrow 对，单击=GlobalHook 对+Enter 对，双击=GlobalHook 对+Backspace 对。
+  // GlobalHook 是宿主前缀不是确认，显式忽略（不记账）；未知 code 一律忽略，执行只认 Enter/点头。
   // 真机 keydown+keyup 成对到达。双监听 + 去重：keydown 处理并记账，
   // 配对的 keyup 吞掉；无配对 keydown 的 keyup（模拟器）照常处理。
   _keyEvent(event, phase) {
@@ -71,12 +72,14 @@ export default {
     // （选门态应只取消选门）。必须在去重 return 之前调用，配对 keyup 被吞时也要防。
     if (event && typeof event.preventDefault === 'function') event.preventDefault();
     var _c = (event && event.code) || (event && event.key) || '';
+    if (_c === 'GlobalHook') return;
+    if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(_c) < 0) return;
     if (phase === 'down') { this._downSeen = this._downSeen || {}; this._downSeen[_c] = true; }
     else if (this._downSeen && this._downSeen[_c]) { delete this._downSeen[_c]; return; }
     var code = (event && event.code) || (event && event.key) || '';
     if (code === 'ArrowDown') this._move(1);
     else if (code === 'ArrowUp') this._move(-1);
-    else if (code === 'Enter' || code === 'GlobalHook') this.doAct();
+    else if (code === 'Enter') this.doAct();
     else if (code === 'Backspace') {
       // 双击返回是一次手势、宿主送两记 Backspace：选门态第一记只取消选门并记时刻，
       // 900ms 内第二记吞掉（只退一层，停房间层，不走门不退首页）；超时后正常返回。
