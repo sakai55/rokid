@@ -10,7 +10,7 @@ import wx from 'wx';
 import * as L from '../../lib.js';
 
 // CC16 say-by-looking - index 选场景（视线扇区：六个场景各一片扇区，焦点环末尾加「看记录」扇区）
-// 焦点环共 7 项：0-5 场景，6 = 看记录（v1.2.2：记录页不再只能靠 bindtap 进入，
+// 焦点环共 7 项：0-5 场景，6 = 看记录（v1.2.2：记录页不再只能靠屏上按钮进入，
 // 滑动可达、Enter/点头进入；场景选中持久化只存 0-5，焦点停在记录项不覆盖上次场景）。
 var SCENES = ['买药', '问路', '点餐', '买票', '找厕所', '求助'];
 var ROWY = [18, 46, 74, 102, 130, 158, 186];
@@ -76,9 +76,14 @@ export default {
   primaryTap() { if (this._idx === REC) this.sub1Tap(); else this.sub0Tap(); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
   onKeyDown(event) { this._key(event, 'down'); },
-  onKeyUp(event) { this._key(event, 'up'); },
-  // Simulator 滑动只送 keyup、bindtap 不触发；真机 down+up 成对。双监听 + lib.keyOnce 去重（见 lib.js）。
-  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this.primaryTap(); return; } if (key === 'ArrowUp') { this.prevTap(); return; } if (key === 'ArrowDown') { this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
+  },
+  // Simulator 滑动只送 keyup；真机 down+up 成对。双监听 + lib.keyOnce 去重（见 lib.js）。
+  // v1.2.4：屏上标签为非交互 view（无可聚焦按钮），滑动只移扇区/句子，执行只认 Enter 单击/点头；
+  // onKeyUp 首行 preventDefault 拦宿主默认导航/激活（对齐 exit-radar）。
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this.primaryTap(); return; } if (key === 'ArrowUp') { this.prevTap(); return; } if (key === 'ArrowDown') { this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
@@ -89,10 +94,10 @@ export default {
     <canvas id="sectorCv" width="452" height="224" class="cv"></canvas>
     <text class="info">{{ info }}</text>
     <view class="btnrow">
-      <button class="btn main" bindtap="sub0Tap">选句代说</button>
-      <button class="btn" bindtap="sub1Tap">看记录</button>
-      <button class="btn" bindtap="nextTap">下一个</button>
-      <button class="btn" bindtap="prevTap">上一个</button>
+      <view class="btn main">选句代说</view>
+      <view class="btn">看记录</view>
+      <view class="btn">下一个</view>
+      <view class="btn">上一个</view>
     </view>
     <text class="foot">{{ evt }}</text>
   </view>

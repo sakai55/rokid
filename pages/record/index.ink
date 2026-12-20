@@ -68,9 +68,14 @@ export default {
   backTap() { L.back(this); },
   onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.primaryTap(); },
   onKeyDown(event) { this._key(event, 'down'); },
-  onKeyUp(event) { this._key(event, 'up'); },
-  // Simulator 滑动只送 keyup、bindtap 不触发；真机 down+up 成对。双监听 + lib.keyOnce 去重（见 lib.js）。
-  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this.primaryTap(); return; } if (key === 'ArrowUp') { this.prevTap(); return; } if (key === 'ArrowDown') { this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
+  },
+  // Simulator 滑动只送 keyup；真机 down+up 成对。双监听 + lib.keyOnce 去重（见 lib.js）。
+  // v1.2.4：屏上标签为非交互 view（无可聚焦按钮），滑动只移扇区/句子，执行只认 Enter 单击/点头；
+  // onKeyUp 首行 preventDefault 拦宿主默认导航/激活（对齐 exit-radar）。
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this.primaryTap(); return; } if (key === 'ArrowUp') { this.prevTap(); return; } if (key === 'ArrowDown') { this.nextTap(); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
@@ -81,9 +86,9 @@ export default {
     <canvas id="sectorCv" width="452" height="224" class="cv"></canvas>
     <text class="info">{{ info }}</text>
     <view class="btnrow">
-      <button class="btn" bindtap="backTap">返回</button>
-      <button class="btn" bindtap="prevTap">上一条</button>
-      <button class="btn main" bindtap="nextTap">下一条</button>
+      <view class="btn">返回</view>
+      <view class="btn">上一条</view>
+      <view class="btn main">下一条</view>
     </view>
     <text class="foot">{{ evt }}</text>
   </view>
