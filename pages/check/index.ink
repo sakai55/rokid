@@ -1,21 +1,16 @@
 <script def>
 {
-  "title": "Tsugaku Check"
+  "title": "Tsugaku Check",
+  "navigationBarTitleText": "Tsugaku Check"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["markTap", "modeTap", "prevTap", "nextTap", "backTap"];
+const LABELS = ["到着チェック", "登校／下校", "前の地点", "次の地点", "戻る"];
 
-// JP26 tsugaku-mimamori - チェック.
-// 8 checkpoints, each with one short feature sentence. The current point
-// is shown large; ArrowUp/ArrowDown moves to the previous/next point;
-// onHeadGesture('nod') or Enter (the main action) checks in the current
-// point with the arrival time. 登校 / 下校 switches with a button.
-// When all 8 points of the current direction are checked, TTS announces
-// 登校完了 / 下校完了. Records persist per day in wx storage
-// 'tsugakuMimamoriV1'. Arrivals are the child's own check-ins only -
-// no location is measured, so nothing here proves where the child was.
 const KEY = 'tsugakuMimamoriV1';
 const POINTS = [
   { name: '集合場所', feat: 'みんなが集まる広場のベンチ前' },
@@ -44,7 +39,12 @@ export default {
   _time() { const d = new Date(); const p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); },
   _list() { return this._mode === 'to' ? this._today().day.to : this._today().day.from; },
 
-  _recompute() {
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'check', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
+  _recomputeRaw() {
     const t = this._today();
     const list = this._mode === 'to' ? t.day.to : t.day.from;
     const done = list.filter(Boolean).length;
@@ -66,6 +66,7 @@ export default {
     if (list[this._idx]) {
       this.setData({ evt: 'EVT: already checked ' + POINTS[this._idx].name + ' ' + list[this._idx] });
       this._speak(POINTS[this._idx].name + 'はもうチェック済みです。');
+      this._draw();
       return;
     }
     list[this._idx] = this._time();
@@ -93,52 +94,32 @@ export default {
     const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
     if (g === 'nod') this.markTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.markTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is
+  // the host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">通学チェック</div>
-    <div class="status">{{ status }}</div>
-    <div class="mode">{{ mode }}</div>
-    <div class="bigdot">●</div>
-    <div class="big">{{ big }}</div>
-    <div class="feat">{{ feat }}</div>
-    <div class="state">{{ state }}</div>
-    <div class="dots">{{ dots }}</div>
-    <div class="btnrow">
-      <button class="checkbtn main" bindtap="markTap">到着チェック</button>
-      <button class="checkbtn" bindtap="modeTap">登校／下校</button>
-    </div>
-    <div class="btnrow">
-      <button class="checkbtn" bindtap="prevTap">前の地点</button>
-      <button class="checkbtn" bindtap="nextTap">次の地点</button>
-      <button class="checkbtn" bindtap="backTap">戻る</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">通学チェック</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ feat }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; text-align: center; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.mode { color: #7dff9e; font-size: 14px; margin-top: 8px; font-family: monospace; }
-.bigdot { color: #40ff5e; font-size: 44px; line-height: 50px; margin-top: 6px; }
-.big { color: #7dff9e; font-size: 30px; font-weight: bold; margin-top: 2px; }
-.feat { color: #40ff5e; font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; }
-.state { color: #7dff9e; font-size: 13px; margin-top: 6px; font-family: monospace; }
-.dots { color: #40ff5e; font-size: 18px; letter-spacing: 4px; margin-top: 10px; font-family: monospace; }
-.btnrow { display: flex; flex-direction: row; margin-top: 10px; }
-.checkbtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 13px; padding: 6px 0; text-align: center; border-radius: 6px; }
-.btnrow .checkbtn:last-child { margin-right: 0; }
-.checkbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; text-align: left; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

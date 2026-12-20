@@ -1,18 +1,16 @@
 <script def>
 {
-  "title": "Tsugaku Mimamori"
+  "title": "Tsugaku Mimamori",
+  "navigationBarTitleText": "Tsugaku Mimamori"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["checkTap", "speakTap", "recordTap"];
+const LABELS = ["チェック", "読み上げる", "記録"];
 
-// JP26 tsugaku-mimamori - ルート总览 (menu page).
-// 8 school-route checkpoints, shown as a dotted route (two rows of four
-// dots). Dots show TODAY's going-to-school arrivals (● arrived, ○ not
-// yet) from wx storage 'tsugakuMimamoriV1'. ArrowUp/ArrowDown cycles the
-// ▶ menu (チェック / 記録); Enter opens the selected page. No location
-// is used: arrivals are only the child's own nod/Enter check-ins.
 const KEY = 'tsugakuMimamoriV1';
 const POINTS = [
   { name: '集合場所', short: '集合' },
@@ -39,7 +37,12 @@ export default {
     return { st: st, date: date, day: st.days[date] };
   },
 
-  _recompute() {
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'index', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
+  _recomputeRaw() {
     const t = this._today();
     const toDone = t.day.to.filter(Boolean).length;
     const fromDone = t.day.from.filter(Boolean).length;
@@ -68,55 +71,32 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'ArrowUp') { event.preventDefault(); this._sel = (this._sel + 2 - 1) % 2; this._recompute(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this._sel = (this._sel + 1) % 2; this._recompute(); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.openSel(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is
+  // the host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">通学路みまもり</div>
-    <div class="status">{{ status }}</div>
-    <div class="route">
-      <div class="rrow"><div class="dot">{{ d0 }}</div><div class="dot">{{ d1 }}</div><div class="dot">{{ d2 }}</div><div class="dot">{{ d3 }}</div></div>
-      <div class="connector">············</div>
-      <div class="rrow"><div class="dot">{{ d4 }}</div><div class="dot">{{ d5 }}</div><div class="dot">{{ d6 }}</div><div class="dot">{{ d7 }}</div></div>
-    </div>
-    <div class="prog">{{ toLine }} ・ {{ fromLine }}</div>
-    <div class="legend">●＝到着チェック済み ○＝まだ（登校の進み具合）</div>
-    <div class="menu">
-      <div class="mrow">{{ m0 }}</div>
-      <div class="mrow">{{ m1 }}</div>
-    </div>
-    <div class="btnrow">
-      <button class="routebtn main" bindtap="checkTap">チェック</button>
-      <button class="routebtn" bindtap="speakTap">読み上げる</button>
-      <button class="routebtn" bindtap="recordTap">記録</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">通学路みまもり</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ toLine }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; text-align: center; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; text-align: center; white-space: nowrap; overflow: hidden; }
-.route { margin-top: 12px; border: 2px solid rgba(64,255,94,0.7); padding: 10px 8px; background-color: #04140a; }
-.rrow { display: flex; flex-direction: row; }
-.dot { flex: 1; color: #7dff9e; font-size: 13px; text-align: center; padding: 8px 0; border: 2px solid rgba(64,255,94,0.6); border-radius: 50%; margin: 2px; }
-.connector { color: rgba(64,255,94,0.6); font-size: 12px; text-align: center; letter-spacing: 4px; }
-.prog { color: #40ff5e; font-size: 14px; margin-top: 10px; text-align: center; font-family: monospace; }
-.legend { color: rgba(125,255,158,0.75); font-size: 10px; margin-top: 4px; text-align: center; white-space: nowrap; overflow: hidden; }
-.menu { margin-top: 8px; }
-.mrow { color: #7dff9e; font-size: 14px; line-height: 22px; }
-.btnrow { display: flex; flex-direction: row; margin-top: 8px; }
-.routebtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 13px; padding: 6px 0; text-align: center; border-radius: 20px; }
-.btnrow .routebtn:last-child { margin-right: 0; }
-.routebtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
