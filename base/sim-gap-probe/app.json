@@ -1,0 +1,17 @@
+{
+  "description": "Rokid Glasses AIUI probe - measures what the simulator cannot: heading zero/drift/return error, nod false/missed rate, head-stability events, camera modes and photo-judge timing, GPS anchor spread, TTS audibility, ASR accuracy/latency, LLM streaming timing, microphone modes and omnidirectional sound field, storage roundtrip/quota, temple key codes and intervals. Eleven atomic stations, nod to advance, summary sheet on screen.",
+  "name": "Sim Gap Probe",
+  "pages": [
+    "pages/index/index",
+    "pages/result/index"
+  ],
+  "permissions": [
+    "CAMERA",
+    "GEOLOCATION",
+    "RECORD_AUDIO",
+    "INTERNET"
+  ],
+  "window": {
+    "navigationBarTitleText": "模拟器盲区探针"
+  }
+}
