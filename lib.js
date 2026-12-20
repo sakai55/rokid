@@ -5,7 +5,7 @@ import wx from 'wx';
 
 export var KEY = 'samgyeopFineV1';
 export var SLUG = 'samgyeop-fine';
-export var VERSION = '1.1.1';
+export var VERSION = '1.1.2';
 
 // 고기 7종: 면당 기준 초(보통 두께, 완숙), 모두 굽는 면 수, 레싱 기준 초.
 export var MEATS = [
@@ -96,7 +96,11 @@ export function keyOf(event) {
 }
 
 // Simulator swipe sends only keyup (code=ArrowDown), no keydown, and
-// bindtap does not fire there; temple tap Enter works. Pages therefore
+// temple tap Enter works. The button row is plain non-focusable views
+// (no bindtap): a focusable <button> let the host's default keyup
+// navigation/activation fire the focused button's tap on swipe, so
+// swiping also executed the primary action (audit 2026-12-20). Pages
+// therefore
 // handle keydown AND keyup through this gate. The ledger is module-level
 // and shared across pages: a keydown is processed and recorded, its
 // paired keyup is always swallowed (no time window — a long press held
