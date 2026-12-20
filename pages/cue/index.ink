@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Freeze Cue"
+  "title": "Freeze Cue",
+  "navigationBarTitleText": "Freeze Cue"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["startTap", "stopTap", "backTap"];
+const LABELS = ["开始", "停下", "返回"];
 
 // CC10 v2 cue page: the rhythm line runs at the set BPM; each beat moves the
 // block on the line and the TTS counts aloud in fours. A step is counted
@@ -23,6 +27,11 @@ const RHYTHMS = [
 
 export default {
   data: { status: '', big: '', line: '', info: '', evt: 'EVT: ready' },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'cue', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
   onLoad() {
     const st = this._load();
@@ -102,7 +111,7 @@ export default {
   stopTap() { if (this._running) this._finish('手动停下'); },
   backTap() { this._stopTimer(); try { wx.navigateBack({}); } catch (e) {} },
 
-  _recompute() {
+  _recomputeRaw() {
     const pos = this._beats % 20;
     let line = '';
     for (let i = 0; i < 20; i++) line += (i === pos ? '█' : '─');
@@ -123,42 +132,34 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); if (this._running) this._countStep(); else this.startTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (event.key === 'Enter') event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  // While running with focus on the start label, Enter counts a step
+  // (the no-sensor step route); sliding to stop/back and tapping runs those.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { if (this._running && (this._focus || 0) === 0) { this._countStep(); } else { this._focusExec(); } return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Step Cue</div>
-    <div class="status">{{ status }}</div>
-    <div class="big">{{ big }}</div>
-    <div class="line">{{ line }}</div>
-    <div class="info">{{ info }}</div>
-    <div class="warn">生活辅助，不是医疗判断。头晕或站不稳，立刻停下扶稳。</div>
-    <div class="btnrow">
-      <button class="cuebtn main" bindtap="startTap">START</button>
-      <button class="cuebtn" bindtap="stopTap">STOP</button>
-      <button class="cuebtn" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">节律提示</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ info }}</text>
+    <text class="foot">{{ evt }} v2.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 14px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.big { color: #7dff9e; font-size: 54px; font-weight: bold; text-align: center; margin-top: 26px; font-family: monospace; }
-.line { color: #40ff5e; font-size: 20px; text-align: center; margin-top: 18px; letter-spacing: 2px; font-family: monospace; white-space: nowrap; overflow: hidden; }
-.info { color: #40ff5e; font-size: 13px; text-align: center; margin-top: 14px; white-space: nowrap; overflow: hidden; }
-.warn { color: rgba(125,255,158,0.8); font-size: 11px; text-align: center; margin-top: 8px; }
-.btnrow { display: flex; flex-direction: row; margin-top: 16px; }
-.cuebtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 1px solid rgba(64,255,94,0.85); font-size: 15px; padding: 8px 0; text-align: center; border-radius: 6px; }
-.btnrow .cuebtn:last-child { margin-right: 0; }
-.cuebtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

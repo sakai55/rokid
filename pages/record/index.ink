@@ -1,23 +1,33 @@
 <script def>
 {
-  "title": "Freeze Record"
+  "title": "Freeze Record",
+  "navigationBarTitleText": "Freeze Record"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["speakTap", "clearTap", "backTap"];
+const LABELS = ["播报", "清空", "返回"];
 
 // CC10 v2 record page: session history from wx storage 'freezeStepCueV2'.
 const KEY = 'freezeStepCueV2';
 
 export default {
   data: { status: '', s0: '', s1: '', s2: '', s3: '', s4: '', best: '', evt: 'EVT: ready' },
+  onShow() { this._recompute(); },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'record', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
   onLoad() { try { this.enableWorldAwareness(); } catch (e) {} this._recompute(); },
   _load() { try { const v = wx.getStorageSync(KEY); if (v) return (typeof v === 'string') ? JSON.parse(v) : v; } catch (e) {} return { sessions: [], totalSteps: 0, rhythm: 1 }; },
   _save(st) { try { wx.setStorageSync(KEY, st); } catch (e) {} },
 
-  _recompute() {
+  _recomputeRaw() {
     const st = this._load();
     const ss = (st.sessions || []).slice(-5).reverse();
     const row = function (s) { return s ? (s.date + ' · ' + s.rhythm + ' · ' + s.steps + ' 步 · ' + s.result) : '—'; };
@@ -39,41 +49,32 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) { if (event.key === 'Enter' || event.key === 'GlobalHook') { event.preventDefault(); this.speakTap(); } },
-  onKeyUp(event) { if (event.key === 'Enter') event.preventDefault(); }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
+  },
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Cue Record</div>
-    <div class="status">{{ status }}</div>
-    <div class="log">
-      <div class="lrow">{{ s0 }}</div>
-      <div class="lrow">{{ s1 }}</div>
-      <div class="lrow">{{ s2 }}</div>
-      <div class="lrow">{{ s3 }}</div>
-      <div class="lrow">{{ s4 }}</div>
-    </div>
-    <div class="best">{{ best }}</div>
-    <div class="btnrow">
-      <button class="logbtn" bindtap="speakTap">SPEAK</button>
-      <button class="logbtn" bindtap="clearTap">CLEAR</button>
-      <button class="logbtn" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">会话记录</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ best }}</text>
+    <text class="foot">{{ evt }} v2.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #02100a; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.log { margin-top: 12px; border-left: 3px solid rgba(64,255,94,0.6); padding-left: 10px; }
-.lrow { color: #40ff5e; font-size: 13px; line-height: 23px; white-space: nowrap; overflow: hidden; }
-.best { color: #7dff9e; font-size: 12px; margin-top: 12px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 14px; }
-.logbtn { flex: 1; margin-right: 8px; background-color: transparent; color: #40ff5e; border: 2px solid rgba(64,255,94,0.75); font-size: 13px; padding: 6px 0; text-align: center; border-radius: 50%; }
-.btnrow .logbtn:last-child { margin-right: 0; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
