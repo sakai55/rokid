@@ -210,7 +210,7 @@ RIGHT-BACK 142° 结果；预览定时器在录制下被拖慢，录后
 等速压缩至 15.0 秒，如实标注，不冒充真机录屏）：
 [preview-sound-compass-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/sound-compass/preview-sound-compass-video.mp4)
 （960×704、H.264、约 0.57 MB）。提审 icon 为 Spatial Joy
-五件统一视觉的 v2 图标 `icons/sound-compass.png`（1024×1024）。
+真彩版（五件各自设计）图标 `icons/sound-compass.png`（1024×1024）。
 
 ## 真机测试（海外版 · 云端下发 · Path 1）
 
@@ -399,7 +399,7 @@ Tap **SCAN** and turn slowly in a full circle: for up to 20 seconds I bucket the
 
 **Features added**
 
-- Submission package completed: 15-second preview video (script-driven walkthrough of the live preview - standby, honest E7001 refusal without a heading, DEMO sweep, RIGHT-BACK 142-degree result; time-compressed to 15.0 s because the preview timers slow under recording, and labeled as such), refreshed full-flow screenshots, and the Spatial Joy unified icon at icons/sound-compass.png.
+- Submission package completed: 15-second preview video (script-driven walkthrough of the live preview - standby, honest E7001 refusal without a heading, DEMO sweep, RIGHT-BACK 142-degree result; time-compressed to 15.0 s because the preview timers slow under recording, and labeled as such), refreshed full-flow screenshots, and the Spatial Joy full-color icon at icons/sound-compass.png.
 
 **Improvements**
 

@@ -103,7 +103,7 @@ App 名称（≤20 字）：看向代说
 
 Studio 改名提醒：从 GitHub 导入后 Draft 名统一为 `sakai55/rokid`，多个同名 Draft 无法区分；导入后须立即在 Studio 内改名为 **Say by Looking** 再打包/提审，避免拿错 Draft。
 
-Icon：`icons/say-by-looking.png`（1024×1024，Spatial Joy 五件统一视觉语言版，Basic Information 上传用）
+Icon：`icons/say-by-looking.png`（1024×1024，Spatial Joy 真彩版（五件各自设计），Basic Information 上传用）
 
 Feature Description (452/500 chars): Say by looking: for people who cannot speak in the moment. Face the person in front of you; the gaze sector fans out from your eye to four fixed phrases, a temple swipe moves the highlighted sector, and one nod narrows it to a beam as the glasses speak the sentence aloud. Six everyday scenes (pharmacy, directions, ordering, tickets, restroom, help), 24 fixed phrases, on-device records. Nothing is spoken until you confirm. No camera, no permissions.
 
@@ -153,7 +153,7 @@ Change Log — Build 1.2.1:
 
 Change Log — Build 1.2.0:
 
-- Features added: 记录页滑动/点头翻看（选中声束高亮）；同一句再点头再说一遍且不重复记；重进恢复上次选中场景；15 秒 preview 演示视频与全流程截图更新；icon 换 Spatial Joy 统一版
+- Features added: 记录页滑动/点头翻看（选中声束高亮）；同一句再点头再说一遍且不重复记；重进恢复上次选中场景；15 秒 preview 演示视频与全流程截图更新；icon 换 Spatial Joy 真彩版
 - Improvements: 页面格式迁到现行 `<page>` 结构（aix check 0 诊断，旧 `<template>` 格式报 AIX015）；按键信号改读 `event.code`；记录上限 100 条；记录带场景名
 - Fixes: 播报失败不再冒充已代说（先出声成功才记记录，失败显 E3005）；去掉选场景/选句/记录页的外放播报按钮——除本人确认代说的整句外不发出任何声音
 

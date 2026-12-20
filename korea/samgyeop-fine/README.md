@@ -117,6 +117,10 @@ https://github.com/sakai55/rokid/tree/agent-samgyeop-fine
 
 삼겹살 정밀 굽기에 오신 것을 환영합니다. 도감에서 고기를 고르고 두께와 익힘을 정하면, 점마다 면마다 시간을 세어 뒤집는 순간을 알려 드립니다.
 
+### Icon
+
+[icons/samgyeop-fine.png](https://raw.githubusercontent.com/sakai55/rokid/main/icons/samgyeop-fine.png) (1024×1024, Spatial Joy 진채판, Basic Information 업로드용)
+
 ### Preview Media
 
 아래 5건(동영상 1건 + 이미지 4건)을 제출한다. 동영상은 15초 웹 미리 보기 스크립트 주행 기록이다.

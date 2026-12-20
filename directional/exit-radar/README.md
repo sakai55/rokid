@@ -8,7 +8,7 @@ https://github.com/sakai55/rokid/tree/agent-exit-radar
 
 **AIX 直接下载**（最新版）：[exit-radar.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/exit-radar.aix)
 
-**Icon**（Studio Basic Information 上传，1:1，Spatial Joy 五件统一视觉语言版）：[icons/exit-radar.png](https://raw.githubusercontent.com/sakai55/rokid/main/icons/exit-radar.png)
+**Icon**（Studio Basic Information 上传，1:1，Spatial Joy 真彩版（五件各自设计））：[icons/exit-radar.png](https://raw.githubusercontent.com/sakai55/rokid/main/icons/exit-radar.png)
 
 
 50 个「指向性生活问题」Agent 的第 DI10 个。入住陌生酒店、走进
