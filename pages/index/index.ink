@@ -1,11 +1,13 @@
 <script def>
 {
-  "title": "Retrace Steps"
+  "title": "找回来的路",
+  "navigationBarTitleText": "找回来的路"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
 
 // CC12 index: breadcrumb-tape overview. The horizontal tape shows the
 // anchors dropped so far in walking order; the two subpages below it are
@@ -20,7 +22,8 @@ const SUBS = [
 export default {
   data: { tape: '', status: '', s0: '', s1: '', detail: '', evt: '记录: 准备完成' },
 
-  onLoad() {
+  onReady() { this._draw(); },
+  onLoad() { this._focus = 0;
     this._idx = 0;
     try { this.enableWorldAwareness(); } catch (e) {}
     this._recompute();
@@ -44,11 +47,12 @@ export default {
       s0: rows[0], s1: rows[1],
       detail: anchors.length ? ('最近锚点: 锚点' + anchors.length + (anchors[anchors.length - 1].yawDeg !== null && anchors[anchors.length - 1].yawDeg !== undefined ? ' · 朝向约' + anchors[anchors.length - 1].yawDeg + '°' : ' · 朝向未记录') + ' ' + anchors[anchors.length - 1].at) : '先去“锚点记录”页：每个转弯/地标处点头落一个点。',
       evt: '记录: 锚点' + anchors.length + '个'
-    });
+    }); this._draw();
   },
   openTap() { try { wx.navigateTo({ url: SUBS[this._idx].url }); } catch (e) {} },
   anchorsTap() { try { wx.navigateTo({ url: '/pages/anchors/index' }); } catch (e) {} },
   guideTap() { try { wx.navigateTo({ url: '/pages/guide/index' }); } catch (e) {} },
+  backTap() { try { wx.navigateBack({}); } catch (e) {} },
   nextTap() { this._idx = (this._idx + 1) % SUBS.length; this._recompute(); },
   prevTap() { this._idx = (this._idx + SUBS.length - 1) % SUBS.length; this._recompute(); },
   _speak(text) {
@@ -58,50 +62,30 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onHeadGesture(event) {
-    const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
-    if (g === 'nod') this.openTap();
-  },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.openTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; }
-  },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  _draw() { var ctx = L.canvas(this, 'cv'); if (ctx) L.drawScene(ctx, 'index', this); },
+  _swipe(dir) { if (dir > 0) this.nextTap(); else this.prevTap(); },
+  _enter() { this.openTap(); },
+  onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.openTap(); },
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) { if (event && typeof event.preventDefault === 'function') event.preventDefault(); this._key(event, 'up'); },
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this._enter(); return; } if (key === 'ArrowUp') { this._swipe(-1); return; } if (key === 'ArrowDown') { this._swipe(1); return; } if (key === 'Backspace') { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">找回来的路</div>
-    <div class="tape">{{ tape }}</div>
-    <div class="status">{{ status }}</div>
-    <div class="tiles">
-      <div class="tile">{{ s0 }}</div>
-      <div class="tile">{{ s1 }}</div>
-    </div>
-    <div class="detail">{{ detail }}</div>
-    <div class="btnrow">
-      <button class="tbtn main" bindtap="anchorsTap">去落点</button>
-      <button class="tbtn" bindtap="guideTap">开始返回</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <canvas id="cv" width="480" height="352" class="cv"></canvas>
+    <view class="btnrow"><view class="btn main" bindtap="anchorsTap">去落点</view><view class="btn" bindtap="guideTap">开始返回</view></view>
+    <text class="foot">{{ evt }}</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 14px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #7dff9e; font-size: 22px; font-weight: bold; letter-spacing: 4px; }
-.tape { margin-top: 12px; background-color: #0d3d17; border-top: 3px solid #40ff5e; border-bottom: 3px solid #40ff5e; color: #7dff9e; font-size: 16px; padding: 10px 12px; white-space: nowrap; overflow: hidden; }
-.status { color: #40ff5e; font-size: 12px; margin-top: 10px; white-space: nowrap; overflow: hidden; }
-.tiles { display: flex; flex-direction: row; margin-top: 12px; }
-.tile { flex: 1; margin-right: 12px; background-color: #0d2812; color: #7dff9e; border: 2px solid rgba(64,255,94,0.7); font-size: 16px; padding: 12px 0; text-align: center; }
-.tiles .tile:last-child { margin-right: 0; }
-.detail { color: #40ff5e; font-size: 12px; margin-top: 12px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 12px; }
-.tbtn { flex: 1; margin-right: 10px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 14px; padding: 7px 0; text-align: center; }
-.btnrow .tbtn:last-child { margin-right: 0; }
-.tbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 330px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#020d05;position:relative;box-sizing:border-box;}
+.cv{position:absolute;left:0;top:0;width:480px;height:352px;background-color:#020d05;}
+.btnrow{position:absolute;left:14px;top:312px;width:452px;display:flex;flex-direction:row;}
+.btn{flex:1;margin-right:6px;background-color:rgba(13,51,23,0.88);color:#7dff9e;border:1px solid rgba(64,255,94,0.55);border-radius:14px;font-size:12px;padding:6px 0;text-align:center;}
+.btnrow .btn:last-child{margin-right:0;}
+.btn.main{background-color:rgba(29,107,51,0.92);font-weight:bold;border-color:#40ff5e;}
+.foot{position:absolute;left:14px;top:340px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

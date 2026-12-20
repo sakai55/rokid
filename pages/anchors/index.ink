@@ -1,11 +1,13 @@
 <script def>
 {
-  "title": "Retrace Anchors"
+  "title": "锚点落点",
+  "navigationBarTitleText": "锚点落点"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
 
 // CC12 anchors: drop a breadcrumb anchor with a nod at each turn or
 // landmark. The anchor stores its sequence number, the current relative
@@ -18,7 +20,8 @@ const KEY = 'retraceStepsV1';
 export default {
   data: { sensor: '', status: '', r0: '', r1: '', r2: '', r3: '', r4: '', r5: '', detail: '', evt: '记录: 准备完成' },
 
-  onLoad() {
+  onReady() { this._draw(); },
+  onLoad() { this._focus = 0;
     try { this.enableWorldAwareness(); } catch (e) {}
     this._yaw = null; this._sensorOk = false; this._sensor = null; this._idx = 0;
     this._startSensor();
@@ -62,7 +65,7 @@ export default {
       r0: rows[0], r1: rows[1], r2: rows[2], r3: rows[3], r4: rows[4], r5: rows[5],
       detail: anchors.length ? '当前查看: 锚点' + (this._idx + 1) + ' · 点头或确定键在当前位置再落一个点。' : '还没有锚点：走到转弯/地标处，点头落第一个点。',
       evt: '记录: 锚点' + anchors.length + '个'
-    });
+    }); this._draw();
   },
   dropTap() {
     const st = this._load();
@@ -95,54 +98,30 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onHeadGesture(event) {
-    const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
-    if (g === 'nod') this.dropTap();
-  },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Backspace') { event.preventDefault(); this.backTap(); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.dropTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; }
-  },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(event.key) >= 0) event.preventDefault(); }
+  _draw() { var ctx = L.canvas(this, 'cv'); if (ctx) L.drawScene(ctx, 'anchors', this); },
+  _swipe(dir) { if (dir > 0) this.nextTap(); else this.prevTap(); },
+  _enter() { this.dropTap(); },
+  onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.dropTap(); },
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) { if (event && typeof event.preventDefault === 'function') event.preventDefault(); this._key(event, 'up'); },
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace', 'GlobalHook'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter' || key === 'GlobalHook') { this._enter(); return; } if (key === 'ArrowUp') { this._swipe(-1); return; } if (key === 'ArrowDown') { this._swipe(1); return; } if (key === 'Backspace') { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="sensor">{{ sensor }}</div>
-    <div class="rail">
-      <div class="arow">{{ r0 }}</div>
-      <div class="arow">{{ r1 }}</div>
-      <div class="arow">{{ r2 }}</div>
-      <div class="arow">{{ r3 }}</div>
-      <div class="arow">{{ r4 }}</div>
-      <div class="arow">{{ r5 }}</div>
-    </div>
-    <div class="status">{{ status }}</div>
-    <div class="detail">{{ detail }}</div>
-    <div class="btnrow">
-      <button class="abtn main" bindtap="dropTap">点头落点</button>
-      <button class="abtn" bindtap="delTap">删除上一点</button>
-      <button class="abtn" bindtap="guideTap">开始返回</button>
-      <button class="abtn" bindtap="backTap">返回</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <canvas id="cv" width="480" height="352" class="cv"></canvas>
+    <view class="btnrow"><view class="btn main" bindtap="dropTap">点头落点</view><view class="btn" bindtap="delTap">删除上一点</view><view class="btn" bindtap="guideTap">开始返回</view><view class="btn" bindtap="backTap">返回</view></view>
+    <text class="foot">{{ evt }}</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #04140a; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.sensor { color: #7dff9e; font-size: 12px; background-color: #0d3d17; padding: 6px 10px; white-space: nowrap; overflow: hidden; }
-.rail { margin-top: 10px; border-left: 4px solid #40ff5e; padding-left: 12px; }
-.arow { color: #7dff9e; font-size: 14px; line-height: 25px; white-space: nowrap; overflow: hidden; }
-.status { color: #40ff5e; font-size: 12px; margin-top: 8px; }
-.detail { color: #40ff5e; font-size: 12px; margin-top: 4px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 10px; }
-.abtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 13px; padding: 6px 0; text-align: center; }
-.btnrow .abtn:last-child { margin-right: 0; }
-.abtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 330px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#020d05;position:relative;box-sizing:border-box;}
+.cv{position:absolute;left:0;top:0;width:480px;height:352px;background-color:#020d05;}
+.btnrow{position:absolute;left:14px;top:312px;width:452px;display:flex;flex-direction:row;}
+.btn{flex:1;margin-right:6px;background-color:rgba(13,51,23,0.88);color:#7dff9e;border:1px solid rgba(64,255,94,0.55);border-radius:14px;font-size:12px;padding:6px 0;text-align:center;}
+.btnrow .btn:last-child{margin-right:0;}
+.btn.main{background-color:rgba(29,107,51,0.92);font-weight:bold;border-color:#40ff5e;}
+.foot{position:absolute;left:14px;top:340px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
