@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Sijang Basket"
+  "title": "Sijang Basket",
+  "navigationBarTitleText": "Sijang Basket"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["prevTap", "item1Tap", "item2Tap", "nextTap", "checkoutTap", "speakTap", "backTap"];
+const LABELS = ["이전", "첫째", "둘째", "다음", "계산", "읽어주기", "뒤로"];
 
 // KR15 basket page: per-stall checklist, 6 stalls x 2 items = 12.
 // Checkout stays locked while any item is missing; finishing a full basket
@@ -22,12 +26,18 @@ const STALLS = [
 
 export default {
   data: { status: '', r0: '', r1: '', r2: '', r3: '', r4: '', r5: '', detail: '', missing: '', evt: 'EVT: ready' },
+  onShow() { this._recompute(); },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'basket', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
   onLoad() { this._stall = 0; try { this.enableWorldAwareness(); } catch (e) {} this._recompute(); },
   _load() { try { const v = wx.getStorageSync(KEY); if (v) return (typeof v === 'string') ? JSON.parse(v) : v; } catch (e) {} return { checked: [], askDone: [], trips: 0 }; },
   _save(st) { try { wx.setStorageSync(KEY, st); } catch (e) {} },
 
-  _recompute() {
+  _recomputeRaw() {
     const st = this._load();
     const chk = st.checked || [];
     const rows = STALLS.map(function (s, i) {
@@ -77,56 +87,32 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.item1Tap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.nextTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.prevTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Basket Check</div>
-    <div class="status">{{ status }}</div>
-    <div class="list">
-      <div class="lrow">{{ r0 }}</div>
-      <div class="lrow">{{ r1 }}</div>
-      <div class="lrow">{{ r2 }}</div>
-      <div class="lrow">{{ r3 }}</div>
-      <div class="lrow">{{ r4 }}</div>
-      <div class="lrow">{{ r5 }}</div>
-    </div>
-    <div class="detail">{{ detail }}</div>
-    <div class="missing">{{ missing }}</div>
-    <div class="btnrow">
-      <button class="tag" bindtap="prevTap">PREV</button>
-      <button class="tag" bindtap="item1Tap">ITEM 1</button>
-      <button class="tag" bindtap="item2Tap">ITEM 2</button>
-      <button class="tag" bindtap="nextTap">NEXT</button>
-    </div>
-    <div class="btnrow">
-      <button class="tag tag-main" bindtap="checkoutTap">CHECKOUT</button>
-      <button class="tag" bindtap="speakTap">SPEAK</button>
-      <button class="tag" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">장바구니</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ missing }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.list { margin-top: 8px; border: 1px solid rgba(64,255,94,0.6); padding: 6px 10px; background-color: #04140a; }
-.lrow { color: #7dff9e; font-size: 13px; line-height: 20px; white-space: nowrap; overflow: hidden; }
-.detail { color: #40ff5e; font-size: 12px; margin-top: 7px; white-space: nowrap; overflow: hidden; }
-.missing { color: rgba(125,255,158,0.85); font-size: 11px; margin-top: 3px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 8px; }
-.tag { flex: 1; margin-right: 6px; background-color: #0d2812; color: #40ff5e; border: 1px solid rgba(64,255,94,0.8); font-size: 12px; padding: 6px 0; text-align: center; border-radius: 3px; }
-.btnrow .tag:last-child { margin-right: 0; }
-.tag-main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

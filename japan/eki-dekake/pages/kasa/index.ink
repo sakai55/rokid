@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Eki Dekake Kasa"
+  "title": "Eki Dekake Kasa",
+  "navigationBarTitleText": "Eki Dekake Kasa"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["borrowTap", "returnedTap", "speakTap", "backTap"];
+const LABELS = ["借りる", "返却", "読み上げ", "戻る"];
 
 // JP20 eki-dekake - 傘フロー: borrow register -> deadline watch -> return confirm.
 // State persists in wx storage 'ekiDekakeV1' (shared with the station board).
@@ -21,6 +25,11 @@ const KEY = 'ekiDekakeV1';
 
 export default {
   data: { status: '', phase: '', line1: '', line2: '', line3: '', evt: 'EVT: ready' },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'kasa', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
   onLoad() {
     this._steady = false; this._timer = null;
@@ -37,7 +46,7 @@ export default {
   _station() { const st = this._load(); const i = (st && typeof st.lastStation === 'number') ? st.lastStation : 0; return STATIONS[i]; },
   _fmt(t) { const d = new Date(t); const p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); },
 
-  _recompute() {
+  _recomputeRaw() {
     const st = this._load(); const s = this._station();
     if (st.kasa && st.kasa.active) {
       const remain = Math.max(0, Math.round((st.kasa.deadline - Date.now()) / 60000));
@@ -100,52 +109,32 @@ export default {
     const st = this._load();
     if (st.kasa && st.kasa.active) this.returnedTap(); else this.borrowTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); const st = this._load(); if (st.kasa && st.kasa.active) this.returnedTap(); else this.borrowTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (event.key === 'Enter') event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Kasa Flow</div>
-    <div class="status">{{ status }}</div>
-    <div class="clock">{{ phase }}</div>
-    <div class="line">{{ line1 }}</div>
-    <div class="line">{{ line2 }}</div>
-    <div class="line dim">{{ line3 }}</div>
-    <div class="steps">
-      <div class="step">1 登録</div>
-      <div class="step">2 期限守候</div>
-      <div class="step">3 返却確認</div>
-    </div>
-    <div class="btnrow">
-      <button class="tag tag-main" bindtap="borrowTap">BORROW</button>
-      <button class="tag" bindtap="returnedTap">RETURNED</button>
-    </div>
-    <div class="btnrow">
-      <button class="tag" bindtap="speakTap">SPEAK</button>
-      <button class="tag" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">傘フロー</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ line3 }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.clock { color: #7dff9e; font-size: 27px; font-weight: bold; margin-top: 16px; letter-spacing: 1px; white-space: nowrap; overflow: hidden; }
-.line { color: #40ff5e; font-size: 13px; line-height: 19px; margin-top: 7px; white-space: nowrap; overflow: hidden; }
-.dim { color: rgba(125,255,158,0.75); font-size: 12px; }
-.steps { display: flex; flex-direction: row; margin-top: 14px; }
-.step { flex: 1; margin-right: 6px; border-top: 3px solid rgba(64,255,94,0.7); color: #7dff9e; font-size: 11px; padding-top: 4px; text-align: center; }
-.steps .step:last-child { margin-right: 0; }
-.btnrow { display: flex; flex-direction: row; margin-top: 12px; }
-.tag { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 1px dashed rgba(64,255,94,0.85); font-size: 14px; padding: 7px 0; text-align: center; border-radius: 2px; }
-.btnrow .tag:last-child { margin-right: 0; }
-.tag-main { background-color: #14541f; color: #7dff9e; font-weight: bold; border-style: solid; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

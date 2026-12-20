@@ -6,84 +6,144 @@
 https://github.com/sakai55/rokid/tree/agent-hanok-stay
 ```
 
-**AIX 직접 다운로드**(최신 버전): [hanok-stay.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/hanok-stay.aix)
+**AIX 직접 다운로드**(최신 v1.1.0): [hanok-stay.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/hanok-stay.aix)
 
-KR18 · 한국 현지 × 커브 컷 × 주의. 처음 한옥에 머무는 여행객이 방마다 시설과 예절을 항목별로 확인해 실례를 피합니다
+![그림: ㄷ자 한옥이 마당을 감싼 평면. 장독대 항아리들과 처마 아래 광점, 선택한 방이 빛난다](../../screenshots/hanok-stay/proposal-hanok-stay-drawn.png)
 
-## 미리보기 스크린샷
+> *마당 평면이 곧 화면이다.* KR18 · 한국 현지 × 커브 컷 × 주의. v1.1.0 화면은 ㄷ자 집이 마당을 감싼 한옥 평면입니다. 왼쪽 날개에 사랑채, 위쪽에 안채, 가운데 대청마루, 오른쪽 날개에 부엌, 아래 대문과 장독대 항아리들이 놓이고, 여섯 확인 지점은 각 방 처마 아래 광점으로 표시됩니다. 고른 방이 처마 아래에서 빛나고, 확인 페이지에서는 그 방의 처마가 크게 펼쳐져 네 가지 확인 항목이 등불 네 개로 매달립니다.
 
-![preview-hanok-stay-index.png](../../screenshots/hanok-stay/preview-hanok-stay-index.png)
-![preview-hanok-stay-check.png](../../screenshots/hanok-stay/preview-hanok-stay-check.png)
-![preview-hanok-stay-record.png](../../screenshots/hanok-stay/preview-hanok-stay-record.png)
-![preview-hanok-stay-check-s2.png](../../screenshots/hanok-stay/preview-hanok-stay-check-s2.png)
-![preview-hanok-stay-record-s2.png](../../screenshots/hanok-stay/preview-hanok-stay-record-s2.png)
+## 왜 만드는가 — 처음 머무는 집의 예절은 방마다 다르다
+
+처음 한옥에 머무는 여행객에게 어려운 것은 시설 그 자체가 아니라 방마다 다른 순서입니다. 사랑채에서는 신발을 벗고 앉는 자리를 확인하고, 대청마루에서는 신발을 벗고 올라 차 마시는 예절을 지키고, 부엌에서는 그릇을 정리하고 불을 끄는 것까지 확인해야 합니다. 안내문을 외워 두어도 막상 문 앞에 서면 무엇부터인지 헷갈립니다.
+
+이 에이전트는 집 전체를 평면으로 눈앞에 펼치고 방마다 네 가지 확인을 하나씩 짚어 줍니다. 확인한 항목은 등불이 켜지듯 표시되고, 방의 확인이 모두 끝나면 음성으로 알리며 기록이 남습니다. 실례를 피하는 일이 암기가 아니라 눈앞의 집을 따라가는 일이 됩니다.
+
+## 왜 안경인가 — 휴대폰·시계·이어폰과의 차이
+
+- **휴대폰**: 방에 들어서며 한 손으로 안내문을 넘기는 동안 다른 손은 짐과 신발에 묶여 있고, 고개를 숙이면 문턱과 계단을 놓칩니다.
+- **시계**: 작은 화면에는 집 전체 평면과 방마다의 확인 네 가지가 함께 들어가지 않습니다.
+- **이어폰**: 음성만으로는 어느 방을 어디까지 확인했는지 형태가 남지 않습니다.
+- **안경**: 마당 평면이 시선 안에 있고, 고개를 끄덕여 확인을 표시할 수 있습니다. 손은 짐과 문에 비워 둔 채, 집의 구조를 보면서 방을 옮겨 다닙니다.
+
+## 기능
+
+처음 한옥에 머무는 여행객이 방 여섯 곳을 평면에서 고르고, 방마다 시설과 예절 확인 네 가지씩을 고개 끄덕임으로 체크하며, 완료 기록이 그대로 저장됩니다. 기록 페이지에서 방별 완성도와 완료 건수를 확인할 수 있습니다.
+
+## 장면
+
+처음 한옥에 머무는 여행객이 방마다 시설과 예절을 항목별로 확인해 실례를 피합니다.
 
 ## 방향 구성
 
-- 이 Agent의 방향 구성: 한국 현지 × 커브 컷 × 주의. 각 방향은 장면 안에서 대체할 수 없는 한 고리를 맡으며, 기능을 짜깁기한 것이 아닙니다.
-- 한 줄 장면: 처음 한옥에 머무는 여행객이 방마다 시설과 예절을 항목별로 확인해 실례를 피합니다.
+한국 현지 × 커브 컷 × 주의. 각 방향은 장면 안에서 대체할 수 없는 한 고리를 맡으며, 기능을 짜깁기한 것이 아닙니다.
 
-## 구조와 기능
+- 한국 현지: 사랑채·안채·대청마루·부엌·화장실·마당이라는 한옥의 공간 구성과 그 안의 예절 자체가 장면이며, 사용자에게 보이는 문구는 모두 한국어입니다.
+- 커브 컷: 먼저 닿는 사람은 한옥 예절에 익숙하지 않은 처음 머무는 여행객이며, 그 설계가 다른 전통 가옥 숙박으로 넓어져도 희석되지 않습니다.
+- 주의: 방마다 네 가지를 하나씩 확인해 빠뜨림을 줄이는 닫힌 흐름이며, 확인 상태가 평면과 등불에 그대로 드러납니다.
 
-3개 페이지: `pages/index/` 방 목록(6곳, 각 4항목); `pages/check/` 확인 체크(선택한 방의 4항목을 하나씩 체크하고, 다 되면 TTS로 알리며 완료 기록을 남김); `pages/record/` 기록(최근 6건 + 총개수). 한국어 문구 기계 검사: 일본어 가나=0, CJK 한자=0.
+## 안경 전용 능력
 
-콘텐츠 집합 수: 방 6곳, 체크 항목 24개(6×4), 완료 기록은 실제 건수대로 셉니다. 세션을 넘는 지속성: 저장 키 `hanokStayV1`(선택 항목, 체크/답안/카운트 상태, 완료 기록 배열, `lastError`).
+첫 시점에서 손을 비운 채 하는 방별 확인: 마당 평면이 시선 안에 있고, 고개 끄덕임(`onHeadGesture('nod')`)이나 탭으로 확인을 표시합니다. 배선은 사실대로 적습니다. 매니페스트 권한은 없고, 카메라는 호출하지 않으며, 위치도 재지 않습니다. 음성 안내는 호스트 고정 음색의 TTS이며 utterance에 `lang`을 설정하지 않습니다. 저장은 기기 안 wx 스토리지뿐입니다.
 
-## 제스처 매핑
+## 페이지
 
-| 제스처 (안경다리 터치패드) | 키 이벤트 | 이 Agent에서의 역할 |
-|---|---|---|
-| 한 번 탭 | Enter | 주 확인(각 페이지의 주 버튼) |
-| 위로 / 아래로 스와이프 | ArrowUp / ArrowDown | 옵션 전환 / 위아래 항목 |
-| 고개 끄덕임 (머리가 안정됐을 때) | `onHeadGesture('nod')` | 주 확인과 동등 |
-| 두 번 탭 | Backspace | 이전 페이지로 돌아가기(하위 페이지) |
+세 페이지 모두 canvas로 그립니다(480×352, 단색 녹색 계조). 페이지마다 구도가 다르고 선택 상자나 항목 행은 없습니다.
+
+| 페이지 | 화면 |
+|---|---|
+| pages/index | ㄷ자 한옥 마당 평면. 여섯 방이 처마와 격자문으로 그려지고 고른 방이 빛나며, 방별 확인 수와 장독대 항아리로 기록 건수를 보여 준다 |
+| pages/check | 고른 방의 처마가 크게 펼쳐지고 확인 항목 네 가지가 등불 네 개로 매달린다. 확인한 등불은 켜지고 체크 표시가 붙으며, 지금 항목의 등불에 고리가 둘린다 |
+| pages/record | 같은 마당 평면에서 방별 확인 완성도가 처마 위 원호로 차오르고, 완료 기록 건수와 장독대 항아리의 켜진 수가 함께 보인다 |
+
+## 콘텐츠 집합
+
+방 여섯 곳, 확인 항목 스물네 가지(6×4). 사랑채(신발 벗기·앉는 자리 확인하기·이불 정리하기·문 닫기), 안채(신발 벗기·방 온도 확인하기·이불 펴기·창문 닫기), 대청마루(신발 벗고 오르기·앉는 자리 확인하기·차 마시기 예절·내려올 때 신발 신기), 부엌(식사 자리 확인하기·그릇 정리하기·물 마시기·불 끄기 확인하기), 화장실(슬리퍼 갈아 신기·물 사용 확인하기·수건 정리하기·문 잠그기), 마당(신발 신기·돌계단 조심하기·사진 찍기 예절·쓰레기 정리하기). 완료 기록은 실제 건수대로 셉니다.
+
+## 세션을 넘는 지속성
+
+저장 키 `hanokStayV1`(선택한 방, 방별 확인 상태, 완료 기록 배열, `lastError`).
 
 ## 권한
 
 없음. TTS와 센서는 매니페스트 권한이 필요 없고, 카메라는 호출하지 않습니다.
 
+## 제스처 매핑
+
+| 제스처 (안경다리 터치패드) | 키 이벤트 | 이 에이전트에서의 역할 |
+|---|---|---|
+| 한 번 탭 | Enter | 지금 초점 라벨 실행(확인 체크·기록 보기·다음·음성 안내, 돌아가기·확인하기 등) |
+| 위로 / 아래로 스와이프 | ArrowUp / ArrowDown | 그려진 라벨 사이 초점 이동만. 스와이프로는 실행하지 않음 |
+| 고개 끄덕임 | `onHeadGesture('nod')` | 주 확인(목록에서는 확인 페이지 열기, 확인 페이지에서는 지금 항목 체크) |
+| 두 번 탭 | Backspace | 이전 페이지로 돌아가기(하위 페이지) |
+
+라벨은 canvas에 그려지며 버튼이 아닙니다. 시뮬레이터 스와이프(keyup만)는 초점 이동에만 작용하고, 길게 눌렀다 떼도 두 번 실행되지 않습니다. 실행은 탭과 고개 끄덕임뿐입니다.
+
+## 오류 코드
+
+실패하면 안경 화면에 코드만 표시되고, 가장 최근 오류는 지속 데이터의 `lastError`에 기록됩니다(코드, 이 에이전트의 slug, 버전, 원문). 코드에 실제로 배선된 코드는 다음 세 가지입니다.
+
+- `E5001` 기록 저장 실패(스토리지 쓰기 중 예외)
+- `E3005` 음성 안내 실패(TTS speak 중 예외)
+- `E8001` 페이지 전환 실패(navigateTo/navigateBack 중 예외)
+
+읽기 실패는 코드 없이 기본값으로 돌아갑니다. 그 상태는 v1.0.0과 같습니다.
+
+## 판정 설명
+
+체크는 본인의 확인만을 기록합니다. 방의 네 항목이 모두 확인되면 완료 기록이 한 건 남고 음성으로 알립니다. 이미 확인한 항목을 다시 누르면 확인이 풀리며, 완료 기록은 지워지지 않습니다.
+
 ## 정직한 경계
 
 - 시설과 예절은 수록된 정형 안내입니다. 실제 숙소의 안내가 기준이며, 다르면 현장 안내를 따릅니다.
 - 체크는 본인의 확인만을 기록합니다.
+- 미리보기 환경에서는 고개 끄덕임 감지에 닿을 수 없어 확인은 탭으로 검증합니다. 실기기 검증은 아직 끝나지 않았습니다.
 
-## 오류 코드
+## 미리보기 스크린샷
 
-실패하면 안경 화면에 코드만 표시되고, TTS는 코드만 읽으며, 가장 최근 오류는 지속 데이터의 `lastError`에 기록됩니다(코드, 이 기기의 slug, 버전, 원문 포함). 이 기기에서 나타날 수 있는 코드:
+v1.1.0 로컬 미리보기 렌더링(480×352 안경 캔버스, 2배 출력 960×704):
 
-- `E5001` 기록 저장 실패(스토리지 쓰기 중 예외 발생)
-- `E5002` 기록 읽기 실패(읽기/파싱 중 예외 발생)
-- `E3005` 음성 안내 실패(TTS speak 중 예외 발생)
-- `E8001` 페이지 전환 실패(navigateTo/navigateBack 중 예외 발생)
+![preview-hanok-stay-index.png](../../screenshots/hanok-stay/preview-hanok-stay-index.png)
+![preview-hanok-stay-check.png](../../screenshots/hanok-stay/preview-hanok-stay-check.png)
+![preview-hanok-stay-check-s2.png](../../screenshots/hanok-stay/preview-hanok-stay-check-s2.png)
+![preview-hanok-stay-record.png](../../screenshots/hanok-stay/preview-hanok-stay-record.png)
+![preview-hanok-stay-record-s2.png](../../screenshots/hanok-stay/preview-hanok-stay-record-s2.png)
+
+## 심사 자료
+
+### Feature Description
+
+한옥 머무르기: 한국 전통 가옥에서의 첫 숙박을 ㄷ자 마당 평면으로 안내합니다. 방 여섯 곳이 처마 아래 광점으로 놓이고, 방마다 시설과 예절 확인 네 가지가 등불로 매달립니다. 고개 끄덕임으로 체크하면 등불이 켜지고 그대로 저장되며, 방별 완성도와 완료 기록을 평면에서 확인할 수 있습니다.
+
+### Opening Message
+
+한옥에 처음 머무르시나요. 방마다 시설과 예절을 하나씩 확인해 보세요.
+
+### Preview Media
+
+[preview-hanok-stay-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/hanok-stay/preview-hanok-stay-video.mp4)
+![preview-hanok-stay-index.png](../../screenshots/hanok-stay/preview-hanok-stay-index.png)
+![preview-hanok-stay-check.png](../../screenshots/hanok-stay/preview-hanok-stay-check.png)
+![preview-hanok-stay-record.png](../../screenshots/hanok-stay/preview-hanok-stay-record.png)
+
+### Change Log
+
+#### Build 1.1.0
+
+- Features added: 그려진 마당 평면 화면(세 페이지 canvas: ㄷ자 집과 장독대, 처마 아래 등불 네 개, 방별 완성도 원호); 그림 proposal-hanok-stay-drawn.png; 15초 미리보기 동영상 재녹화; keyup 짝짓기 장부로 시뮬레이터 스와이프는 초점 이동만, 길게 눌렀다 떼도 두 번 실행 없음
+- Improvements: 페이지마다 def에 navigationBarTitleText 병기(aix check 깨끗함); 그리기 원시 요소를 lib.js로 모음; 버튼 대신 canvas 라벨로 조작; README를 해설 서사로 재구성
+- Fixes: 없음(메커니즘, 콘텐츠 집합, API 배선, 저장 키, 오류 코드, 권한은 v1.0.0과 동일)
+
+#### Build 1.0.0
+
+- Features added: 첫 버전. 처음 한옥에 머무는 여행객이 방마다 시설과 예절을 항목별로 확인해 실례를 피합니다
 
 ## 기기 테스트 정보
 
 | 항목 | 내용 |
 |---|---|
 | Studio 이름 | 기입 예정 |
-| Version | 1.0.0 |
+| Version / Build | 1.1.0 |
 | App Category | 기입 예정 |
 | Intent Description | 기입 예정 |
 | Agent ID | 기입 예정 |
 | 상태 | 실기기 검증 전 |
-
-## 심사 자료 (Review Submission)
-
-Feature Description: 한옥 머무르기: 한국 전통 가옥에서의 첫 숙박을 방 하나하나씩 안내합니다. 방 여섯 곳, 방마다 시설과 예절 확인 네 가지씩, 고개 끄덕임으로 체크하고 그대로 저장됩니다.
-
-Opening Message: 한옥에 처음 머무르시나요. 방마다 시설과 예절을 하나씩 확인해 보세요.
-
-Preview Media:
-- `preview-hanok-stay-index.png`
-- `preview-hanok-stay-check.png`
-- `preview-hanok-stay-record.png`
-- `preview-hanok-stay-check-s2.png`
-- `preview-hanok-stay-record-s2.png`
-
-> 정식 심사 제출에는 미디어 파일 3~5개가 필요하고 동영상(≤60초) 1개 이상이 포함되어야 합니다. 동영상은 GO가 실기기로 녹화한 뒤 추가합니다.
-
-Change Log — Build 1.0.0:
-
-- Features added: 첫 버전. 처음 한옥에 머무는 여행객이 방마다 시설과 예절을 항목별로 확인해 실례를 피합니다
-- Improvements: 없음 (첫 버전)
-- Fixes: 없음 (첫 버전)
