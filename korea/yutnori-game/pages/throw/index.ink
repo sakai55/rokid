@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Yutnori Game"
+  "title": "Yutnori Game",
+  "navigationBarTitleText": "Yutnori Game"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["throwTap", "backTap"];
+const LABELS = ["윷 던지기", "뒤로"];
 
 // KR17 throw: nod or Enter throws the sticks. The result is a stated
 // demo random pick among 5 results (not physical stick recognition):
@@ -32,7 +36,12 @@ export default {
   onShow() { this._recompute(); },
   _load() { try { const v = wx.getStorageSync(KEY); if (v) return (typeof v === 'string') ? JSON.parse(v) : v; } catch (e) {} return { pos: [0, 0], turn: 0, gameThrows: 0, wins: [0, 0], totalThrows: 0, best: 0 }; },
   _save(st) { try { wx.setStorageSync(KEY, st); } catch (e) {} },
-  _recompute() {
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'throw', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
+  _recomputeRaw() {
     const st = this._load();
     this.setData({
       turn: '차례: ' + (st.turn === 0 ? '나' : '가족') + ' · 나 말 ' + st.pos[0] + '칸 · 가족 말 ' + st.pos[1] + '칸',
@@ -67,8 +76,8 @@ export default {
     this.setData({ sticks: '윷짝: ' + r.sticks, result: r.name + ' · ' + r.steps + '칸 · ' + r.note });
     this._recompute();
   },
-  refUpTap() { this._ref = (this._ref + 1) % RESULTS.length; const r = RESULTS[this._ref]; this.setData({ ref: '결과 보기: ' + r.name + ' · ' + r.steps + '칸 · ' + r.note }); },
-  refDownTap() { this._ref = (this._ref + RESULTS.length - 1) % RESULTS.length; const r = RESULTS[this._ref]; this.setData({ ref: '결과 보기: ' + r.name + ' · ' + r.steps + '칸 · ' + r.note }); },
+  refUpTap() { this._ref = (this._ref + 1) % RESULTS.length; const r = RESULTS[this._ref]; this.setData({ ref: '결과 보기: ' + r.name + ' · ' + r.steps + '칸 · ' + r.note }); this._draw(); },
+  refDownTap() { this._ref = (this._ref + RESULTS.length - 1) % RESULTS.length; const r = RESULTS[this._ref]; this.setData({ ref: '결과 보기: ' + r.name + ' · ' + r.steps + '칸 · ' + r.note }); this._draw(); },
   backTap() { try { wx.navigateBack({}); } catch (e) {} },
   _speak(text) {
     try {
@@ -81,48 +90,32 @@ export default {
     const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
     if (g === 'nod') this.throwTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.throwTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.refUpTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.refDownTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Yutnori Game</div>
-    <div class="turn">{{ turn }}</div>
-    <div class="stickbox">
-      <div class="sticks">{{ sticks }}</div>
-      <div class="result">{{ result }}</div>
-    </div>
-    <div class="pieces">{{ pieces }}</div>
-    <div class="note">{{ note }}</div>
-    <div class="ref">{{ ref }}</div>
-    <div class="btnrow">
-      <button class="throwbtn main" bindtap="throwTap">윷 던지기</button>
-      <button class="throwbtn" bindtap="backTap">뒤로</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">윷 던지기</text>
+    <text class="status">{{ turn }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ pieces }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; text-align: center; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; text-align: left; }
-.turn { color: #7dff9e; font-size: 14px; margin-top: 10px; }
-.stickbox { border: 3px solid rgba(64,255,94,0.8); background-color: #071c0c; margin: 16px 60px 0 60px; padding: 16px 0 12px 0; border-radius: 24px; }
-.sticks { color: #7dff9e; font-size: 30px; letter-spacing: 10px; font-family: monospace; }
-.result { color: #7dff9e; font-size: 15px; margin-top: 10px; }
-.pieces { color: #40ff5e; font-size: 12px; margin-top: 14px; }
-.note { color: rgba(125,255,158,0.75); font-size: 11px; margin-top: 8px; line-height: 18px; }
-.ref { color: #40ff5e; font-size: 12px; margin-top: 4px; }
-.btnrow { display: flex; flex-direction: row; margin-top: 14px; }
-.throwbtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 14px; padding: 7px 0; text-align: center; border-radius: 24px; }
-.btnrow .throwbtn:last-child { margin-right: 0; }
-.throwbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; text-align: left; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Karuta Play"
+  "title": "Karuta Play",
+  "navigationBarTitleText": "Karuta Play"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["confirmTap", "replayTap", "backTap"];
+const LABELS = ["取る", "もう一度聞く", "戻る"];
 
 // JP25 karuta-tori - 対戦.
 // 20 rounds, one target card per round. TTS reads the target kami phrase;
@@ -139,7 +143,12 @@ export default {
     this._speak(CARDS[this._order[this._round]]);
   },
   backTap() { try { wx.navigateBack({}); } catch (e) {} },
-  _recompute(win) {
+  onReady() { this._ready = true; this._draw(); },
+  _recompute(a) { this._recomputeRaw(a); this._draw(); },
+  _draw() { L.draw(this, 'play', LABELS); },
+  _focusMove(d) { if (this._playing) { this._move(d); return; } this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
+  _recomputeRaw(win) {
     const patch = {
       status: 'かるた対戦：' + (this._sensorOk ? '頭センサー使用中' : 'センサーなし（キーでも遊べます）'),
       round: this._playing ? ('第' + (this._round + 1) + '首 / 20首') : '20首の対戦',
@@ -159,58 +168,34 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onHeadGesture(event) {
-    const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
-    if (g === 'nod') this.confirmTap();
+  onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.confirmTap(); },
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'ArrowLeft') { event.preventDefault(); this._move(-1); return; }
-    if (key === 'ArrowRight') { event.preventDefault(); this._move(1); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this._move(-1); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this._move(1); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.confirmTap(); return; }
-  },
-  onKeyUp(event) { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix before every Temple Controls action: ignored, never executed.
+  // L.keyOnce ledger: paired keyup swallowed, orphan keyup executes once.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">かるた対戦</div>
-    <div class="status">{{ status }}</div>
-    <div class="round">{{ round }}</div>
-    <div class="target">{{ target }}</div>
-    <div class="candlist">
-      <div class="crow">{{ cand0 }}</div>
-      <div class="crow">{{ cand1 }}</div>
-      <div class="crow">{{ cand2 }}</div>
-      <div class="crow">{{ cand3 }}</div>
-    </div>
-    <div class="score">{{ score }}</div>
-    <div class="guide">{{ guide }}</div>
-    <div class="btnrow">
-      <button class="takebtn main" bindtap="confirmTap">取る</button>
-      <button class="takebtn" bindtap="replayTap">もう一度聞く</button>
-      <button class="takebtn" bindtap="backTap">戻る</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">かるた対戦</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ guide }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; text-align: center; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.round { color: #7dff9e; font-size: 15px; margin-top: 14px; font-family: monospace; }
-.target { color: #40ff5e; font-size: 15px; margin-top: 10px; border: 3px solid rgba(64,255,94,0.8); background-color: #071c0c; padding: 22px 10px; }
-.candlist { margin-top: 12px; border: 1px solid rgba(64,255,94,0.5); background-color: #04140a; padding: 6px 10px; text-align: left; }
-.crow { color: #7dff9e; font-size: 14px; line-height: 24px; white-space: nowrap; overflow: hidden; }
-.score { color: #40ff5e; font-size: 14px; margin-top: 12px; font-family: monospace; }
-.guide { color: rgba(125,255,158,0.75); font-size: 11px; margin-top: 8px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 14px; }
-.takebtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 13px; padding: 6px 0; text-align: center; border-radius: 18px 18px 6px 6px; }
-.btnrow .takebtn:last-child { margin-right: 0; }
-.takebtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; text-align: left; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
