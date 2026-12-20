@@ -1,12 +1,12 @@
 import wx from 'wx';
 
-// 看向代说 (CC16) 公用库 v1.2.4
+// 看向代说 (CC16) 公用库 v1.2.5
 // 界面语言 = 策划案里的视线扇区图：眼部原点在左下，视线锥扇形展开指向右侧候选；
 // 选中扇区高亮，点头确认时代说扇区收束成一束并发出声波。存储/TTS/错误码与 v1.0.0 一致。
 
 export var KEY = 'sayByLookingV1';
 export var SLUG = 'say-by-looking';
-export var VERSION = '1.2.4';
+export var VERSION = '1.2.5';
 export var DEF = { selected: 0, checked: {}, records: [] };
 
 export var C_HI = '#7dff9e';
@@ -51,10 +51,13 @@ export function nav(page, url) {
 export function back(page) {
   try { wx.navigateBack(); } catch (e) { fail(page, 'E8001', 'back'); }
 }
-// ---- 按键去重（Simulator 兼容，v1.2.1；长按修复 v1.2.3；滑动误执行修复 v1.2.4）----
-// v1.2.4：三页屏上标签改非交互 view、无可聚焦按钮，宿主默认导航/激活无从在滑动 keyup 后
-// 触发主动作；滑动只移扇区/句子，执行只认 Enter 单击/点头，未点头不发声语义不变。
-// Global Studio Simulator 滑动只送 keyup（不送 keydown）、bindtap 不触发，Temple 单击 Enter 通；
+// ---- 按键去重（Simulator 兼容，v1.2.1；长按修复 v1.2.3；滑动误执行修复 v1.2.4/v1.2.5）----
+// v1.2.5 定案（key-probe Studio 原文 2026-12-20）：每个镜腿手势前宿主先送 GlobalHook
+// keydown/keyup 对——滑动=GlobalHook 对+Arrow 对，单击=GlobalHook 对+Enter 对，
+// 双击=GlobalHook 对+Backspace 对，无 nod、无 TAP。GlobalHook 是宿主前缀、不是确认：
+// 此前与 Enter 同账，滑动的 GlobalHook keydown 先执行主动作（进选句/误代说），
+// Arrow 随后才移选。现显式忽略 GlobalHook（不记账、不执行），未知 code 一律忽略。
+// v1.2.4：三页屏上标签改非交互 view、无可聚焦按钮。
 // 真机 keydown+keyup 成对到达。三页双监听靠这里去重：keydown 处理并记账，配对的 keyup
 // 一律吞掉——不设时间窗：长按 Enter 超过旧 800ms 窗松开时，keyup 曾被当新确认在选句页
 // 误代说（2026-12-20 审计实跑复现），与「未点头不发声」冲突。无配对 keydown 的 keyup
@@ -62,10 +65,12 @@ export function back(page) {
 // 长按的重复 keydown（auto-repeat）不执行、只刷新账本时间；账本超过 5s 未见 keyup 视为
 // keyup 丢失，下一次 keydown 按新按压处理，避免账本残留把按键锁死。
 // 账本在 lib 模块级、跨页共享：Enter 跳页后落在新页的 keyup 也会被吞，不误触发新页主确认（如误代说）。
-// GlobalHook 与 Enter 同账。快速连滑（up,up 或 down/up/down/up）逐次处理。
+// 快速连滑（up,up 或 down/up/down/up）逐次处理。
 var _keyDownAt = {};
 export function keyOnce(key, phase) {
-  var k = (key === 'GlobalHook') ? 'Enter' : key;
+  if (key === 'GlobalHook') return false;
+  if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return false;
+  var k = key;
   var now = Date.now();
   if (phase === 'down') {
     var prev = _keyDownAt[k];
