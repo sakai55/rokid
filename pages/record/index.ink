@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Karuta Record"
+  "title": "Karuta Record",
+  "navigationBarTitleText": "Karuta Record"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["speakTap", "resetTap", "backTap"];
+const LABELS = ["読み上げる", "リセット", "戻る"];
 
 // JP25 karuta-tori - 記録.
 // Reads wx storage 'karutaToriV1': best score, total cards taken, play
@@ -22,8 +26,13 @@ export default {
   onShow() { this._recompute(); },
   _load() { try { const v = wx.getStorageSync(KEY); if (v) return (typeof v === 'string') ? JSON.parse(v) : v; } catch (e) {} return { best: 0, takenTotal: 0, plays: 0, lastScore: 0, lastCorrect: 0, lastTaken: [] }; },
   _save(st) { try { wx.setStorageSync(KEY, st); } catch (e) {} },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute(a) { this._recomputeRaw(a); this._draw(); },
+  _draw() { L.draw(this, 'record', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
-  _recompute() {
+  _recomputeRaw() {
     const st = this._load();
     this.setData({
       status: 'かるた記録：対戦の結果は端末に保存されます',
@@ -50,47 +59,34 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'ArrowUp') { event.preventDefault(); this._sel = (this._sel + 2) % 3; this._recompute(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this._sel = (this._sel + 1) % 3; this._recompute(); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.speakTap(); return; }
+  onHeadGesture(event) { var d = (event && event.detail) || {}; var g = d.gesture || d.type || d.name || ''; if (g === 'nod') this.speakTap(); },
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix before every Temple Controls action: ignored, never executed.
+  // L.keyOnce ledger: paired keyup swallowed, orphan keyup executes once.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">かるた記録</div>
-    <div class="status">{{ status }}</div>
-    <div class="ledger">
-      <div class="lrow big">{{ r0 }}</div>
-      <div class="lrow big">{{ r1 }}</div>
-      <div class="lrow big">{{ r2 }}</div>
-    </div>
-    <div class="last">{{ last }}</div>
-    <div class="note">句集 20首はすべて自作オリジナルです。百人一首の引用ではありません。</div>
-    <div class="btnrow">
-      <button class="recbtn main" bindtap="speakTap">読み上げる</button>
-      <button class="recbtn" bindtap="resetTap">リセット</button>
-      <button class="recbtn" bindtap="backTap">戻る</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">かるた記録</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ last }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.ledger { margin-top: 16px; border-left: 6px solid rgba(64,255,94,0.8); padding: 4px 0 4px 14px; background-color: #04140a; }
-.lrow.big { color: #7dff9e; font-size: 18px; line-height: 38px; white-space: nowrap; overflow: hidden; }
-.last { color: #40ff5e; font-size: 13px; margin-top: 14px; white-space: nowrap; overflow: hidden; }
-.note { color: rgba(125,255,158,0.75); font-size: 11px; margin-top: 8px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 16px; }
-.recbtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 13px; padding: 6px 0; text-align: center; border-radius: 6px; }
-.btnrow .recbtn:last-child { margin-right: 0; }
-.recbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
