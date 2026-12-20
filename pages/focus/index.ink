@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Task Anchor Focus"
+  "title": "Task Anchor Focus",
+  "navigationBarTitleText": "Task Anchor Focus"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["driftTap", "doneTap", "nextTap", "prevTap", "backTap"];
+const LABELS = ["自报/开始", "完成", "下一任务", "上一任务", "返回"];
 
 // CC13 task-anchor - focus page (hourglass timer dial).
 // One task name stays resident at the top. A 25-minute focus segment runs
@@ -23,7 +27,7 @@ const NEXT = ['先写第一题', '先写第一段', '先收拾桌面一件', '�
 export default {
   data: { task: '', big: '', seg: '', hint: '', driftLine: '', evt: 'EVT: ready' },
 
-  onLoad() {
+  onLoad() { this._focus = 0;
     try { this.enableWorldAwareness(); } catch (e) {}
     this._sel = 0; this._running = false; this._elapsed = 0; this._timer = null; this._lastMark = 0;
     const st = this._load();
@@ -41,8 +45,13 @@ export default {
   },
   _fmt(s) { const m = Math.floor(s / 60); const r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; },
   _stopTimer() { if (this._timer) { try { clearInterval(this._timer); } catch (e) {} this._timer = null; } },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'focus', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
-  _recompute() {
+  _recomputeRaw() {
     const task = TEMPLATES[this._sel];
     this.setData({
       task: '正在做：' + task,
@@ -107,48 +116,35 @@ export default {
     const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
     if (g === 'nod') this.driftTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.driftTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this._sel = (this._sel + TEMPLATES.length - 1) % TEMPLATES.length; this._recompute(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this._sel = (this._sel + 1) % TEMPLATES.length; this._recompute(); return; }
+  nextTap() { this._sel = (this._sel + 1) % TEMPLATES.length; this._recompute(); },
+  prevTap() { this._sel = (this._sel + TEMPLATES.length - 1) % TEMPLATES.length; this._recompute(); },
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook host
+  // prefix and unknown codes are ignored outright; L.keyOnce ledger dedupes
+  // down+up pairs so a long press never executes twice on release.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="task">{{ task }}</div>
-    <div class="dialwrap">
-      <div class="dial">
-        <div class="big">{{ big }}</div>
-        <div class="seg">{{ seg }}</div>
-      </div>
-    </div>
-    <div class="hint">{{ hint }}</div>
-    <div class="drift">{{ driftLine }}</div>
-    <div class="btnrow">
-      <button class="dialbtn main" bindtap="driftTap">自报 / 开始</button>
-      <button class="dialbtn" bindtap="doneTap">完成</button>
-      <button class="dialbtn" bindtap="backTap">返回</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">专注计时</text>
+    <text class="status">{{ task }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ hint }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; text-align: center; }
-.task { color: #7dff9e; font-size: 20px; font-weight: bold; white-space: nowrap; overflow: hidden; }
-.dialwrap { margin-top: 14px; }
-.dial { width: 220px; height: 150px; margin-left: 114px; border: 3px solid rgba(64,255,94,0.85); border-radius: 50%; background-color: #071c0c; padding-top: 36px; box-sizing: border-box; }
-.big { color: #7dff9e; font-size: 34px; font-weight: bold; font-family: monospace; }
-.seg { color: #40ff5e; font-size: 11px; margin-top: 6px; }
-.hint { color: #40ff5e; font-size: 14px; margin-top: 14px; white-space: nowrap; overflow: hidden; }
-.drift { color: rgba(125,255,158,0.85); font-size: 11px; margin-top: 6px; }
-.btnrow { display: flex; flex-direction: row; margin-top: 14px; }
-.dialbtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 14px; padding: 7px 0; text-align: center; border-radius: 50%; }
-.btnrow .dialbtn:last-child { margin-right: 0; }
-.dialbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; text-align: left; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
