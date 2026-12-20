@@ -1,67 +1,144 @@
 # Yutnori Game
 
-**Studio 导入地址**（复制到 Global AIUI Studio 的 Import Project 输入框）：
+**Studio 가져오기 주소**(Global AIUI Studio의 Import Project 입력란에 붙여 넣으세요):
+
 ```
 https://github.com/sakai55/rokid/tree/agent-yutnori-game
 ```
 
-**AIX 直接下载**（最新版）：[yutnori-game.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/yutnori-game.aix)
+**AIX 직접 다운로드**(최신 v1.1.0): [yutnori-game.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/yutnori-game.aix)
 
-一句话场景：家人在春节或中秋聚会时，不用手、只用头部动作玩 윷놀이，先到 20 格者胜。
+![메커니즘 그림: 원형 윷판 궤도와 지름길 현, 가운데 던져진 윷가락 네 개, 궤도 위에서 빛나는 두 말과 결승 깃발](../screenshots/yutnori-game/proposal-yutnori-game-drawn.png)
 
-方向构成：韩国在地 × 游戏 × 注意力。在地性落在 설날·추석 家族 윷놀이；游戏承担玩法闭环一环（开始／掷棒移子／输赢计分）；注意力承担棋子位置、比分与成绩记录的守候一环。
+> *윷판이 곧 화면이고, 말은 궤도 위에서 빛난다.* KR17 · 한국 현지 × 게임 × 주의. v1.1.0 화면은 원형 윷판 그 자체로 그려진다: 20칸이 궤도를 이루고 지름길 현이 가운데를 가로지르며, 네 가락 윷이 던져진 모습으로 가운데 놓이고, 차례인 말이 궤도 위에서 빛난다. 던지기 페이지에서는 윷가락이 공중에 흩어지고 결과 칸이 빛나며, 기록 페이지에서는 완주 궤적이 궤도를 한 바퀴 감는다.
 
-## 预览截图
+## 왜 만드는가 — 명절에 모인 가족, 손은 이미 바쁘다
 
-![总览](<../screenshots/yutnori-game/preview-yutnori-game-index.png>)
-![掷棒](<../screenshots/yutnori-game/preview-yutnori-game-throw.png>)
-![掷棒二](<../screenshots/yutnori-game/preview-yutnori-game-throw-s2.png>)
-![记录](<../screenshots/yutnori-game/preview-yutnori-game-record.png>)
-![记录二](<../screenshots/yutnori-game/preview-yutnori-game-record-s2.png>)
+설날과 추석에 가족이 모이면 윷놀이 판이 벌어지지만, 손은 전을 집고 잔을 들고 아이를 안느라 바쁘다. 휴대전화를 꺼내 윷놀이 앱을 여는 순간 그 판은 가족의 놀이가 아니라 혼자 보는 화면이 된다.
 
-## 结构与功能
+이 에이전트는 순서를 뒤집는다. 윷은 고개를 끄덕여 던지고, 말은 눈앞의 궤도 위를 달리고, 결과와 칸 수는 음성으로 알려준다. 손은 그대로 가족과 함께 있다.
 
-- 页清单（3 页）：总览 index（20 格棋盘＋双方棋子位置＋比分）／掷棒 throw（点头/Enter 掷棒、按结果移子、到终点结算）／记录 record（胜负・掷棒次数・最佳记录）。
-- 内容集计数：윷棒结果 5 种（도・개・걸・윷・모，每种含步数与说明）＋棋盘 20 格；윷/모 另奖励再掷一次。
-- 闭环：进入总览 → 掷棒页点头掷棒（TTS 报结果与步数）→ 移子、到 20 格结算胜负 → 记录页查看并朗读成绩；胜负・掷棒次数・最佳记录跨会话持久化（存储键 `yutnoriV1`），可反复开局。
+## 왜 안경인가 — 휴대전화, 시계, 이어폰과의 차이
 
-## 手势映射
+- **휴대전화**: 앱을 여는 데 한 손과 한 번의 고개 숙임이 필요하고, 화면을 보는 동안 가족의 얼굴이 사라진다.
+- **시계**: 손목을 들어 점수는 볼 수 있지만, 20칸 말판과 두 말의 위치는 그 작은 화면에 담기지 않는다.
+- **이어폰**: 결과는 읽어줄 수 있어도 말판이 어디까지 왔는지는 머릿속으로 그려야 한다.
+- **안경**: 말판이 시선 안에 있고, 던지기는 끄덕임 한 번이다. 놀이의 무대는 가족이 앉은 자리 그대로다.
 
-| 操作 | 效果 |
+던지기는 시범 무작위 수임을 화면과 이 문서에 그대로 밝힌다. 실제 윷 인식이 아니며, 윷 면 표시는 결과의 시각화일 뿐 센서 값이 아니다.
+
+## 기능
+
+가족이 명절에 모였을 때 손을 쓰지 않고 머리 움직임만으로 윷놀이를 하고, 20칸에 먼저 도착하는 사람이 이긴다. 전체 보기에서 말판과 점수를 확인하고, 던지기 페이지에서 끄덕여 윷을 던지고, 기록 페이지에서 성적을 읽어준다. 승패·던진 횟수·최소 기록은 세션을 넘어 저장되어 판을 반복해서 열 수 있다.
+
+## 장면
+
+설날·추석 가족 모임에서, 손을 쓰지 않고 고개 끄덕임만으로 윷을 던지고 말을 옮기는 두 사람(나와 가족)의 대결.
+
+## 방향 구성
+
+한국 현지 × 게임 × 주의. 현지는 설날·추석 가족 윷놀이에 뿌리내리고, 게임은 플레이의 폐쇄 루프 한 고리(시작/윷 던져 말 옮기기/승패 점수)를 맡고, 주의는 말 위치, 점수, 성적 기록을 지키는 고리를 맡는다.
+
+## 안경 독점 능력
+
+손을 쓰지 않는 던지기: 고개 끄덕임(onHeadGesture의 nod)이나 확인 키로 윷을 던지고, 결과대로 말이 눈앞 궤도 위를 옮겨 가며, TTS가 결과와 칸 수를 알린다. 접선은 이렇다. 권한 선언은 없고, 던지기 페이지가 5가지 결과 중 하나를 시범 무작위로 뽑아 말을 옮기고, 20칸에 닿으면 승패를 정산해 저장 키에 기록한 뒤 말판을 초기화한다. 윷과 모는 한 번 더 던지는 보너스가 있다. 휴대전화 앱으로 바꾸면 던지는 손과 보는 눈이 가족에게서 떨어진다.
+
+## 페이지
+
+세 페이지 모두 canvas로 그린다(480×352, 단색 녹색 계열). 페이지마다 구도가 다르고, 선택 상자나 항목 줄은 없다:
+
+| 페이지 | 화면 |
 |---|---|
-| 首页 ArrowUp/ArrowDown | 循环选子页（▶ 标记） |
-| 首页 Enter | 打开选中子页 |
-| 掷棒页 Enter／点头 | 掷棒（主动作） |
-| 掷棒页 ArrowUp/ArrowDown | 上／下一条结果说明 |
-| 记录页 ArrowUp/ArrowDown | 上／下一行记录 |
-| 记录页 Enter／点头 | 朗读记录 |
+| pages/index | 원형 윷판 궤도 20칸과 지름길 현, 가운데 던져진 윷가락 네 개, 차례인 말이 빛나고 결승 깃발이 선다 |
+| pages/throw | 윷가락 네 개가 공중에 흩어지고 움직임 궤적이 남으며, 결과 이름과 칸 수가 크게 뜨고 아래 작은 궤도에서 말이 옮겨 간다 |
+| pages/record | 완주 궤적이 궤도를 감고, 네 기록(나 승리/가족 승리/전체 던짐/최소 기록)이 궤도 둘레의 메달리온에 새겨진다 |
 
-## 权限
+## 콘텐츠 집합
 
-无。TTS 用宿主固定音色，不设置 utterance 的 `lang`。
+윷 결과 5가지(도 1칸, 개 2칸, 걸 3칸, 윷 4칸+한 번 더, 모 5칸+한 번 더, 각 결과에 칸 수와 설명 포함)와 말판 20칸. 두 말(나와 가족)이 번갈아 던지며, 20칸에 먼저 닿은 쪽이 이긴다.
 
-## 诚实边界
+## 세션을 넘는 저장
 
-- 掷棒是演示随机数（在 5 种结果中随机选一），不是物理 윷 识别；棒面显示是结果的可视化，不是传感器读数。
-- 头部动作宜缓慢、小幅；疼痛或眩晕时立即停止，不主张任何医疗效果。
+저장 키 `yutnoriV1`(두 말의 위치, 차례, 이번 판 던진 횟수, 양쪽 승수, 전체 던진 횟수, 최소 던짐 승리 기록).
 
-## 设备测试信息
+## 권한
 
-| 项目 | 内容 |
+없음. TTS는 호스트 고정 음색을 사용하고, utterance의 `lang`은 설정하지 않는다.
+
+## 제스처 매핑
+
+| 제스처(관자놀이 터치패드) | 키 이벤트 | 이 기기에서의 역할 |
+|---|---|---|
+| 한 손가락 탭 | Enter | 현재 초점 라벨 실행(들어가기/다음, 윷 던지기/뒤로, 기록 읽기/다음 줄/뒤로) |
+| 위·아래 스와이프 | ArrowUp / ArrowDown | 그려진 라벨 사이에서 초점만 이동, 스와이프는 절대 실행하지 않는다 |
+| 고개 끄덕임 | onHeadGesture('nod') | 주 확인(첫 페이지 들어가기, 던지기 페이지 윷 던지기, 기록 페이지 기록 읽기) |
+| 두 번 탭 | Backspace | 이전 페이지로 돌아가기 |
+
+라벨은 canvas에 그려진 것이지 버튼이 아니다: 시뮬레이터 스와이프(keyup만 옴)는 초점만 옮기고, 길게 눌렀다 떼어도 두 번 실행되지 않으며, 실행은 탭과 끄덕임만 인정한다.
+
+## 오류 코드
+
+이 기기는 v1.0.0부터 오류 코드 접선이 없다: 저장 읽기와 쓰기, 음성 안내, 페이지 이동의 실패는 조용히 넘어가며, 화면에 맨 코드가 뜨지 않는다. v1.1.0에서도 이 상태는 그대로 유지한다(메커니즘을 임의로 바꾸지 않는다). 전 함대 공통 코드표에 맞추는 일은 등록처의 판정을 기다리는 빈틈으로 남긴다.
+
+## 판정 설명
+
+던지기는 시범 무작위 수임을 명시한 단일 메커니즘 게임이다: 시작, 윷 던져 말 옮기기, 승패와 점수 정산까지 한 판의 폐쇄 루프가 닫히고, 기록이 세션을 넘어 남아 다음 판으로 이어진다. 실제 윷가락을 인식한다고 주장하지 않으므로, 물리 인식 게임과는 판정이 다르다.
+
+## 정직한 경계
+
+- 윷 던지기는 데모 난수이다(5가지 결과 중 하나를 무작위로 선택). 실제 윷 인식이 아니고, 윷 면 표시는 결과의 시각화이며 센서 값이 아니다.
+- 머리 움직임은 천천히, 작게 하세요. 통증이나 어지러움이 있으면 즉시 멈추고, 어떤 의료 효과도 주장하지 않는다.
+- 미리보기 호스트에는 고개 끄덕임이 없어 던지기는 확인 키로만 재현된다. 승패 정산 후 말판은 곧바로 초기화되므로, 승리 순간 화면은 미리보기에 남지 않는다.
+- 오류 코드 접선이 없어 실패가 조용히 넘어간다(위 오류 코드 절 참조).
+
+## 미리보기 스크린샷
+
+v1.1.0 로컬 미리보기 렌더링(480×352 안경 캔버스, 2배 출력 960×704):
+
+![preview-yutnori-game-index.png](../screenshots/yutnori-game/preview-yutnori-game-index.png)
+![preview-yutnori-game-throw.png](../screenshots/yutnori-game/preview-yutnori-game-throw.png)
+![preview-yutnori-game-throw-s2.png](../screenshots/yutnori-game/preview-yutnori-game-throw-s2.png)
+![preview-yutnori-game-record.png](../screenshots/yutnori-game/preview-yutnori-game-record.png)
+![preview-yutnori-game-record-s2.png](../screenshots/yutnori-game/preview-yutnori-game-record-s2.png)
+
+## 심사 자료
+
+### Feature Description
+
+가족 윷놀이: 머리 움직임만으로 윷을 던지고 20칸 원형 말판을 달려, 결승점에 먼저 닿는 사람이 이기며, 승패와 던진 기록은 세션을 넘어 저장됩니다. 도·개·걸·윷·모 다섯 결과와 한 번 더 던지는 보너스, 음성 안내까지 손을 쓰지 않고 한 판이 닫힙니다. 던지기는 시범 무작위 수임을 그대로 밝힙니다.
+
+### Opening Message
+
+설날·추석 가족 윷놀이를 머리 움직임만으로 즐기세요. 고개를 끄덕이면 윷이 던져지고, 20칸에 먼저 도착하면 승리합니다.
+
+### Preview Media
+
+[preview-yutnori-game-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/yutnori-game/preview-yutnori-game-video.mp4)
+![preview-yutnori-game-index.png](../screenshots/yutnori-game/preview-yutnori-game-index.png)
+![preview-yutnori-game-throw-s2.png](../screenshots/yutnori-game/preview-yutnori-game-throw-s2.png)
+![preview-yutnori-game-record.png](../screenshots/yutnori-game/preview-yutnori-game-record.png)
+
+### Change Log
+
+#### Build 1.1.0
+
+- Features added: 그려진 원형 윷판 화면(세 페이지 canvas: 궤도 전체 보기, 공중의 윷가락 던지기, 완주 궤적 기록); 메커니즘 그림 proposal-yutnori-game-drawn.png; 15초 미리보기 동영상 재녹화; keyup 짝 장부로 시뮬레이터 스와이프는 초점만 이동하고 길게 눌러도 두 번 실행되지 않음
+- Improvements: 페이지마다 def에 navigationBarTitleText 병기(aix check 깨끗함); 그리기 원시 도형을 lib.js로 모음; 라벨을 버튼 대신 canvas에 그림; README를 해설 서사로 재작성
+- Fixes: 없음(메커니즘, 콘텐츠 집합, 저장 키, 권한은 v1.0.0과 동일하고, 오류 코드 접선이 없는 상태도 그대로)
+
+#### Build 1.0.0
+
+- Features added: 20칸 말판 전체 보기, 결과 5가지 던지기 페이지, 승패 정산, 승패와 던진 기록 저장
+- Improvements: 없음(첫 버전)
+- Fixes: 없음(첫 버전)
+
+## 기기 테스트 정보
+
+| 항목 | 내용 |
 |---|---|
-| Studio 名 | 待回填 |
-| Version | 1.0.0 |
-| App Category | 待回填 |
-| Intent Description | 待回填 |
-| Agent ID | 待回填 |
-| 状态 | 未导入／未真机验证 |
-
-## 提审资料 (Review Submission)
-
-- Feature Description：家族 윷놀이：只用头部动作掷棒、走 20 格棋盘，先到终点者胜，胜负与掷棒记录跨会话保存。
-- Opening Message：설날·추석 가족 윷놀이를 머리 움직임만으로 즐기세요. 고개를 끄덕이면 윷이 던져지고, 20칸에 먼저 도착하면 승리합니다.
-- Preview Media：预览截图见上（截图由开发流程后补，至少 1 图＋1 视频，视频 ≤60 秒）。
-- Change Log（Build 1.0.0）：
-  - Features added：20 格棋盘总览、5 种结果掷棒页、胜负结算、胜负与掷棒记录持久化。
-  - Improvements：无（首版）。
-  - Fixes：无（首版）。
+| Studio 이름 | 기입 예정 |
+| Version / Build | 1.1.0 |
+| App Category | 기입 예정 |
+| Intent Description | 기입 예정 |
+| Agent ID | 기입 예정 |
+| 상태 | 실기기 검증 전 |
