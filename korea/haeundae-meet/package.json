@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "해운대 만남", "keywords": [], "license": "ISC", "main": "app.js", "name": "haeundae-meet", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "해운대 만남",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "haeundae-meet",
+  "version": "1.1.0"
+}

@@ -1,106 +1,107 @@
 # Ghana Stew Watch
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-ghana-stew-watch
 ```
 
-[ghana-stew-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/ghana-stew-watch.aix)
+AIX direct download（v1.1.0）：[ghana-stew-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/ghana-stew-watch.aix)
+
+![Drawn interface](../../screenshots/ghana-stew-watch/proposal-ghana-stew-watch-drawn.png)
+
+Six clay pots in two rows over a market fire, each lid pattern different; the chosen pot lid lifts, and on the watch page the big pot simmers with steam as time runs. WA39, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-While the Ghanaian stew cooks, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready - several dishes, none burnt.
+Groundnut Stew、Light Soup、Palm Nut Soup、Jollof Rice、Waakye、Banku
 
-## Scene
+## Scenario
 
-While the Ghanaian stew cooks, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready.
+Six clay pots in two rows over a market fire, each lid pattern different; the chosen pot lid lifts, and on the watch page the big pot simmers with steam as time runs
 
-## Direction composition
+## Direction design
 
-Ghana local scene x attention (multi-dish timer watch) x directional (head-turn dish selection). Three gates: scene (a cook on stew day with both hands busy at the fire); loop (pick a dish, nod to start its timer, hear the ready reminder, log the dish off); thickness (6 Ghanaian dishes with suggested seconds + multi-step flow + cross-session records). Attention carries the timing watch; directional carries the head-turn dish selection.
+Six clay pots in two rows over a market fire, each lid pattern different; the chosen pot lid lifts, and on the watch page the big pot simmers with steam as time runs
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod to start a timer while hands are busy: with both hands busy, the cook cannot take out a phone; looking at a dish selects it and a nod starts its timer. Wiring: pages/watch/index.ink _startSensor + _onYaw + onHeadGesture nod to primaryTap to start the timer. The watch page onLoad reads stored selected to set the initial dish.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 Ghanaian dishes with suggested seconds |
-| pages/watch | Head-turn dish switch, nod to start timer, ready reminder |
-| pages/record | Off-the-fire records |
+| index | Six clay pots in two rows over a market fire, each lid pattern different; the chosen pot lid lifts, and on the watch page the big pot simmers with steam as time runs |
+| record | record |
+| watch | watch |
 
 ## Content set
 
-6 Ghanaian dishes with suggested seconds: Groundnut Stew 1800, Light Soup 1200, Palm Nut Soup 1500, Jollof Rice 1500, Waakye 2400, Banku 900.
+Groundnut Stew、Light Soup、Palm Nut Soup、Jollof Rice、Waakye、Banku
 
-## Cross-session storage
+## Persistence
 
-Storage key `ghanaStewWatchV1` (timers per dish, off-the-fire records, lastError).
+`ghanaStewWatchV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- This agent does not measure doneness; it only reminds by time. Seconds are a guide and vary with fire heat and dish size.
-- Tapping before time only tells the time left; no record is written.
-- Each dish reminds only once when its time is up; the off record is written only by confirming after time.
-- Without a sensor, buttons change the dish; timing itself does not depend on the sensor.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
 ![preview-ghana-stew-watch-index.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-index.png)
-![preview-ghana-stew-watch-watch.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-watch.png)
-![preview-ghana-stew-watch-watch-s2.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-watch-s2.png)
 ![preview-ghana-stew-watch-record.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-record.png)
-
-## Review Submission
-
-### Feature Description
-
-While the Ghanaian stew cooks, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready - several dishes, none burnt.
-
-### Opening Message
-
-While the Ghanaian stew cooks, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready - several dishes, none burnt.
-
-### Preview Media
-
-[preview-ghana-stew-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/ghana-stew-watch/preview-ghana-stew-watch-video.mp4)
-![preview-ghana-stew-watch-index.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-index.png)
-![preview-ghana-stew-watch-watch.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-watch.png)
 ![preview-ghana-stew-watch-watch-s2.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-watch-s2.png)
+![preview-ghana-stew-watch-watch.png](../../screenshots/ghana-stew-watch/preview-ghana-stew-watch-watch.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: Six clay pots in two rows over a market fire, each lid pattern different; the chosen pot lid lifts, and on the watch page the big pot simmers with steam as time runs。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: Ghana Stew Watch — Six clay pots in two rows over a market fire, each lid pattern different; the chosen pot lid lifts, and on the watch page the big pot simmers with steam as time runs
+
+Preview Media: [preview-ghana-stew-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/ghana-stew-watch/preview-ghana-stew-watch-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Ghana Stew Watch |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | WA39 |
+| Status | Not yet device-verified |

@@ -6,101 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-china-crab-watch
 ```
 
-[china-crab-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-crab-watch.aix)
+AIX 直链下载（v1.1.0）：[china-crab-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-crab-watch.aix)
+
+![绘制图](../../screenshots/china-crab-watch/proposal-china-crab-watch-drawn.png)
+
+竹蒸笼俯视：六只螃蟹带钳与八足排在笼格里，选中蟹钳子举起发亮；守候页蒸笼叠层剖面里大蟹卧姜片、蒸汽即剩余。WA40，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-中国家庭蒸螃蟹时做饭者双手忙、看向一蒸笼、点头登记计时，到时提醒出笼并留记录，多笼不蒸老。
+大闸蟹、梭子蟹、青蟹、花蟹、面包蟹、毛蟹
 
 ## 场景
 
-中国家庭蒸螃蟹时做饭者双手忙，看向一蒸笼、点头登记计时，多笼不蒸老。
+竹蒸笼俯视：六只螃蟹带钳与八足排在笼格里，选中蟹钳子举起发亮；守候页蒸笼叠层剖面里大蟹卧姜片、蒸汽即剩余
 
 ## 方向构成
 
-中国在地 × 注意力（多蒸笼计时守候）× 指向性（转头切笼位）。
+竹蒸笼俯视：六只螃蟹带钳与八足排在笼格里，选中蟹钳子举起发亮；守候页蒸笼叠层剖面里大蟹卧姜片、蒸汽即剩余
 
 ## 眼镜独占能力
 
-视线与头部方向协调＋双手忙时点头计时：双手忙无法掏手机，转头到哪种螃蟹就守哪种螃蟹，点头即登记。接线：pages/watch/index.ink 的 _startSensor＋_onYaw＋点头触发 primaryTap 登记计时。守候页 onLoad 读存储 selected 定初始点位。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 6 组螃蟹与建议秒数 |
-| pages/watch | 转头切笼位、点头登记计时、到时提醒出笼 |
-| pages/record | 出笼记录 |
+| index | 竹蒸笼俯视：六只螃蟹带钳与八足排在笼格里，选中蟹钳子举起发亮；守候页蒸笼叠层剖面里大蟹卧姜片、蒸汽即剩余 |
+| record | record |
+| watch | watch |
 
 ## 内容集
 
-6 组螃蟹与建议蒸制秒数：大闸蟹 900 秒、梭子蟹 720 秒、青蟹 780 秒、花蟹 600 秒、面包蟹 900 秒、毛蟹 840 秒。
+大闸蟹、梭子蟹、青蟹、花蟹、面包蟹、毛蟹
 
 ## 跨会话持久化
 
-存储键 `chinaCrabWatchV1`（各蒸笼计时、出笼记录、lastError）。
+`chinaCrabWatchV1`
 
 ## 权限
 
-无清单权限。语音播报不需要清单权限，相机与定位不用。
+无
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7001` 头部传感器不可用或读数失败
+E3005、E5001、E5002、E7001、E8001
 
-- 只按时间提醒，不声称测熟度；熟度以现场判断为准。
-- 计时未到时点登记只报剩余时间，不写记录。
-- 到时提醒每笼只说一次，出笼记录只由到时后的登记确认写下。
-- 无传感器时按钮切笼位可玩，计时本身不依赖传感器。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
 ![preview-china-crab-watch-index.png](../../screenshots/china-crab-watch/preview-china-crab-watch-index.png)
-![preview-china-crab-watch-watch.png](../../screenshots/china-crab-watch/preview-china-crab-watch-watch.png)
-![preview-china-crab-watch-watch-s2.png](../../screenshots/china-crab-watch/preview-china-crab-watch-watch-s2.png)
 ![preview-china-crab-watch-record.png](../../screenshots/china-crab-watch/preview-china-crab-watch-record.png)
+![preview-china-crab-watch-watch-s2.png](../../screenshots/china-crab-watch/preview-china-crab-watch-watch-s2.png)
+![preview-china-crab-watch-watch.png](../../screenshots/china-crab-watch/preview-china-crab-watch-watch.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 竹蒸笼俯视：六只螃蟹带钳与八足排在笼格里，选中蟹钳子举起发亮；守候页蒸笼叠层剖面里大蟹卧姜片、蒸汽即剩余。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-中国家庭蒸螃蟹时做饭者双手忙、看向一蒸笼、点头登记计时，到时提醒出笼并留记录，多笼不蒸老。
+Opening Message: 蒸螃蟹守候 — 竹蒸笼俯视：六只螃蟹带钳与八足排在笼格里，选中蟹钳子举起发亮；守候页蒸笼叠层剖面里大蟹卧姜片、蒸汽即剩余
 
-### Opening Message
+Preview Media: [preview-china-crab-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-crab-watch/preview-china-crab-watch-video.mp4)
 
-中国家庭蒸螃蟹时做饭者双手忙、看向一蒸笼、点头登记计时，到时提醒出笼并留记录，多笼不蒸老。
-
-### Preview Media
-
-[preview-china-crab-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-crab-watch/preview-china-crab-watch-video.mp4)
-![preview-china-crab-watch-index.png](../../screenshots/china-crab-watch/preview-china-crab-watch-index.png)
-![preview-china-crab-watch-watch.png](../../screenshots/china-crab-watch/preview-china-crab-watch-watch.png)
-![preview-china-crab-watch-watch-s2.png](../../screenshots/china-crab-watch/preview-china-crab-watch-watch-s2.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 蒸螃蟹守候 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | WA40 |
+| 状态 | 未真机验证 |

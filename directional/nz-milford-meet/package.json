@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "NZ Milford Meet", "keywords": [], "license": "ISC", "main": "app.js", "name": "nz-milford-meet", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "NZ Milford Meet",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "nz-milford-meet",
+  "version": "1.1.0"
+}
