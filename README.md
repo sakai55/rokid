@@ -6,103 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-china-oldtown-photo
 ```
 
-[china-oldtown-photo.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-oldtown-photo.aix)
+AIX 直链下载（v1.1.0）：[china-oldtown-photo.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-oldtown-photo.aix)
+
+![绘制图](../screenshots/china-oldtown-photo/proposal-china-oldtown-photo-drawn.png)
+
+丽江古城：玉龙雪山为背景、大水车临渠转动、石桥跨水，六处是四方街牌坊、木府门、大研花巷灯笼、黑龙潭塔、狮子山亭与束河古桥小景。DI76，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-丽江古城参观者双手拿导览册，看向古城区域、点头触发拍照核对 12 个拍照点，差一处不算走完。
+四方街、木府、大研花巷、黑龙潭、狮子山、束河古镇
 
 ## 场景
 
-丽江古城参观者双手拿导览册，看向古城区域、点头触发拍照核对 12 个拍照点。
+丽江古城：玉龙雪山为背景、大水车临渠转动、石桥跨水，六处是四方街牌坊、木府门、大研花巷灯笼、黑龙潭塔、狮子山亭与束河古桥小景
 
 ## 方向构成
 
-中国在地 × 指向性（视线拍照核对）× 注意力。
+丽江古城：玉龙雪山为背景、大水车临渠转动、石桥跨水，六处是四方街牌坊、木府门、大研花巷灯笼、黑龙潭塔、狮子山亭与束河古桥小景
 
 ## 眼镜独占能力
 
-解放双手的第一视角即时捕获：双手拿导览册时无法掏手机，看向古城区域、点头即拍照，拍照是走完放行的必经步。接线：app.json 声明 CAMERA，pages/photo/index.ink photoTap（getUserMedia＋ImageCapture.takePhoto），Blob 转 data URL 用 arrayBuffer＋分块 btoa。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 6 处古城区 |
-| pages/photo | 拍照＋12 个拍照点打勾 |
-| pages/record | 走完记录 |
+| index | 丽江古城：玉龙雪山为背景、大水车临渠转动、石桥跨水，六处是四方街牌坊、木府门、大研花巷灯笼、黑龙潭塔、狮子山亭与束河古桥小景 |
+| photo | photo |
+| record | record |
 
 ## 内容集
 
-古城区 6 处×拍照点 12 个：四方街（街口／石板路）、木府（正门／议事厅前）、大研花巷（巷口／灯笼下）、黑龙潭（潭边／望雪山处）、狮子山（山顶／万古楼前）、束河古镇（古桥／青龙桥边）。
+四方街、木府、大研花巷、黑龙潭、狮子山、束河古镇
 
 ## 跨会话持久化
 
-存储键 `chinaOldtownPhotoV1`（已选古城区、已打勾拍照点、拍照时间与字节数、走完记录、lastError）。照片本身只在会话内保留，不持久化。
+`chinaOldtownPhotoV1`
 
 ## 权限
 
-声明 CAMERA。定位与媒体权限不用。
+CAMERA
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7001` 头部传感器不可用或读数失败
-- `E8004` 相机接口缺失
-- `E2001` 拍照失败
-- `E2013` 照片编码失败
+E2001、E2013、E3005、E5001、E5002、E7001、E8001、E8004
 
-- 照片只作本人核对，不识别他人正脸，不声称自动识别景点。
-- 没拍照不能确认走完，未打勾的拍照点只提醒，不写记录。
-- 预览无相机时拍照如实失败，绝不伪造成成功。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
 ![preview-china-oldtown-photo-index.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-index.png)
-![preview-china-oldtown-photo-photo.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-photo.png)
 ![preview-china-oldtown-photo-photo-s2.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-photo-s2.png)
+![preview-china-oldtown-photo-photo.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-photo.png)
 ![preview-china-oldtown-photo-record.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-record.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 丽江古城：玉龙雪山为背景、大水车临渠转动、石桥跨水，六处是四方街牌坊、木府门、大研花巷灯笼、黑龙潭塔、狮子山亭与束河古桥小景。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-丽江古城参观者双手拿导览册，看向古城区域、点头触发拍照核对 12 个拍照点，差一处不算走完。
+Opening Message: 丽江古城拍照核对 — 丽江古城：玉龙雪山为背景、大水车临渠转动、石桥跨水，六处是四方街牌坊、木府门、大研花巷灯笼、黑龙潭塔、狮子山亭与束河古桥小景
 
-### Opening Message
+Preview Media: [preview-china-oldtown-photo-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-oldtown-photo/preview-china-oldtown-photo-video.mp4)
 
-丽江古城参观者双手拿导览册，看向古城区域、点头触发拍照核对 12 个拍照点，差一处不算走完。
-
-### Preview Media
-
-[preview-china-oldtown-photo-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-oldtown-photo/preview-china-oldtown-photo-video.mp4)
-![preview-china-oldtown-photo-index.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-index.png)
-![preview-china-oldtown-photo-photo.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-photo.png)
-![preview-china-oldtown-photo-photo-s2.png](../screenshots/china-oldtown-photo/preview-china-oldtown-photo-photo-s2.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 丽江古城拍照核对 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | DI76 |
+| 状态 | 未真机验证 |
