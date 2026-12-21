@@ -6,35 +6,56 @@
 https://github.com/sakai55/rokid/tree/agent-china-lijiang-meet
 ```
 
-[china-lijiang-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-lijiang-meet.aix)
+**AIX 直链下载**（最新 v1.1.0）：[china-lijiang-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-lijiang-meet.aix)
+
+![机制绘制图：丽江大水车圆轮居左，溪流横贯画面，六处集合点是水巷两岸的小景——市场摊、广场集合柱、五一街牌坊、三眼井柳树与大石桥，光束沿水面指向选中的一处](../screenshots/china-lijiang-meet/proposal-china-lijiang-meet-drawn.png)
+
+> *水巷就是界面，光沿水面走。* DI112 · 中国在地 × 指向性 GPS × 路缘坡。v1.1.0 界面画成丽江古城的玉河水巷本身：大水车在左端转动，溪流横贯，六处集合点是两岸的六个小景，选中的一处亮起、光束沿水面指过去；指引页测到位置后光束按真实八方位射出并带距离刻度；记录页每回到达在水巷上空多挂一盏灯笼。
+
+## 为什么做它 — 走散发生在石板路与水巷之间
+
+在丽江古城走散，从来不是站在空旷广场上的时候。是在五一街的人流里被挤开，在大石桥头回头发现同伴不见了，在三眼井边分不清哪条巷子通回玉河广场——古城巷道纵横、水系绕街，地图上的图钉和眼前的石板路对不上号，掏手机低头看图的那几秒，人流又把你推远了几步。
+
+这个智能体把顺序倒过来。集合点不是走散之后在地图上找的，是出发前站在大水车或大石桥边用 GPS 登记的。之后无论被挤到哪条巷子，一次测位置就给出八方位（北/东北/东/东南/南/西南/西/西北）与距离，语音播报，光束沿水巷画在眼前。双手继续扶栏、牵同伴。
+
+## 为什么是眼镜 — 与手机、手表、耳机的区别
+
+- **手机**：地图再准也要一只手、一次解锁、一次低头，在人挤人的石板路上这三样都别扭。
+- **手表**：抬腕能看距离，却指不了方向，小箭头还要另一只手操作。
+- **耳机**：能念「东北方向约 120 米」，但念出来的方位没有参照系，东北还得你自己找。
+- **眼镜**：显示就在视线轴上，方位光束画在你正看着的方向上，登记与测位置靠镜腿滑动、点按或点头。方向信息出现在方向本身所在的地方——这正是这台机器的全部论点。
+
+独占性同样直白：没登记就没有光束；测不到 GPS 就给裸错误码，绝不编一个位置安慰人。
 
 ## 功能
 
-丽江古城游客双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
+丽江古城游客双手扶栏不用掏手机，凭 GPS 八方位与距离回到登记的集合点并记录到达。选点、登记、测位置、记到达，四步闭环可全天反复用。
 
 ## 场景
 
-丽江古城游客双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点。
+丽江古城游客在人流与水巷之间走散后，凭方位距离走回集合点。
 
 ## 方向构成
 
-中国在地 × 指向性 GPS × 路缘坡（古城游客）。
+中国在地 × 指向性 GPS × 路缘坡（古城游客返程集合）。指向性承载 GPS 八方位＋距离指引；路缘坡承载双手扶栏、不用掏手机的返程场景。
 
 ## 眼镜独占能力
 
-锚定地点的方向：GPS cardinal 方位＋距离的返程指引，手机放口袋里看不到眼前指引。接线：app.json 声明 GEOLOCATION，guide 页 getCurrentPosition 带存在性守卫，_calc 八方位换算与 haversine 距离（R=6371000，10 米取整）。
+GPS 方位锚定：登记集合点时存下此刻 GPS 位置，测位置时换算八方位与 haversine 距离（R=6371000，10 米取整），光束按方位画在视线里。接线：app.json 声明 GEOLOCATION，guide 页调用 navigator.geolocation.getCurrentPosition（存在性守卫），_calc 做八方位换算；拒绝报 E7003，其他定位失败报 E7002；未登记或定位不可用时不编造位置。换成手机 App 同样流程要一只手加一次低头，独占性在姿态不在算法。
 
 ## 页面
 
-| 页面 | 页面 |
+三页全 canvas 绘制（480×352，单色绿色阶），每页构图互异，没有选择框与条目行：
+
+| 页面 | 画面 |
 |---|---|
-| pages/index | 6 处集合点 |
-| pages/guide | GPS 登记＋八方位＋距离 |
-| pages/record | 到达记录 |
+| pages/index | 大水车与玉河水巷：六处集合点是两岸小景（水车/市场摊/集合柱/牌坊/柳树井/石桥），选中处亮起、光束沿水面指向它 |
+| pages/guide | 同一条水巷；未登记时只有小景，测位置后光束按真实八方位射出，带距离刻度并标方位与米数 |
+| pages/record | 水巷与大水车、石桥，每回到达在巷子上空多挂一盏灯笼 |
 
 ## 内容集
 
-集合点 6 处：大水车、忠义市场、玉河广场、五一街、三眼井、大石桥。
+集合点 6 处，均为丽江古城真实可达地点：大水车、忠义市场、玉河广场、五一街、三眼井、大石桥。与 directional/china-oldtown-photo（丽江古城拍照核对：四方街/木府/大研花巷/黑龙潭/狮子山/束河古镇）无逐字重复。
 
 ## 跨会话持久化
 
@@ -42,16 +63,22 @@ https://github.com/sakai55/rokid/tree/agent-china-lijiang-meet
 
 ## 权限
 
-声明 GEOLOCATION。相机与媒体权限不用。
+GEOLOCATION（登记集合点与测位置）。语音播报不需要清单权限，相机不用。
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
+| 手势（镜腿触控板） | 按键事件 | 本台角色 |
+|---|---|---|
+| 单指点按 | Enter | 执行当前焦点标签（打开指引/下一个/登记集合点/测位置等） |
+| 上滑/下滑 | ArrowUp / ArrowDown | 在绘制标签间移焦点，滑动永不执行 |
+| 点头 | onHeadGesture('nod') | 主确认（选点页打开指引，指引页测位置） |
 | 双击 | Backspace | 返回上一页 |
 
+标签画在 canvas 上、不是按钮：模拟器滑动只移焦点不触发，长按松开不二次执行，执行只认点按与点头。
+
 ## 错误码
+
+失败时眼镜上只显示裸码，最新错误写入存储的 `lastError`（裸码、本台 slug、版本、原文）。本台可显示：
 
 - `E5001` 存储写入失败
 - `E5002` 存储读取失败
@@ -60,10 +87,21 @@ https://github.com/sakai55/rokid/tree/agent-china-lijiang-meet
 - `E7002` 定位不可用
 - `E7003` 定位被拒绝
 
+## 判定说明
+
+directional/china-oldtown-photo（丽江古城拍照核对）已含丽江古城拍照点集。本台为不同机制：GPS 集合返程 vs 拍照逐点核对，与兵马俑 meet＋photo、长城 meet＋photo 的共存先例相同，按任务单判定建。本台 6 个集合点与该台拍照点无逐字重复，建前已逐个网上核实为丽江古城真实可达地点。
+
+## 诚实边界
+
 - 距离为估算值，按 10 米取整；屋内或 GPS 弱区如实显示测不到，不编造位置。
 - 未登记集合点时不给方位指引。
+- 集合点位置只在登记时由 GPS 实测存下，不写死经纬度。
+- 光束是方位示意（集合点画在光束末端），不是地图；真实路线仍沿巷道走。
+- 预览宿主无 GPS：登记如实失败报 E7002；已登记与已测状态在预览中不可达，不硬造。真机验证待完成。
 
 ## 预览截图
+
+v1.1.0 本地预览渲染（480×352 眼镜画布，2 倍输出 960×704），脚本走完选点 → 指引 → 登记（预览无 GPS，如实失败）→ 记录：
 
 ![preview-china-lijiang-meet-index.png](../screenshots/china-lijiang-meet/preview-china-lijiang-meet-index.png)
 ![preview-china-lijiang-meet-guide.png](../screenshots/china-lijiang-meet/preview-china-lijiang-meet-guide.png)
@@ -73,11 +111,11 @@ https://github.com/sakai55/rokid/tree/agent-china-lijiang-meet
 
 ### Feature Description
 
-丽江古城游客双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
+丽江古城游客双手扶栏走散后凭 GPS 八方位与距离回到登记的集合点。六处真实集合点（大水车、忠义市场、玉河广场、五一街、三眼井、大石桥）画成玉河水巷两岸的小景，大水车在左端转动，滑动移焦点、点按或点头确认。站在集合点登记，走散后测位置，光束按方位画在眼前并语音播报距离，到达跨会话记录。没登记不指引，测不到 GPS 给裸错误码，绝不编造位置。
 
 ### Opening Message
 
-丽江古城游客双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
+丽江集合点已备好！选一处集合点站在那里登记，走散了凭方位光束与距离走回去。
 
 ### Preview Media
 
@@ -88,21 +126,23 @@ https://github.com/sakai55/rokid/tree/agent-china-lijiang-meet
 
 ### Change Log
 
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+#### Build 1.1.0
+
+- Features added: 绘制版玉河水巷界面（三页 canvas：水巷两岸小景选点、方位光束带距离刻度指引、灯笼列记录）；机制绘制图 proposal-china-lijiang-meet-drawn.png；15 秒预览视频重录；keyup 配对账本，模拟器滑动只移焦点、长按不二次执行
+- Improvements: 每页 def 带 navigationBarTitleText（aix check 干净）；绘制原语收进 lib.js；标签画在 canvas 上取代按钮；README 按解说叙事重做
+- Fixes: 无（机制、内容集、API 接线、存储键、错误码、权限与 v1.0.0 一致）
+
+#### Build 1.0.0
+
+- Features added: 首版；六处丽江集合点、GPS 登记、八方位加距离指引、到达记录跨会话保存
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| 字段 | 值 |
 |---|---|
 | Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Version / Build | 1.1.0 |
 | App Category | 待填 |
 | Intent Description | 待填 |
 | Agent ID | 待填 |
-| 状态 | 待填 |
-
-## 与丽江古城拍照核对的判定说明
-
-directional/china-oldtown-photo（丽江古城拍照核对）已含丽江古城拍照点集（四方街／木府／大研花巷／黑龙潭／狮子山／束河古镇）。本台为不同机制：GPS 集合返程 vs 拍照逐点核对，与兵马俑 meet＋photo、长城 meet＋photo 的共存先例相同，按任务单判定建。本台 6 个集合点（大水车／忠义市场／玉河广场／五一街／三眼井／大石桥）与该台拍照点无逐字重复，建前已逐个网上核实为丽江古城真实可达地点。
+| 状态 | 未真机验证 |
