@@ -6,83 +6,98 @@
 https://github.com/sakai55/rokid/tree/agent-china-chongyang-games
 ```
 
-[china-chongyang-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-chongyang-games.aix)
+AIX 直链下载（v1.1.0）：[china-chongyang-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-chongyang-games.aix)
+
+![绘制图](../screenshots/china-chongyang-games/proposal-china-chongyang-games-drawn.png)
+
+重阳登高山道：菊花丛与茱萸枝沿石阶上山，山顶亭与重阳糕、菊花酒坛，20 个游戏是沿途的菊花、茱萸、糕、酒坛、红叶字形，选中一朵菊花放大发光。GA65，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-重阳家庭等待时间，一家人用一副眼镜玩 20 个重阳游戏，每个游戏结算计分、成绩跨会话保存。
+登高数数, 菊花方向, 重阳问答, 插茱萸步骤, 登高算数, 菊花数数, 山顶方向, 敬老问答, 做重阳糕步骤, 菊花酒算数, 茱萸数数, 登山方向, 民俗问答, 赏菊步骤, 糖水算数, 红叶数数, 归途方向, 诗词问答, 敬老步骤, 重阳记录
 
 ## 场景
 
-重阳家庭等待时间，全家用眼镜一本玩 20 个重阳游戏。
+重阳登高山道：菊花丛与茱萸枝沿石阶上山，山顶亭与重阳糕、菊花酒坛，20 个游戏是沿途的菊花、茱萸、糕、酒坛、红叶字形，选中一朵菊花放大发光
 
 ## 方向构成
 
-中国在地 × 游戏 × 指向性 × 注意力。
+重阳登高山道：菊花丛与茱萸枝沿石阶上山，山顶亭与重阳糕、菊花酒坛，20 个游戏是沿途的菊花、茱萸、糕、酒坛、红叶字形，选中一朵菊花放大发光
 
 ## 眼镜独占能力
 
-视线与头部方向协调＋点头主确认：方向游戏靠转头选方向、点头确认，不用掏手机。接线：每游戏页 onHeadGesture 点头触发 primaryTap，方向页 _startSensor。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 20 个游戏总览 |
-| pages/g01 | 登高数数 |
-| pages/g02 | 菊花方向 |
-| pages/g03 | 重阳问答 |
-| pages/g04 | 插茱萸步骤 |
-| pages/g05 | 登高算数 |
-| pages/g06 | 菊花数数 |
-| pages/g07 | 山顶方向 |
-| pages/g08 | 敬老问答 |
-| pages/g09 | 做重阳糕步骤 |
-| pages/g10 | 菊花酒算数 |
-| pages/g11 | 茱萸数数 |
-| pages/g12 | 登山方向 |
-| pages/g13 | 民俗问答 |
-| pages/g14 | 赏菊步骤 |
-| pages/g15 | 糖水算数 |
-| pages/g16 | 红叶数数 |
-| pages/g17 | 归途方向 |
-| pages/g18 | 诗词问答 |
-| pages/g19 | 敬老步骤 |
-| pages/g20 | 重阳记录 |
+| g01 | g01 |
+| g02 | g02 |
+| g03 | g03 |
+| g04 | g04 |
+| g05 | g05 |
+| g06 | g06 |
+| g07 | g07 |
+| g08 | g08 |
+| g09 | g09 |
+| g10 | g10 |
+| g11 | g11 |
+| g12 | g12 |
+| g13 | g13 |
+| g14 | g14 |
+| g15 | g15 |
+| g16 | g16 |
+| g17 | g17 |
+| g18 | g18 |
+| g19 | g19 |
+| g20 | g20 |
+| index | 重阳登高山道：菊花丛与茱萸枝沿石阶上山，山顶亭与重阳糕、菊花酒坛，20 个游戏是沿途的菊花、茱萸、糕、酒坛、红叶字形，选中一朵菊花放大发光 |
 
 ## 内容集
 
-20 个工具：19 个游戏（数数 4、问答 4、方向 4、步骤 4、算数 3）＋1 个记录工具。数数目标 10/12/8/15，方向每局 6 轮，步骤每局 5 步。
+登高数数, 菊花方向, 重阳问答, 插茱萸步骤, 登高算数, 菊花数数, 山顶方向, 敬老问答, 做重阳糕步骤, 菊花酒算数, 茱萸数数, 登山方向, 民俗问答, 赏菊步骤, 糖水算数, 红叶数数, 归途方向, 诗词问答, 敬老步骤, 重阳记录
 
 ## 跨会话持久化
 
-存储键 `chinaChongyangGamesV1`（已选游戏、每游戏最佳、已结算记录、lastError）。
+`chinaChongyangGamesV1`
 
 ## 权限
 
-无清单权限。语音播报不需要清单权限，相机与定位不用。
+无
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7001` 头部传感器不可用或读数失败
+E3005、E5001、E5002、E7001、E8001
 
-- 分数只来自真实点头与点按，不虚构分数。
-- 无传感器时方向游戏可用按钮选方向，传感器失败显示 E7001。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
-![preview-china-chongyang-games-index.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-index.png)
+![preview-china-chongyang-games-g01-s2.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g01-s2.png)
 ![preview-china-chongyang-games-g01.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g01.png)
 ![preview-china-chongyang-games-g02.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g02.png)
 ![preview-china-chongyang-games-g03.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g03.png)
@@ -103,38 +118,26 @@ https://github.com/sakai55/rokid/tree/agent-china-chongyang-games
 ![preview-china-chongyang-games-g18.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g18.png)
 ![preview-china-chongyang-games-g19.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g19.png)
 ![preview-china-chongyang-games-g20.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g20.png)
-![preview-china-chongyang-games-g01-s2.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g01-s2.png)
+![preview-china-chongyang-games-index.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-index.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 重阳登高山道：菊花丛与茱萸枝沿石阶上山，山顶亭与重阳糕、菊花酒坛，20 个游戏是沿途的菊花、茱萸、糕、酒坛、红叶字形，选中一朵菊花放大发光。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-重阳家庭等待时间，一家人用一副眼镜玩 20 个重阳游戏，每个游戏结算计分、成绩跨会话保存。
+Opening Message: 重阳游戏集 — 重阳登高山道：菊花丛与茱萸枝沿石阶上山，山顶亭与重阳糕、菊花酒坛，20 个游戏是沿途的菊花、茱萸、糕、酒坛、红叶字形，选中一朵菊花放大发光
 
-### Opening Message
+Preview Media: [preview-china-chongyang-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-chongyang-games/preview-china-chongyang-games-video.mp4)
 
-重阳到啦，选个游戏、点头开玩，我帮你记分。
-
-### Preview Media
-
-[preview-china-chongyang-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-chongyang-games/preview-china-chongyang-games-video.mp4)
-![preview-china-chongyang-games-index.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-index.png)
-![preview-china-chongyang-games-g01.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g01.png)
-![preview-china-chongyang-games-g02.png](../screenshots/china-chongyang-games/preview-china-chongyang-games-g02.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 重阳游戏集 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | GA65 |
+| 状态 | 未真机验证 |
