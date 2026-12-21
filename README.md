@@ -1,105 +1,107 @@
 # Canada Maple Watch
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-canada-maple-watch
 ```
 
-[canada-maple-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/canada-maple-watch.aix)
+AIX direct download（v1.1.0）：[canada-maple-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/canada-maple-watch.aix)
+
+![Drawn interface](../screenshots/canada-maple-watch/proposal-canada-maple-watch-drawn.png)
+
+A maple sugar shack among tapped maple trees with buckets on the trunks; six syrup vessels stand on the bench, each filled to its own shade, the chosen one steaming. WA17, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-While Canadian maple syrup boils, the maker with both hands busy looks at one pot, nods to start its timer, and is told when it is ready - several pots, none burnt.
+Light Syrup、Medium Syrup、Amber Syrup、Dark Syrup、Golden Syrup、Maple Candy
 
-## Scene
+## Scenario
 
-While Canadian maple syrup boils, the maker with both hands busy looks at one pot, nods to start its timer, and is told when it is ready.
+A maple sugar shack among tapped maple trees with buckets on the trunks; six syrup vessels stand on the bench, each filled to its own shade, the chosen one steaming
 
-## Direction composition
+## Direction design
 
-Canada local scene x attention (multi-pot timer watch) x directional (head-turn pot selection).
+A maple sugar shack among tapped maple trees with buckets on the trunks; six syrup vessels stand on the bench, each filled to its own shade, the chosen one steaming
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod to start a timer while hands are busy: with both hands on the syrup, the maker cannot take out a phone; looking at a pot selects it and a nod starts its timer. Wiring: pages/watch/index.ink _startSensor + _onYaw + onHeadGesture nod to primaryTap to start the timer. The watch page onLoad reads stored selected to set the initial pot.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 pots with suggested seconds |
-| pages/watch | Head-turn pot switch, nod to start timer, ready reminder |
-| pages/record | Syrup-out records |
+| index | A maple sugar shack among tapped maple trees with buckets on the trunks; six syrup vessels stand on the bench, each filled to its own shade, the chosen one steaming |
+| record | record |
+| watch | watch |
 
 ## Content set
 
-6 pots with suggested seconds: Light Syrup 2400, Medium Syrup 3000, Amber Syrup 3600, Dark Syrup 4200, Golden Syrup 1800, Maple Candy 1500.
+Light Syrup、Medium Syrup、Amber Syrup、Dark Syrup、Golden Syrup、Maple Candy
 
-## Cross-session storage
+## Persistence
 
-Storage key `canadaMapleWatchV1` (timers per pot, syrup-out records, lastError).
+`canadaMapleWatchV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- Tapping before time only tells the time left; no record is written.
-- Each pot reminds only once when its time is up; the out record is written only by confirming after time.
-- Without a sensor, buttons change the pot; timing itself does not depend on the sensor.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
 ![preview-canada-maple-watch-index.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-index.png)
-![preview-canada-maple-watch-watch.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-watch.png)
-![preview-canada-maple-watch-watch-s2.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-watch-s2.png)
 ![preview-canada-maple-watch-record.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-record.png)
-
-## Review Submission
-
-### Feature Description
-
-While Canadian maple syrup boils, the maker with both hands busy looks at one pot, nods to start its timer, and is told when it is ready - several pots, none burnt.
-
-### Opening Message
-
-While Canadian maple syrup boils, the maker with both hands busy looks at one pot, nods to start its timer, and is told when it is ready - several pots, none burnt.
-
-### Preview Media
-
-[preview-canada-maple-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/canada-maple-watch/preview-canada-maple-watch-video.mp4)
-![preview-canada-maple-watch-index.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-index.png)
-![preview-canada-maple-watch-watch.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-watch.png)
 ![preview-canada-maple-watch-watch-s2.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-watch-s2.png)
+![preview-canada-maple-watch-watch.png](../screenshots/canada-maple-watch/preview-canada-maple-watch-watch.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: A maple sugar shack among tapped maple trees with buckets on the trunks; six syrup vessels stand on the bench, each filled to its own shade, the chosen one steaming。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: Canada Maple Watch — A maple sugar shack among tapped maple trees with buckets on the trunks; six syrup vessels stand on the bench, each filled to its own shade, the chosen one steaming
+
+Preview Media: [preview-canada-maple-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/canada-maple-watch/preview-canada-maple-watch-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Canada Maple Watch |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | WA17 |
+| Status | Not yet device-verified |
