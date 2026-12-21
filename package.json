@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "Australia Coast Meet", "keywords": [], "license": "ISC", "main": "app.js", "name": "australia-coast-meet", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "Australia Coast Meet",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "australia-coast-meet",
+  "version": "1.1.0"
+}

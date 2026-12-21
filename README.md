@@ -1,105 +1,106 @@
 # Australia Coast Meet
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-australia-coast-meet
 ```
 
-[australia-coast-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/australia-coast-meet.aix)
+AIX direct download（v1.1.0）：[australia-coast-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/australia-coast-meet.aix)
+
+![Drawn interface](../screenshots/australia-coast-meet/proposal-australia-coast-meet-drawn.png)
+
+Surf-coast headland profile: curved bay shoreline, lighthouse on the headland, six meet points as beach landmarks along the sand arc. DI99, v1.1.0 anti-cliche refactor: drawn interface, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-Walkers on an Australian coastal trail, separated from companions with both hands full of bags or walking poles, follow GPS cardinal direction and distance back to the registered meeting point, and log arrival.
+Apostles、Bells Beach、Lighthouse、Wineglass、Whitehaven、Cable Beach
 
-## Scene
+## Scenario
 
-Walkers on an Australian coastal trail, separated from companions with both hands full, follow GPS cardinal direction and distance back to the registered meeting point without taking out a phone.
+Surf-coast headland profile: curved bay shoreline, lighthouse on the headland, six meet points as beach landmarks along the sand arc
 
-## Direction composition
+## Direction design
 
-Australia local scene x directional (GPS-anchored) x curb-cut (hands-full walkers separated from companions). Three gates: scene (walkers separated on a coastal trail, hands full of bags or poles, need to get back to the meeting point); loop (pick a point, register it by GPS, follow cardinal direction and distance, log arrival); thickness (6 real coastal meeting points + multi-step flow + cross-session records). Directional carries the GPS-anchored guidance; curb-cut carries the hands-full, no-phone-in-hand use.
+Surf-coast headland profile: curved bay shoreline, lighthouse on the headland, six meet points as beach landmarks along the sand arc
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-GPS-anchored direction: cardinal direction plus distance to a registered point, which a phone in a pocket cannot show in view. Wiring: app.json GEOLOCATION, guide page getCurrentPosition with existence guard, _calc bearing to 8 cardinals and haversine distance.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 meeting points |
-| pages/guide | GPS register + cardinal + distance |
-| pages/record | Arrival records |
+| guide | guide |
+| index | Surf-coast headland profile: curved bay shoreline, lighthouse on the headland, six meet points as beach landmarks along the sand arc |
+| record | record |
 
 ## Content set
 
-6 meeting points on the Australian coast (Twelve Apostles, Bells Beach, Cape Otway Lighthouse, Wineglass Bay Lookout, Whitehaven Beach, Cable Beach).
+Apostles、Bells Beach、Lighthouse、Wineglass、Whitehaven、Cable Beach
 
-## Cross-session storage
+## Persistence
 
-Storage key `australiaCoastMeetV1` (picked point, registered point, arrival records, lastError).
+`australiaCoastMeetV1`
 
 ## Permissions
 
-GEOLOCATION declared. No camera or media permission is used.
+GEOLOCATION
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7002` Location unavailable
-- `E7003` Location permission denied
+E3005, E5001, E5002, E7002, E7003, E8001
 
-- Distance is an estimate, rounded to 10 metres; indoors or in weak GPS areas the page says so and invents no position.
-- No position is given before a point is registered.
-- Preview cannot present live GPS: the review video shows only the register-and-measure flow the preview can show, with no position invented.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-australia-coast-meet-index.png](../screenshots/australia-coast-meet/preview-australia-coast-meet-index.png)
 ![preview-australia-coast-meet-guide.png](../screenshots/australia-coast-meet/preview-australia-coast-meet-guide.png)
+![preview-australia-coast-meet-index.png](../screenshots/australia-coast-meet/preview-australia-coast-meet-index.png)
 ![preview-australia-coast-meet-record.png](../screenshots/australia-coast-meet/preview-australia-coast-meet-record.png)
 
-## Review Submission
+## Review submission
 
-### Feature Description
+Feature Description: Surf-coast headland profile: curved bay shoreline, lighthouse on the headland, six meet points as beach landmarks along the sand arc。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
 
-Walkers on an Australian coastal trail, separated from companions with both hands full of bags or walking poles, follow GPS cardinal direction and distance back to the registered meeting point, and log arrival.
+Opening Message: Australia Coast Meet — Surf-coast headland profile: curved bay shoreline, lighthouse on the headland, six meet points as beach landmarks along the sand arc
 
-### Opening Message
+Preview Media: [preview-australia-coast-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/australia-coast-meet/preview-australia-coast-meet-video.mp4)
 
-Walkers on an Australian coastal trail, separated from companions with both hands full of bags or walking poles, follow GPS cardinal direction and distance back to the registered meeting point, and log arrival.
-
-### Preview Media
-
-[preview-australia-coast-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/australia-coast-meet/preview-australia-coast-meet-video.mp4)
-![preview-australia-coast-meet-index.png](../screenshots/australia-coast-meet/preview-australia-coast-meet-index.png)
-![preview-australia-coast-meet-guide.png](../screenshots/australia-coast-meet/preview-australia-coast-meet-guide.png)
-![preview-australia-coast-meet-record.png](../screenshots/australia-coast-meet/preview-australia-coast-meet-record.png)
-
-### Change Log
-
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Australia Coast Meet |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | DI99 |
+| Status | Not yet device-verified |
