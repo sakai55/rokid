@@ -6,85 +6,142 @@
 https://github.com/sakai55/rokid/tree/agent-gomi-calendar
 ```
 
-**AIX 直接ダウンロード**（最新版）：[gomi-calendar.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/gomi-calendar.aix)
+**AIX 直接ダウンロード**（最新 v1.1.0）：[gomi-calendar.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/gomi-calendar.aix)
 
-JP38・日本在地 × 路縁坡 × 注意力。分別に迷う高齢者が収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ。
+![仕組みの描画：壁掛け収集カレンダーの曜日列に結び目のゴミ袋が並び、選んだ袋が膨らんで光る](../../screenshots/gomi-calendar/proposal-gomi-calendar-drawn.png)
 
-## プレビュー画像
+> *カレンダーそのものが画面、袋の膨らみが選択。* JP38・日本在地 × 路縁坡 × 注意力。v1.1.0 の画面は壁掛け収集カレンダーそのもの：綴じリングの下、曜日列に結び目のゴミ袋が並び、選んだ袋が膨らんで光る。袋の口の縛り紐が進捗で、チェックが進むほど紐は締まる。チェック頁は開いた袋の中身と分別印、記録頁は路地に出した袋の列。分別に迷う高齢者が収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ。
 
-![preview-gomi-calendar-index.png](../../screenshots/gomi-calendar/preview-gomi-calendar-index.png)
-![preview-gomi-calendar-check.png](../../screenshots/gomi-calendar/preview-gomi-calendar-check.png)
-![preview-gomi-calendar-record.png](../../screenshots/gomi-calendar/preview-gomi-calendar-record.png)
-![preview-gomi-calendar-check-s2.png](../../screenshots/gomi-calendar/preview-gomi-calendar-check-s2.png)
+## なぜ作るか — 出し忘れは収集車の音で気づく
+
+ゴミの出し忘れは、収集車の音が聞こえてから気づく。燃えるごみは月曜と木曜、缶は第1土曜、粗大ごみは申込制——分別と収集日の組み合わせは覚えきれず、朝の慌ただしさの中で袋を持ったまま迷う。この Agent は確認を出す直前に置く：今日のゴミ種と収集日を確かめ、出す前の5項目を一つずつそろえ、そろったときに記録を残す。
+
+## なぜ眼鏡か — スマホ・時計・イヤホンとの違い
+
+- **スマホ**：自治体の案内は探すのも読むのも片手と視線が要り、袋を持った朝には向かない。
+- **時計**：腕を上げれば日付は見えるが、分別5項目の確認までは担えない。
+- **イヤホン**：読み上げはできても、どの袋の話かは目で確かめられない。
+- **眼鏡**：カレンダーの袋が視線の先に並び、選んだ袋が膨らんで光る。確認はスワイプとタップ、うなずきでも進む。両手は袋を持ったままでいい。
+
+独占性も明快で、5項目がそろったときにだけ記録が残る。確認していないものを確認済みにしない。
+
+## 機能
+
+収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ手引き。ゴミ種8つと収集日を確かめ、出す前の5項目を一つずつ確認し、そろったら音声で知らせて記録を残す。選ぶ、確認する、記録するの閉環を収集日ごとに繰り返せる。
+
+## 場面
+
+収集日の朝、ゴミ袋を持ったまま出すゴミと分別を確かめる場面。
 
 ## 方向構成
 
 - この Agent の方向構成：日本在地 × 路縁坡 × 注意力。各方向が場面の中で代替のきかない一環を担い、機能の寄せ集めではない。
 - 日本在地：日本の自治体のゴミ分別と収集日の考え方に沿う。文案は全て日本語。
 - 路縁坡：分別に迷う高齢者が、出すゴミと収集日を一画面で確かめられる。
-- 注意力：出す前の 5 項目を一つずつ確認し、5 つそろったときに記録を残す。
+- 注意力：出す前の5項目を一つずつ確認し、5つそろったときに記録を残す。
 - 一文の場面：分別に迷う高齢者が収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ。
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` ゴミ種一覧（ゴミ種 8つ、それぞれに収集日の注記：燃えるごみ、燃えないごみ、プラスチック、ペットボトル、缶、びん、紙・段ボール、粗大ごみ）；`pages/check/` 出す前チェック（5 項目：分別済み、袋を縛った、収集場所を確認した、前夜か当日朝に出す、粗大ごみは申込済み——項目ごとに切替え、5 つそろったときに音声で知らせて記録を残す）；`pages/record/` 記録（直近 6 件と合計）。
+両手を塞がずに視線の中で確認する：袋を持ったまま、カレンダーに並ぶゴミ袋から今日の袋を選び、分別印を一つずつ押していく。接線は端末内完結で、権限なし。TTS の読み上げと、うなずき（`onHeadGesture('nod')`）の主確認が両手の代わりを担う。スマホの同じ手順は片手と俯きが要り、独占性は姿勢にある。
 
-内容集の数：ゴミ種 8つ；チェック項目 5つ；記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `gomiCalendarV1`（選択項目、チェック状態、記録の配列、`lastError`）。
+## ページ
+
+3ページとも canvas 描画（480×352、単色緑の階調）で、構図はページごとに異なり、選択枠や項目行はない：
+
+| ページ | 画面 |
+|---|---|
+| pages/index | 壁掛け収集カレンダー：曜日列に結び目のゴミ袋が8つ並び、選んだ袋が膨らんで光る。下辺の縛り紐がチェック進捗 |
+| pages/check | 開いた大きな袋と中身（びん・缶・紙）、周りに分別印が5つ。確認済みの印は塗りつぶされ、袋の口の紐が締まっていく |
+| pages/record | 路地の縁に出した袋の列。記録の袋が並び、空きは薄い袋で待つ |
+
+## 内容集
+
+ゴミ種8つ、それぞれに収集日の注記：燃えるごみ・月曜と木曜、燃えないごみ・第2土曜、プラスチック・火曜、ペットボトル・水曜、缶・第1土曜、びん・第3土曜、紙・段ボール・金曜、粗大ごみ・申込制・第4土曜。チェック項目5つ：分別済み、袋を縛った、収集場所を確認した、前夜か当日朝に出す、粗大ごみは申込済み。記録は実際の件数で数える。
+
+## セッションをまたぐ永続化
+
+ストレージキー `gomiCalendarV1`（選択項目、チェック状態、記録の配列、`lastError`）。
+
+## 権限
+
+無。TTS とセンサーにマニフェストの権限は不要。カメラの呼び出しはゼロ。
 
 ## ジェスチャ対応
 
 | ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
 |---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
+| シングルタップ | Enter | 現在の焦点ラベルを実行（出す前確認/確認する/次へ等） |
+| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 描画ラベル間で焦点を移すだけ、スワイプでは実行しない |
 | うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
 | ダブルタップ | Backspace | 前のページに戻る |
 
-## 権限
-
-無。TTS とセンサーにマニフェストの権限は不要。
-
-## 誠実な境界
-
-- 収集日と分別は本人の登録内容であり、市の収集システムとは連動しない。実際の収集日と分別は自治体の案内で確かめること。
-- 出す前チェックは本人の確認だけを記す。収集完了を証明するものではない。
+ラベルは canvas に描かれ、ボタンではない。シミュレータのスワイプは焦点移動のみで、長押しを離しても二重実行しない。実行はタップとうなずきだけ。
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+失敗時はグラスの画面に裸のコードを表示し、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
 
 - `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
 - `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
 - `E3005` 読み上げに失敗（TTS の speak で例外）
 - `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
 
-## 设备测试信息
+## 判定説明
+
+既定のカレンダーやリマインダーとの区隔は、分別5項目がそろったときにだけ記録が残る確認の規律にある。収集日と分別は本人の登録内容であり、市の収集システムとは連動しない。
+
+## 誠実な境界
+
+- 収集日と分別は本人の登録内容であり、市の収集システムとは連動しない。実際の収集日と分別は自治体の案内で確かめること。
+- 出す前チェックは本人の確認だけを記す。収集完了を証明するものではない。
+- プレビュー宿主ではうなずきは再現できない。ラベル操作で代替し、実機確認は未了。
+
+## プレビュー画像
+
+v1.1.0 ローカルプレビュー描画（480×352 の眼鏡キャンバス、2倍出力 960×704）：
+
+![preview-gomi-calendar-index.png](../../screenshots/gomi-calendar/preview-gomi-calendar-index.png)
+![preview-gomi-calendar-check.png](../../screenshots/gomi-calendar/preview-gomi-calendar-check.png)
+![preview-gomi-calendar-check-s2.png](../../screenshots/gomi-calendar/preview-gomi-calendar-check-s2.png)
+![preview-gomi-calendar-record.png](../../screenshots/gomi-calendar/preview-gomi-calendar-record.png)
+
+## 審査提出資料
+
+### Feature Description
+
+収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ手引きです。画面は壁掛け収集カレンダーで、曜日列に結び目のゴミ袋が並び、選んだ袋が膨らんで光ります。ゴミ種8つと収集日を確かめ、出す前の5項目を分別印で一つずつ確認し、5つそろうと音声で知らせて記録を残します。スワイプは焦点移動のみ、実行はタップとうなずきだけ。失敗時は裸のエラーコードを表示します。
+
+### Opening Message
+
+今日出すゴミを確認しましょう。分別と収集日を一つずつ、忘れずにそろえます。
+
+### Preview Media
+
+[preview-gomi-calendar-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/gomi-calendar/preview-gomi-calendar-video.mp4)
+![preview-gomi-calendar-index.png](../../screenshots/gomi-calendar/preview-gomi-calendar-index.png)
+![preview-gomi-calendar-check.png](../../screenshots/gomi-calendar/preview-gomi-calendar-check.png)
+![preview-gomi-calendar-record.png](../../screenshots/gomi-calendar/preview-gomi-calendar-record.png)
+
+### Change Log
+
+#### Build 1.1.0
+
+- Features added: 描画版カレンダー画面（3ページ canvas：袋の並ぶカレンダー、分別印のチェック、出した袋の記録）；仕組みの描画 proposal-gomi-calendar-drawn.png；15秒プレビュー動画；keyup ペア台帳でシミュレータのスワイプは焦点移動のみ、長押し二重実行なし
+- Improvements: 各ページ def に navigationBarTitleText（aix check 診断ゼロ）；描画原語を lib.js に集約；ボタンではなく canvas のラベル；README を解説叙事で作り直し
+- Fixes: 無し（仕組み、内容集、API 接線、ストレージキー、エラーコード、権限は v1.0.0 と同じ）
+
+#### Build 1.0.0
+
+- Features added: 初版；分別に迷う高齢者が収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ
+
+## 機器テスト情報
 
 | 項目 | 内容 |
 |---|---|
 | Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Version / Build | 1.1.0 |
 | App Category | 未記入 |
 | Intent Description | 未記入 |
 | Agent ID | 未記入 |
-| 状态 | 未真机验证 |
-
-## 提审资料
-
-Feature Description: 収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ手引きです。ゴミ種8つと収集日を確かめ、出す前の5項目を一つずつ記録します。
-
-Opening Message: 今日出すゴミを確認しましょう。分別と収集日を一つずつ、忘れずにそろえます。
-
-Preview Media:
-- `preview-gomi-calendar-index.png`
-- `preview-gomi-calendar-check.png`
-- `preview-gomi-calendar-record.png`
-- `preview-gomi-calendar-check-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版；分別に迷う高齢者が収集日の朝、出すゴミと分別を確認して出し忘れを防ぐ
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| 状態 | 未実機検証 |
