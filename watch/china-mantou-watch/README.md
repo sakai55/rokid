@@ -6,101 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-china-mantou-watch
 ```
 
-[china-mantou-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-mantou-watch.aix)
+AIX 直链下载（v1.1.0）：[china-mantou-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-mantou-watch.aix)
+
+![绘制图](../../screenshots/china-mantou-watch/proposal-china-mantou-watch-drawn.png)
+
+竹蒸屉俯视大圆、篾纹放射，六只馒头各是各的形（圆、刀切方、南瓜瓣、紫薯条、红糖旋、荞麦三角），选中那只膨起发亮带蒸汽；守候页蒸屉叠层剖面。WA34，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-中国家庭蒸馒头时做饭者双手沾面、看向一蒸笼、点头登记计时，到时提醒出笼并留记录，多笼不蒸过。
+白面馒头、刀切馒头、南瓜馒头、紫薯馒头、红糖馒头、荞麦馒头
 
 ## 场景
 
-中国家庭蒸馒头时做饭者双手沾面，看向一蒸笼、点头登记计时，多笼不蒸过。
+竹蒸屉俯视大圆、篾纹放射，六只馒头各是各的形（圆、刀切方、南瓜瓣、紫薯条、红糖旋、荞麦三角），选中那只膨起发亮带蒸汽；守候页蒸屉叠层剖面
 
 ## 方向构成
 
-中国在地 × 注意力（多蒸笼计时守候）× 指向性（转头切笼位）。
+竹蒸屉俯视大圆、篾纹放射，六只馒头各是各的形（圆、刀切方、南瓜瓣、紫薯条、红糖旋、荞麦三角），选中那只膨起发亮带蒸汽；守候页蒸屉叠层剖面
 
 ## 眼镜独占能力
 
-视线与头部方向协调＋双手沾面时点头计时：双手沾面无法掏手机，转头到哪种馒头就守哪种馒头，点头即登记。接线：pages/watch/index.ink 的 _startSensor＋_onYaw＋点头触发 primaryTap 登记计时。守候页 onLoad 读存储 selected 定初始点位。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 6 种馒头与建议秒数 |
-| pages/watch | 转头切笼位、点头登记计时、到时提醒出笼 |
-| pages/record | 出笼记录 |
+| index | 竹蒸屉俯视大圆、篾纹放射，六只馒头各是各的形（圆、刀切方、南瓜瓣、紫薯条、红糖旋、荞麦三角），选中那只膨起发亮带蒸汽；守候页蒸屉叠层剖面 |
+| record | record |
+| watch | watch |
 
 ## 内容集
 
-6 种馒头与建议蒸制秒数：白面馒头 900 秒、刀切馒头 840 秒、南瓜馒头 780 秒、紫薯馒头 720 秒、红糖馒头 660 秒、荞麦馒头 600 秒。
+白面馒头、刀切馒头、南瓜馒头、紫薯馒头、红糖馒头、荞麦馒头
 
 ## 跨会话持久化
 
-存储键 `chinaMantouWatchV1`（各蒸笼计时、出笼记录、lastError）。
+`chinaMantouWatchV1`
 
 ## 权限
 
-无清单权限。语音播报不需要清单权限，相机与定位不用。
+无
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7001` 头部传感器不可用或读数失败
+E3005、E5001、E5002、E7001、E8001
 
-- 只按时间提醒，不声称测熟度；熟度以现场判断为准。
-- 计时未到时点登记只报剩余时间，不写记录。
-- 到时提醒每笼只说一次，出笼记录只由到时后的登记确认写下。
-- 无传感器时按钮切笼位可玩，计时本身不依赖传感器。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
 ![preview-china-mantou-watch-index.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-index.png)
-![preview-china-mantou-watch-watch.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-watch.png)
-![preview-china-mantou-watch-watch-s2.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-watch-s2.png)
 ![preview-china-mantou-watch-record.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-record.png)
+![preview-china-mantou-watch-watch-s2.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-watch-s2.png)
+![preview-china-mantou-watch-watch.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-watch.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 竹蒸屉俯视大圆、篾纹放射，六只馒头各是各的形（圆、刀切方、南瓜瓣、紫薯条、红糖旋、荞麦三角），选中那只膨起发亮带蒸汽；守候页蒸屉叠层剖面。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-中国家庭蒸馒头时做饭者双手沾面、看向一蒸笼、点头登记计时，到时提醒出笼并留记录，多笼不蒸过。
+Opening Message: 蒸馒头守候 — 竹蒸屉俯视大圆、篾纹放射，六只馒头各是各的形（圆、刀切方、南瓜瓣、紫薯条、红糖旋、荞麦三角），选中那只膨起发亮带蒸汽；守候页蒸屉叠层剖面
 
-### Opening Message
+Preview Media: [preview-china-mantou-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-mantou-watch/preview-china-mantou-watch-video.mp4)
 
-中国家庭蒸馒头时做饭者双手沾面、看向一蒸笼、点头登记计时，到时提醒出笼并留记录，多笼不蒸过。
-
-### Preview Media
-
-[preview-china-mantou-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-mantou-watch/preview-china-mantou-watch-video.mp4)
-![preview-china-mantou-watch-index.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-index.png)
-![preview-china-mantou-watch-watch.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-watch.png)
-![preview-china-mantou-watch-watch-s2.png](../../screenshots/china-mantou-watch/preview-china-mantou-watch-watch-s2.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 蒸馒头守候 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | WA34 |
+| 状态 | 未真机验证 |

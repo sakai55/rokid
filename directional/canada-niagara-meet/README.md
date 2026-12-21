@@ -1,105 +1,106 @@
 # Canada Niagara Meet
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-canada-niagara-meet
 ```
 
-[canada-niagara-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/canada-niagara-meet.aix)
+AIX direct download（v1.1.0）：[canada-niagara-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/canada-niagara-meet.aix)
+
+![Drawn interface](../../screenshots/canada-niagara-meet/proposal-canada-niagara-meet-drawn.png)
+
+The Horseshoe Falls arc across the frame with curtain lines of falling water and mist; the six meeting points are cliff-edge scenes (welcome centre, tunnel mouth, wheel, tower, park, butterfly house) and a beam crosses the mist to the chosen one. DI111, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-A visitor at Niagara Falls with both hands full loses her companions and returns to the registered meeting point by GPS cardinal direction and distance, and logs arrival.
+Table Rock Welcome Centre、Journey Behind the Falls、Clifton Hill、Skylon Tower、Queen Victoria Park、Niagara Parks Butterfly Conservatory
 
-## Scene
+## Scenario
 
-A visitor at Niagara Falls with both hands full loses her companions and returns to the registered meeting point by GPS bearing and distance, without taking out her phone.
+The Horseshoe Falls arc across the frame with curtain lines of falling water and mist; the six meeting points are cliff-edge scenes (welcome centre, tunnel mouth, wheel, tower, park, butterfly house) and a beam crosses the mist to the chosen one
 
-## Direction composition
+## Direction design
 
-Canada local scene x directional (GPS-anchored) x curb-cut (hands-full visitor separated from her companions). Three gates: scene (a visitor separated at Niagara Falls, hands full, needs to get back to the meeting point); loop (pick a point, register it by GPS, follow cardinal direction and distance, log arrival); thickness (6 real Niagara Falls meeting points + multi-step flow + cross-session records). Directional carries the GPS-anchored guidance; curb-cut carries the hands-full, no-phone-in-hand use.
+The Horseshoe Falls arc across the frame with curtain lines of falling water and mist; the six meeting points are cliff-edge scenes (welcome centre, tunnel mouth, wheel, tower, park, butterfly house) and a beam crosses the mist to the chosen one
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-GPS-anchored direction: cardinal direction plus distance to a registered point, which a phone in a pocket cannot show in view. Wiring: app.json GEOLOCATION, guide page getCurrentPosition with existence guard, _calc bearing to 8 cardinals and haversine distance.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 meeting points |
-| pages/guide | GPS register + cardinal + distance |
-| pages/record | Arrival records |
+| guide | guide |
+| index | The Horseshoe Falls arc across the frame with curtain lines of falling water and mist; the six meeting points are cliff-edge scenes (welcome centre, tunnel mouth, wheel, tower, park, butterfly house) and a beam crosses the mist to the chosen one |
+| record | record |
 
 ## Content set
 
-6 meeting points at Niagara Falls, Ontario (Table Rock Welcome Centre, Journey Behind the Falls, Clifton Hill, Skylon Tower, Queen Victoria Park, Niagara Parks Butterfly Conservatory). All six web-verified as real, walkable Niagara Falls attractions on 2026-11-22; none duplicates the canada-rockies-meet or canada-trail-meet point lists.
+Table Rock Welcome Centre、Journey Behind the Falls、Clifton Hill、Skylon Tower、Queen Victoria Park、Niagara Parks Butterfly Conservatory
 
-## Cross-session storage
+## Persistence
 
-Storage key `canadaNiagaraMeetV1` (picked point, registered point, arrival records, lastError).
+`canadaNiagaraMeetV1`
 
 ## Permissions
 
-GEOLOCATION declared. No camera or media permission is used.
+GEOLOCATION
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7002` Location unavailable
-- `E7003` Location permission denied
+E3005, E5001, E5002, E7002, E7003, E8001
 
-- Distance is an estimate, rounded to 10 metres; indoors or in weak GPS areas the page says so and invents no position.
-- No position is given before a point is registered.
-- Preview cannot present live GPS: the review video shows only the register-and-measure flow the preview can show, with no position invented.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-canada-niagara-meet-index.png](../../screenshots/canada-niagara-meet/preview-canada-niagara-meet-index.png)
 ![preview-canada-niagara-meet-guide.png](../../screenshots/canada-niagara-meet/preview-canada-niagara-meet-guide.png)
+![preview-canada-niagara-meet-index.png](../../screenshots/canada-niagara-meet/preview-canada-niagara-meet-index.png)
 ![preview-canada-niagara-meet-record.png](../../screenshots/canada-niagara-meet/preview-canada-niagara-meet-record.png)
 
-## Review Submission
+## Review submission
 
-### Feature Description
+Feature Description: The Horseshoe Falls arc across the frame with curtain lines of falling water and mist; the six meeting points are cliff-edge scenes (welcome centre, tunnel mouth, wheel, tower, park, butterfly house) and a beam crosses the mist to the chosen one。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
 
-A visitor at Niagara Falls with both hands full loses her companions and returns to the registered meeting point by GPS cardinal direction and distance, and logs arrival.
+Opening Message: Canada Niagara Meet — The Horseshoe Falls arc across the frame with curtain lines of falling water and mist; the six meeting points are cliff-edge scenes (welcome centre, tunnel mouth, wheel, tower, park, butterfly house) and a beam crosses the mist to the chosen one
 
-### Opening Message
+Preview Media: [preview-canada-niagara-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/canada-niagara-meet/preview-canada-niagara-meet-video.mp4)
 
-A visitor at Niagara Falls with both hands full loses her companions and returns to the registered meeting point by GPS cardinal direction and distance, and logs arrival.
-
-### Preview Media
-
-[preview-canada-niagara-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/canada-niagara-meet/preview-canada-niagara-meet-video.mp4)
-![preview-canada-niagara-meet-index.png](../../screenshots/canada-niagara-meet/preview-canada-niagara-meet-index.png)
-![preview-canada-niagara-meet-guide.png](../../screenshots/canada-niagara-meet/preview-canada-niagara-meet-guide.png)
-![preview-canada-niagara-meet-record.png](../../screenshots/canada-niagara-meet/preview-canada-niagara-meet-record.png)
-
-### Change Log
-
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Canada Niagara Meet |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | DI111 |
+| Status | Not yet device-verified |

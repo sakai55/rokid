@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "Wales Coast Meet", "keywords": [], "license": "ISC", "main": "app.js", "name": "wales-coast-meet", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "Wales Coast Meet",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "wales-coast-meet",
+  "version": "1.1.0"
+}
