@@ -1,6 +1,6 @@
 {
   "name": "seoul-life-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Seoul life hub: one notebook for a week in Seoul. Twenty daily tools - checklists, quizzes, spoken phrases and a count - each with its own set and persisted use records.",
   "main": "app.js",
   "keywords": [],

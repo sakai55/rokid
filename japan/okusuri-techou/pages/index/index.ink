@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "お薬手帳"
+  "title": "お薬手帳",
+  "navigationBarTitleText": "お薬手帳"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["medicineTap", "recordTap", "speakTap"];
+const LABELS = ["服薬チェック", "残量・受診", "音声案内"];
 
 // JP23 okusuri-techou - medicine notebook (cover page).
 // Home page: today's dose progress, low-stock warnings, next visit date,
@@ -36,7 +40,12 @@ export default {
     } catch (e) { return '未記録'; }
   },
 
-  _recompute() {
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { if (this._inDraw) return; this._inDraw = true; try { L.draw(this, 'index', LABELS); } finally { this._inDraw = false; } },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
+  _recomputeRaw() {
     const st = this._load();
     const today = this._today();
     const checks = (st.date === today && st.checks) ? st.checks : [false, false, false, false, false, false];
@@ -64,7 +73,7 @@ export default {
     const today = this._today();
     const checks = (st.date === today && st.checks) ? st.checks : [false, false, false, false, false, false];
     const done = checks.filter(Boolean).length;
-    this._speak('お薬手帳です。今日の服薬は' + done + '種類のうち' + done + '種類が済んでいます。');
+    this._speak('お薬手帳です。今日の服薬は6種類のうち' + done + '種類が済んでいます。');
   },
   _speak(text) {
     try {
@@ -73,53 +82,32 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this._open(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this._sel = (this._sel + 1) % 2; this._recompute(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this._sel = (this._sel + 1) % 2; this._recompute(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="spine"></div>
-    <div class="cover">
-      <div class="ttl">お薬手帳</div>
-      <div class="status">{{ status }}</div>
-      <div class="prog">{{ prog }}</div>
-      <div class="warn">{{ warn }}</div>
-      <div class="visit">{{ visit }}</div>
-      <div class="menu">
-        <div class="mrow">{{ m0 }}</div>
-        <div class="mrow">{{ m1 }}</div>
-      </div>
-      <div class="btnrow">
-        <button class="coverbtn main" bindtap="medicineTap">服薬チェック</button>
-        <button class="coverbtn" bindtap="recordTap">残量・受診</button>
-        <button class="coverbtn" bindtap="speakTap">音声案内</button>
-      </div>
-      <div class="foot">{{ evt }}</div>
-    </div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">お薬手帳</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ prog }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 0; box-sizing: border-box; position: relative; display: flex; flex-direction: row; }
-.spine { width: 22px; background-color: #14541f; border-right: 3px solid rgba(64,255,94,0.8); }
-.cover { flex: 1; padding: 14px 18px; box-sizing: border-box; position: relative; }
-.ttl { color: #7dff9e; font-size: 26px; font-weight: bold; letter-spacing: 4px; }
-.status { color: #40ff5e; font-size: 11px; margin-top: 4px; white-space: nowrap; overflow: hidden; }
-.prog { color: #7dff9e; font-size: 17px; font-weight: bold; margin-top: 16px; }
-.warn { color: #40ff5e; font-size: 13px; margin-top: 8px; white-space: nowrap; overflow: hidden; }
-.visit { color: #40ff5e; font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; }
-.menu { margin-top: 16px; border-top: 1px solid rgba(64,255,94,0.5); padding-top: 10px; }
-.mrow { color: #7dff9e; font-size: 16px; line-height: 28px; }
-.btnrow { display: flex; flex-direction: row; margin-top: 14px; }
-.coverbtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 13px; padding: 7px 0; text-align: center; border-radius: 6px; }
-.btnrow .coverbtn:last-child { margin-right: 0; }
-.coverbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 18px; top: 322px; width: 420px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

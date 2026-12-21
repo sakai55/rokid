@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "今日の服薬チェック"
+  "title": "今日の服薬チェック",
+  "navigationBarTitleText": "今日の服薬チェック"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["checkTap", "nextTap", "prevTap", "backTap"];
+const LABELS = ["飲んだ", "次へ", "前へ", "戻る"];
 
 // JP23 okusuri-techou - today's dose checklist (ruled notebook page).
 // Six medicines, each with time and usage. ArrowUp/ArrowDown moves,
@@ -36,7 +40,12 @@ export default {
     if (st.date !== today) return [false, false, false, false, false, false];
     return st.checks || [false, false, false, false, false, false];
   },
-  _recompute() {
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { if (this._inDraw) return; this._inDraw = true; try { L.draw(this, 'medicine', LABELS); } finally { this._inDraw = false; } },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
+  _recomputeRaw() {
     const st = this._load();
     const checks = this._checks(st);
     const done = checks.filter(Boolean).length;
@@ -52,7 +61,7 @@ export default {
   checkTap() {
     const st = this._load();
     const checks = this._checks(st);
-    if (checks[this._idx]) { this.setData({ evt: 'EVT: already checked - ' + MEDS[this._idx].name }); return; }
+    if (checks[this._idx]) { this.setData({ evt: 'EVT: already checked - ' + MEDS[this._idx].name }); this._draw(); return; }
     checks[this._idx] = true;
     st.date = this._today();
     st.checks = checks;
@@ -79,51 +88,32 @@ export default {
     const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
     if (g === 'nod') this.checkTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.checkTap(); return; }
-    if (key === 'Backspace') { event.preventDefault(); this.backTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.prevTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.nextTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">今日の服薬チェック</div>
-    <div class="status">{{ status }}</div>
-    <div class="ruled">
-      <div class="lrow">{{ r0 }}</div>
-      <div class="lrow">{{ r1 }}</div>
-      <div class="lrow">{{ r2 }}</div>
-      <div class="lrow">{{ r3 }}</div>
-      <div class="lrow">{{ r4 }}</div>
-      <div class="lrow">{{ r5 }}</div>
-    </div>
-    <div class="detail">{{ detail }}</div>
-    <div class="btnrow">
-      <button class="rulebtn main" bindtap="checkTap">飲んだ</button>
-      <button class="rulebtn" bindtap="nextTap">次へ</button>
-      <button class="rulebtn" bindtap="prevTap">前へ</button>
-      <button class="rulebtn" bindtap="backTap">戻る</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">今日の服薬チェック</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ detail }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #04140a; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #7dff9e; font-size: 19px; font-weight: bold; }
-.status { color: #40ff5e; font-size: 12px; margin-top: 2px; }
-.ruled { margin-top: 10px; border-top: 2px solid rgba(64,255,94,0.8); border-bottom: 2px solid rgba(64,255,94,0.8); padding: 4px 0; }
-.lrow { color: #7dff9e; font-size: 14px; line-height: 26px; border-bottom: 1px solid rgba(64,255,94,0.35); white-space: nowrap; overflow: hidden; }
-.lrow:last-child { border-bottom: none; }
-.detail { color: #40ff5e; font-size: 12px; margin-top: 10px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 10px; }
-.rulebtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 1px solid rgba(64,255,94,0.7); font-size: 13px; padding: 6px 0; text-align: center; border-radius: 4px; }
-.btnrow .rulebtn:last-child { margin-right: 0; }
-.rulebtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
