@@ -1,15 +1,19 @@
 <script def>
 {
-  "title": "Machi Kotowaza"
+  "title": "Machi Kotowaza",
+  "navigationBarTitleText": "Machi Kotowaza"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["aTap", "bTap", "backTap"];
+const LABELS = ["A", "B", "戻る"];
 
 // JP21 kotowaza mode: 12-question proverb quiz, 3 stages (4 questions each).
 // Answer A by turning the head left, B by turning right (yaw vs centre),
-// or with the A/B keys and buttons. Score + best stage persist.
+// or by swipe focus + Enter on the A/B tags. Score + best stage persist.
 const KEY = 'machiGameSetV1';
 const QS = [
   { q: '犬も歩けば', a: '棒に当たる', b: '猫に会う', ans: 0 },
@@ -28,6 +32,11 @@ const QS = [
 
 export default {
   data: { status: '', prog: '', question: '', cardA: '', cardB: '', score: '', evt: 'EVT: ready' },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'quiz', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
   onLoad() {
     this._idx = 0; this._score = 0; this._done = false; this._yaw = null; this._yaw0 = null; this._zone = 'C'; this._sensorOk = false; this._sensor = null; this._lock = false;
@@ -97,7 +106,7 @@ export default {
   bTap() { this._answer(1); },
   backTap() { try { wx.navigateBack({}); } catch (e) {} },
 
-  _recompute() {
+  _recomputeRaw() {
     if (this._done) {
       this.setData({
         status: 'ことわざクイズ：終了',
@@ -125,50 +134,33 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'ArrowLeft') { event.preventDefault(); if (this._done) this.againTap(); else this._answer(0); return; }
-    if (key === 'ArrowRight') { event.preventDefault(); if (this._done) this.backTap(); else this._answer(1); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); if (this._done) this.againTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowLeft', 'ArrowRight', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap (in play, Enter is the
+  // don / again action as before). GlobalHook and unknown codes return at
+  // once; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { if (this._done) this.againTap(); else this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Kotowaza Quiz</div>
-    <div class="status">{{ status }}</div>
-    <div class="prog">{{ prog }}</div>
-    <div class="question">{{ question }}</div>
-    <div class="cards">
-      <div class="card card-l" bindtap="aTap">{{ cardA }}</div>
-      <div class="card card-r" bindtap="bTap">{{ cardB }}</div>
-    </div>
-    <div class="score">{{ score }}</div>
-    <div class="btnrow">
-      <button class="pill" bindtap="aTap">A</button>
-      <button class="pill" bindtap="bTap">B</button>
-      <button class="pill" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">Kotowaza Quiz</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ prog }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; text-align: center; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; text-align: center; white-space: nowrap; overflow: hidden; }
-.prog { color: #7dff9e; font-size: 13px; margin-top: 10px; font-family: monospace; }
-.question { color: #7dff9e; font-size: 25px; font-weight: bold; margin-top: 10px; white-space: nowrap; overflow: hidden; }
-.cards { display: flex; flex-direction: row; margin-top: 14px; }
-.card { flex: 1; margin-right: 10px; border: 2px solid rgba(64,255,94,0.8); color: #40ff5e; font-size: 17px; font-weight: bold; padding: 16px 8px; text-align: center; background-color: #061a0b; white-space: nowrap; overflow: hidden; }
-.cards .card:last-child { margin-right: 0; }
-.card-l { border-radius: 4px 26px 4px 26px; }
-.card-r { border-radius: 26px 4px 26px 4px; }
-.score { color: #40ff5e; font-size: 13px; margin-top: 10px; font-family: monospace; }
-.btnrow { display: flex; flex-direction: row; margin-top: 10px; }
-.pill { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 1px solid rgba(64,255,94,0.8); font-size: 14px; padding: 6px 0; text-align: center; border-radius: 16px; }
-.btnrow .pill:last-child { margin-right: 0; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

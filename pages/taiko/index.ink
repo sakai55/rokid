@@ -1,18 +1,23 @@
 <script def>
 {
-  "title": "Machi Taiko"
+  "title": "Machi Taiko",
+  "navigationBarTitleText": "Machi Taiko"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["startTap", "songTap", "backTap"];
+const LABELS = ["はじめる", "曲を替える", "戻る"];
 
 // JP21 taiko mode: head-action rhythm game.
 // Songs: 3 (patterns of N=nod / L=turn left / R=turn right, segmented motion,
 // always return to centre between actions - never circling).
 // Head actions come from AbsoluteOrientationSensor yaw/pitch vs the centre
 // calibrated at song start; nod also arrives via onHeadGesture.
-// Sensor absent -> keys stand in (ArrowLeft/ArrowRight/Enter), said honestly.
+// Sensor absent -> Enter still plays the don; left/right beats need the
+// head sensor. Said honestly on screen (v1.1.0 key ledger).
 const KEY = 'machiGameSetV1';
 const SONGS = [
   { name: '祭り囃子', bpm: 72, beats: ['N', 'N', 'L', 'N', 'R', 'N', 'L', 'R'] },
@@ -23,6 +28,11 @@ const LABEL = { N: 'うなずく ドン', L: '左を向く カッ', R: '右を�
 
 export default {
   data: { status: '', song: '', big: '', score: '', dots: '', guide: '', evt: 'EVT: ready' },
+  onReady() { this._ready = true; this._draw(); },
+  _recompute(finished) { this._recomputeRaw(finished); this._draw(); },
+  _draw() { L.draw(this, 'taiko', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
 
   onLoad() {
     this._song = 0; this._playing = false; this._beat = -1; this._score = 0; this._combo = 0; this._judged = -1;
@@ -105,7 +115,7 @@ export default {
   songTap() { if (this._playing) return; this._song = (this._song + 1) % SONGS.length; this._recompute(); },
   backTap() { this._stop(); try { wx.navigateBack({}); } catch (e) {} },
 
-  _recompute(finished) {
+  _recomputeRaw(finished) {
     const song = SONGS[this._song];
     let dots = '';
     for (let i = 0; i < song.beats.length; i++) dots += (i < this._beat ? '●' : (i === this._beat ? '◉' : '○'));
@@ -131,48 +141,33 @@ export default {
     const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
     if (g === 'nod') this._action('N');
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'ArrowLeft') { event.preventDefault(); this._action('L'); return; }
-    if (key === 'ArrowRight') { event.preventDefault(); this._action('R'); return; }
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); if (this._playing) this._action('N'); else this.startTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.songTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.backTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap (in play, Enter is the
+  // don / again action as before). GlobalHook and unknown codes return at
+  // once; L.keyOnce ledger dedupes down/up pairs.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { if (this._playing) this._action('N'); else this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
 };
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Matsuri Taiko</div>
-    <div class="status">{{ status }}</div>
-    <div class="song">{{ song }}</div>
-    <div class="drum">{{ big }}</div>
-    <div class="dots">{{ dots }}</div>
-    <div class="score">{{ score }}</div>
-    <div class="guide">{{ guide }}</div>
-    <div class="btnrow">
-      <button class="beatbtn main" bindtap="startTap">START</button>
-      <button class="beatbtn" bindtap="songTap">SONG</button>
-      <button class="beatbtn" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">Matsuri Taiko</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ guide }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; text-align: center; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.song { color: #7dff9e; font-size: 13px; margin-top: 8px; font-family: monospace; }
-.drum { color: #7dff9e; font-size: 30px; font-weight: bold; margin-top: 18px; border: 3px solid rgba(64,255,94,0.8); border-radius: 50%; width: 300px; margin-left: 74px; padding: 26px 0; background-color: #071c0c; white-space: nowrap; overflow: hidden; }
-.dots { color: #40ff5e; font-size: 17px; letter-spacing: 3px; margin-top: 12px; font-family: monospace; }
-.score { color: #40ff5e; font-size: 14px; margin-top: 6px; font-family: monospace; }
-.guide { color: rgba(125,255,158,0.75); font-size: 11px; margin-top: 6px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 12px; }
-.beatbtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 1px solid rgba(64,255,94,0.8); font-size: 14px; padding: 6px 0; text-align: center; border-radius: 24px; }
-.btnrow .beatbtn:last-child { margin-right: 0; }
-.beatbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; text-align: left; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

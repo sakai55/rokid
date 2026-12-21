@@ -1,86 +1,143 @@
 # Machi Game Set（待ち時間ゲーム集）
 
-**Studio 导入地址**（复制到 Global AIUI Studio 的 Import Project 输入框）：
+**Studio インポートアドレス**（Global AIUI Studio の Import Project 入力欄に貼り付け）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-machi-game-set
 ```
 
-**AIX 直接下载**（最新版）：[machi-game-set.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/machi-game-set.aix)
+**AIX 直接ダウンロード**（最新 v1.1.0）：[machi-game-set.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/machi-game-set.aix)
 
-JP21 · 日本在地 × 指向性 × 游戏。精品线合并重做：由 JP15 `matsuri-taiko`（祭り太鼓リズム）与 JP17 `kotowaza-quiz`（ことわざクイズ）合并为一个等候时间头部游戏集；原两个 Agent 原样封存、不删不改。一句话场景：祭りや駅で順番を待つ家族が、頭の動きだけで遊べる二つのゲームで待ち時間を過ごし、ベスト記録を端末に残す。
+![機構の描画：祭り屋台の中で左に大きな太鼓、右にことわざ札の束が吊られ、選んだ方が光る](../screenshots/machi-game-set/proposal-machi-game-set-drawn.png)
 
-## 预览截图
+> *屋台そのものが画面で、遊びは太鼓の面と札の束。* JP21 ・ 日本在地 × 指向性 × ゲーム。v1.1.0 の画面は祭り屋台として描かれる：メニューでは左に大きな太鼓、右にことわざ札の束が吊られ、選んだ方が光る。太鼓ページは太鼓の面と拍の輪、ことわざページは二枚の札と級の帯。ブティックラインでの合併リメイクであり、JP15 `matsuri-taiko`（祭り太鼓リズム）と JP17 `kotowaza-quiz`（ことわざクイズ）を待ち時間向け頭部ゲーム集として 1 つに合併した。元の 2 つの Agent はそのまま保管し、削除も変更もしない。
 
-![预览-index](<../screenshots/machi-game-set/preview-machi-game-set-index.png>)
-![预览-taiko](<../screenshots/machi-game-set/preview-machi-game-set-taiko.png>)
-![预览-quiz](<../screenshots/machi-game-set/preview-machi-game-set-quiz.png>)
-![预览-quiz-s2](<../screenshots/machi-game-set/preview-machi-game-set-quiz-s2.png>)
+## なぜ作るか — 待ち時間は両手がふさがっている
 
-## 结构与功能（闭环）
+祭りや駅で順番を待つ時間は、荷物を持ち、子どもの手を引き、列から離れられない時間である。スマートフォンを出してゲームを開く余裕はないが、頭は空いている。この Agent はその頭だけを使う：うなずいて太鼓を叩き、左右を向いてことわざに答える。二つの遊びで待ち時間を過ごし、ベスト記録は端末に残る。
 
-三页结构（游戏卡带式菜单 / 太鼓圆阵 / 问答双卡）：
+## なぜ眼鏡か — スマートフォン、時計、イヤホンとの違い
 
-- **メニュー（pages/index）**：双模式大磁贴，显示持久化的ベストスコア、ことわざ到達級、プレイ回数（wx storage `machiGameSetV1`）。
-- **太鼓（pages/taiko）**：内容集 3 曲（祭り囃子 8 拍 72 BPM／盆踊り 10 拍 60 BPM／山車リズム 12 拍 84 BPM）。开始时以正面校准中心，AbsoluteOrientationSensor 的 yaw/pitch 实读判定「うなずく（ドン）／左を向く／右を向く（カッ）」，逐拍 HIT/MISS、コンボ与スコア结算，结束写回ベスト。动作只允许分段（向く→正面に戻る），绝不转圈；`onHeadGesture('nod')` 亦可触发ドン。
-- **ことわざ（pages/quiz）**：内容集 12 问、3 级（每 4 问升一级）。头部左右转（yaw 相对中心 ±0.40 rad）选 A/B，即时正误 + TTS 讲解，正解 100 点，结束结算并持久化ベスト与到達級。
+- **スマートフォン**：画面をタップする遊びは片手と視線の両方を列から奪う。待ち列ではその二つが一番足りない。
+- **時計**：腕を上げれば見えるが、頭の動きは読めないし、叩く拍も選ぶ札も腕の上にはない。
+- **イヤホン**：音は届くが、拍の輪も二枚の札も見えない。答えの左右に参照系がない。
+- **眼鏡**：太鼓の面も札も視線の軸の上にあり、入力は頭の向きそのもの。左を向けば左の札、うなずけばドン。方向がそのまま操作になるのがこの台の論点である。
 
-方向分工：游戏承担开始/输赢/计分的完整玩法闭环；指向性承担头部朝向判定（两个模式的唯一主要输入）；日本在地承担祭り与ことわざ的内容本体。
+## 機能
 
-## 手势映射
+待ち時間に頭の動きだけで遊べる二つのゲームの集まり。太鼓リズム（3 曲、うなずき／左／右を拍ごとに判定し、コンボとスコアを集計）と、ことわざクイズ（12 問・3 級、頭の左右で A／B を回答、正解 100 点）。開始・判定・スコア付け・ベスト保存まで閉じた流れで、何度でも遊べる。
 
-| 手势（镜腿触控板） | 键事件 | 在本 Agent 中的作用 |
-|---|---|---|
-| 单击 | Enter | 太鼓开始／ドン（游戏进行中） |
-| 左滑/右滑对应键 | ArrowLeft / ArrowRight | 太鼓的左/右动作、问答的 A/B（与转头等价） |
-| 点头 | `onHeadGesture('nod')` | 太鼓的ドン |
-| 头部左右转 | AbsoluteOrientationSensor | 问答选 A/B、太鼓的左/右 |
-| 双击 | Backspace | 系统返回（子页 BACK 键亦可） |
+## 場面
 
-安全：头部动作慢而小幅，动作间必回正；感到疼痛或眩晕立即停止。本 Agent 不主張任何医療効果。
+祭りや駅で順番を待つ家族が、両手を空けずに頭の動きだけで二つのゲームを遊び、記録を端末に残す。
 
-## 权限
+## 方向構成
 
-无。传感器与 wx storage 不需要权限声明；TTS 用宿主固定音色，永不设置 utterance 的 `lang`。
+日本在地 × 指向性 × ゲーム。方向の分担：ゲームは開始／判定／スコア付けという遊びの完結した流れを担い、指向性は頭部の向きの判定（2 モード共通の唯一の主な入力）を担い、日本在地は祭り太鼓とことわざという内容そのものを担う。
 
-## 诚实边界
+## 眼鏡独占能力
 
-- 传感器不可用时明示「センサーなし（キーでも遊べます）」，以键操作代替，不伪装传感器读数（预览截图中太鼓页显示传感器使用中，是 Web 运行时提供了传感器桩）。
-- 分数与进度只存本机 wx storage，不联网、不上排行榜。
+第一視点で両手を解放したまま、頭の向きを入力にする。接線は実コードどおり：太鼓ページは開始時に正面で中心を校正し、AbsoluteOrientationSensor の yaw／pitch を読み取って「うなずく（ドン）／左を向く／右を向く（カッ）」を判定する。動作は分段だけを認める（向く→正面に戻る）。回す動きは決して使わない。`onHeadGesture('nod')` でもドンを入力できる。ことわざページは yaw が中心に対して ±0.40 rad で A／B を選ぶ。権限の宣言は不要で、TTS はホストの固定音声を使い、utterance の `lang` は決して設定しない。スマートフォンのアプリに移せば、頭の向きはカメラ越しの推定になり、両手も視線も列から離れる。
 
-## 设备测试信息
+## ページ
 
-| 项 | 值 |
+3 ページ全て canvas 描画（480×352、単色緑の階調）で、ページごとに構図が異なり、選択枠や項目行はない：
+
+| ページ | 画面 |
 |---|---|
-| Studio name | Machi Game Set（待导入后回填） |
-| Version / Build | 1.0.0 |
-| App Category | Entertainment（待导入时确认） |
-| Intent Description | 待ち時間に頭で遊ぶ太鼓とことわざのゲーム集 |
-| Agent ID | 待导入后回填 |
-| 状态 | 已打包、已推送；未导入 Studio、未真机测试、未提审 |
+| pages/index | 祭り屋台：左に太鼓の面、右にことわざ札の束。選んだ方が光り、ベストとプレイ回数が屋台に刻まれる。消す／読み上げは両端の提灯 |
+| pages/taiko | 大きな太鼓の面と、その周りの拍の輪。現在の拍は面にドン／カッと頭の向きの矢印で示され、曲名・スコア・コンボが右に並ぶ |
+| pages/quiz | 絵馬の札に問題、下に吊られた二枚の答え札。上部に第 1 級から第 3 級の帯と 12 個の進み具合の玉 |
 
-## 提审资料 (Review Submission)
+## 内容集
+
+- 太鼓 3 曲：祭り囃子（8 拍・72 BPM）／盆踊り（10 拍・60 BPM）／山車リズム（12 拍・84 BPM）。拍のパターンはうなずき／左／右の組み合わせで、曲ごとに異なる。
+- ことわざ 12 問・3 級（4 問ごとに 1 級上がる）：犬も歩けば、猿も木から、石の上にも、急がば、花より、猫に、馬の耳に、七転び、ちりも積もれば、雨降って、弘法にも筆の、井の中の蛙。各問は二択で、正解は 100 点。
+
+## セッションをまたぐ保存
+
+wx storage `machiGameSetV1` に太鼓ベスト、ことわざベスト、到達級、プレイ回数を保存する。スコアと進み具合は端末内だけに保存し、ネットワークにはつながず、ランキングにも載せない。
+
+## 権限
+
+なし。センサーと wx storage に権限の宣言は不要である。
+
+## ジェスチャー対応表
+
+| ジェスチャー（テンプル側タッチパッド） | キーイベント | 本 Agent での役割 |
+|---|---|---|
+| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 描かれたラベル間の焦点移動だけ。スワイプでは決して実行しない |
+| 1 回タップ | Enter | 焦点の実行（太鼓／ことわざ／記録を消す／読み上げ、はじめる／曲を替える、A／B）。太鼓の演奏中はドン、ことわざ終了時はもう一度 |
+| うなずき | `onHeadGesture('nod')` | 太鼓のドン |
+| 頭部の左右・うなずき | AbsoluteOrientationSensor | 太鼓の左／右／ドン、ことわざの A／B |
+| 2 回タップ | Backspace | 前のページへ戻る（太鼓／ことわざページ） |
+
+ラベルは canvas に描かれ、ボタンではない。長押しの解放で二重に実行されることはない。
+
+安全性：頭部の動作はゆっくり小さくし、動作の合間には必ず正面に戻る。痛みやめまいを感じたら直ちに中止する。本 Agent はいかなる医療効果も主張しない。
+
+## エラーコード
+
+本 Agent は現行版でも裸のエラーコード（`E` ＋ 4 桁）を配線していない。失敗は画面下部の `EVT:` 行と状態表示で示すだけであり、これは v1.0.0 からの存量の欠落である。v1.1.0 は機構を変えない改修のため、コードの追加はしていない。今後の裁定待ちとして正直に記す。
+
+## 判定説明
+
+JP15 `matsuri-taiko` と JP17 `kotowaza-quiz` の合併リメイクであり、元の 2 台はそのまま保管する。単機能の台を並べるのではなく、「待ち時間に頭で遊ぶ」という一つの場面に二つの遊びを収めた構成である。
+
+## 正直な境界
+
+- センサーが使えない場合は「センサーなし（キーでも遊べます）」と明示する。ただし v1.1.0 のキー規約では、キーで代用できるのは Enter のドンだけであり、太鼓の左／右の拍は頭センサーが必須である。センサーの読み取り値を装わない（プレビュー画像で太鼓ページにセンサー使用中と表示される場合は、Web ランタイムがセンサーのスタブを提供しているためである）。
+- ことわざの A／B は頭の左右のほか、スワイプで焦点を移して Enter でも選べる。
+- 頭部の動作はゆっくり小さく。痛み・めまいがあれば中止すること。医療効果は主張しない。
+- 実機での検証は未実施である。
+
+## プレビュー画像
+
+各ページのプレビュー画像（480×352 の眼鏡画布）：
+
+![preview-machi-game-set-index.png](../screenshots/machi-game-set/preview-machi-game-set-index.png)
+![preview-machi-game-set-taiko.png](../screenshots/machi-game-set/preview-machi-game-set-taiko.png)
+![preview-machi-game-set-quiz.png](../screenshots/machi-game-set/preview-machi-game-set-quiz.png)
+![preview-machi-game-set-quiz-s2.png](../screenshots/machi-game-set/preview-machi-game-set-quiz-s2.png)
+
+## 審査提出資料 (Review Submission)
 
 ### Feature Description (≤500 chars)
 
-A waiting-time head-game set: a taiko rhythm game (3 songs, nod/left/right actions read from the head-orientation sensor, segmented motion with return-to-centre, combo scoring) and a 12-question kotowaza proverb quiz in 3 stages answered by turning your head. Best scores and progress persist on device.
+待ち時間向け頭部ゲーム集です。祭り屋台として描かれた画面で、左の太鼓と右のことわざ札から遊びを選びます。太鼓リズムゲーム（3 曲、頭部方向センサーで読むうなずき／左／右の動作、分段の動きと中心への復帰、コンボによるスコア付け）と、頭を回して答える 3 段階 12 問のことわざクイズを収めます。ベストスコアと進み具合は端末に保存されます。
 
 ### Opening Message (≤500, Markdown)
 
-**待ち時間ゲーム集へようこそ。** 太鼓とことわざ、遊びたい方を頭の動きで選んでください。記録は端末に残ります。
+**待ち時間ゲーム集へようこそ。** 太鼓とことわざ、遊びたい方を選んでください。記録は端末に残ります。
 
 ### Preview Media
 
-图片 4 张（本页预览截图）；视频待真机阶段补（提审要求 3–5 个文件、≥1 图 ≥1 视频）。
+[preview-machi-game-set-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/machi-game-set/preview-machi-game-set-video.mp4)
+![preview-machi-game-set-index.png](../screenshots/machi-game-set/preview-machi-game-set-index.png)
+![preview-machi-game-set-taiko.png](../screenshots/machi-game-set/preview-machi-game-set-taiko.png)
+![preview-machi-game-set-quiz.png](../screenshots/machi-game-set/preview-machi-game-set-quiz.png)
 
 ### Change Log
 
+#### Build 1.1.0
+
+- Features added: 描画版の祭り屋台界面（3 ページ canvas：太鼓の面と札束のメニュー、拍の輪のある太鼓面、二枚札と級の帯のことわざ）；機構の描画図 proposal-machi-game-set-drawn.png
+- Improvements: 各ページの def に navigationBarTitleText を追加；描画の原語を lib.js に集約；ボタンに代えて canvas 上のラベルと焦点移動を採用し、スワイプは焦点移動だけ、長押しの解放で二重実行しないキー台帳を導入。左右キーによる代替は廃止し、太鼓の左／右は頭センサー必須となった
+- Fixes: 宿主の前置キー（GlobalHook）が Enter と同等に実行されていた問題を修正し、明示的に無視するようにした。機構、内容集、保存キー、権限は v1.0.0 と同一
+
 #### Build 1.0.0
-- Features added: 三页新作（メニュー/太鼓/ことわざ）；JP15+JP17 合并重做，曲目 3 首、问答 12 问、分数与进度跨会话持久化。
-- Improvements: 无（首版）。
-- Fixes: 无（首版）。
 
-## 打包与预览
+- Features added: 3 ページの新作（メニュー／太鼓／ことわざ）。JP15 + JP17 の合併リメイク。3 曲、問答 12 問、スコアと進み具合はセッションをまたいで保存される。
+- Improvements: なし（初版）。
+- Fixes: なし（初版）。
 
-- 打包：`~/tools/bin/aix pack . -o machi-game-set.aix`（仓库副本在 `aix/machi-game-set.aix`）
-- 预览：`~/tools/bin/aix preview . --html-out artifacts/preview.html` 后走本地截图管线（端口 8902）
+## 実機テスト情報
+
+| 項目 | 値 |
+|---|---|
+| Studio 名 | Machi Game Set（インポート後に記入） |
+| Version / Build | 1.1.0 |
+| App Category | Entertainment（インポート時に確認） |
+| Intent Description | 待ち時間に頭で遊ぶ太鼓とことわざのゲーム集 |
+| Agent ID | インポート後に記入 |
+| 状態 | v1.1.0 未実機検証、審査未提出 |
