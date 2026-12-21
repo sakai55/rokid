@@ -1,89 +1,108 @@
 # 定期まもり
 
-**Studio インポートアドレス**（Global AIUI Studio の Import Project 入力欄に貼り付け）：
+**Studio インポートアドレス**（Global AIUI Studio の Import Project 入力欄にコピー）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-teiki-mamori
 ```
 
-**AIX 直接ダウンロード**（最新版）：[teiki-mamori.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/teiki-mamori.aix)
+AIX ダウンロード（v1.1.0）：[teiki-mamori.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/teiki-mamori.aix)
 
-JP28 · 日本ローカル × カーブカット × アテンション。通勤者が改札前で定期券の期限と忘れ物を一度に確認する
+![描画図](../../screenshots/teiki-mamori/proposal-teiki-mamori-drawn.png)
 
-## プレビュー画像
+駅の改札口が前景に並び、三枚の定期券が扇状に浮かぶ；忘れ物チェックでは開いたカバンの中の財布・定期券・鍵など六品が光る。JP28、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-teiki-mamori-index.png](../../screenshots/teiki-mamori/preview-teiki-mamori-index.png)
-![preview-teiki-mamori-check.png](../../screenshots/teiki-mamori/preview-teiki-mamori-check.png)
-![preview-teiki-mamori-record.png](../../screenshots/teiki-mamori/preview-teiki-mamori-record.png)
-![preview-teiki-mamori-check-s2.png](../../screenshots/teiki-mamori/preview-teiki-mamori-check-s2.png)
-![preview-teiki-mamori-record-s2.png](../../screenshots/teiki-mamori/preview-teiki-mamori-record-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+JR定期、地下鉄定期、バス定期
+
+## 場面
+
+駅の改札口が前景に並び、三枚の定期券が扇状に浮かぶ；忘れ物チェックでは開いたカバンの中の財布・定期券・鍵など六品が光る
 
 ## 方向構成
 
-- 本 Agent の方向構成：日本ローカル × カーブカット × アテンション。各方向が場面の中で欠かせない一環を担い、機能の寄せ集めではない。
-- 一言で表す場面：通勤者が改札前で定期券の期限と忘れ物を一度に確認する。
+駅の改札口が前景に並び、三枚の定期券が扇状に浮かぶ；忘れ物チェックでは開いたカバンの中の財布・定期券・鍵など六品が光る
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 定期一覧（定期3枚・期限表示、選んだ定期を保持）；`pages/check/` 忘れ物チェック（持ち物6点、うなずき/Enter で1点ずつチェックし、そろったら TTS で読み上げて完了記録を1件残す）；`pages/record/` 記録（最近6件の完了記録＋総数）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容セットの数：定期券3枚；持ち物6点；完了記録は実際の件数で数える。セッションをまたぐ永続化：保存キー `teikiMamoriV1`（選択項目、チェック／回答／カウントの状態、完了記録の配列、`lastError`）。
+## ページ
 
-## ジェスチャ対応
+| page | scene |
+|---|---|
+| check | check |
+| index | 駅の改札口が前景に並び、三枚の定期券が扇状に浮かぶ；忘れ物チェックでは開いたカバンの中の財布・定期券・鍵など六品が光る |
+| record | record |
 
-| ジェスチャ（テンプル＝つるのタッチパッド） | キーイベント | 本 Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主な確認（各ページの主ボタン） |
-| 上スワイプ / 下スワイプ | ArrowUp / ArrowDown | 選択肢の切り替え / 前後の項目へ |
-| うなずき（頭が安定したとき） | `onHeadGesture('nod')` | 主な確認と同等 |
-| ダブルタップ | Backspace | 前のページに戻る（子ページ） |
+## 内容集
+
+JR定期、地下鉄定期、バス定期
+
+## セッションをまたぐ保存
+
+`teikiMamoriV1`
 
 ## 権限
 
-なし。TTS とセンサーはマニフェスト権限を必要とせず、カメラは一切呼び出さない。
+なし
 
-## 誠実な境界
+## ジェスチャ対応
 
-- 期限は本人が登録した日付だけを表示する。鉄道・バス会社の実績データとは連動しない。
-- 持ち物チェックは本人の確認だけを記す。忘れ物がないことの保証ではない。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時、眼鏡の画面には裸コードを表示し、TTS はコードだけを読み上げ、直近のエラーを永続データの `lastError` に書き込む（コード、本 Agent の slug、バージョン、原文を含む）。本 Agent で起こりうるコード：
+E3005、E5001、E8001
 
-- `E5001` 記録の保存に失敗（ストレージへの書き込みで例外発生）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外発生）
-- `E3005` 読み上げに失敗（TTS speak で例外発生）
-- `E8001` ページ切り替えに失敗（navigateTo/navigateBack で例外発生）
+## 判定説明
+
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
+
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-teiki-mamori-check-s2.png](../../screenshots/teiki-mamori/preview-teiki-mamori-check-s2.png)
+![preview-teiki-mamori-check.png](../../screenshots/teiki-mamori/preview-teiki-mamori-check.png)
+![preview-teiki-mamori-index.png](../../screenshots/teiki-mamori/preview-teiki-mamori-index.png)
+![preview-teiki-mamori-record-s2.png](../../screenshots/teiki-mamori/preview-teiki-mamori-record-s2.png)
+![preview-teiki-mamori-record.png](../../screenshots/teiki-mamori/preview-teiki-mamori-record.png)
+
+## 審査提出資料
+
+Feature Description: 駅の改札口が前景に並び、三枚の定期券が扇状に浮かぶ；忘れ物チェックでは開いたカバンの中の財布・定期券・鍵など六品が光る。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: 定期まもり — 駅の改札口が前景に並び、三枚の定期券が扇状に浮かぶ；忘れ物チェックでは開いたカバンの中の財布・定期券・鍵など六品が光る
+
+Preview Media: [preview-teiki-mamori-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/teiki-mamori/preview-teiki-mamori-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 実機テスト情報
 
-| 項目 | 内容 |
+| item | value |
 |---|---|
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Studio name | 定期まもり |
+| バージョン | 1.1.0 |
 | App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
+| Agent ID | JP28 |
 | 状態 | 実機未検証 |
-
-## 審査提出資料 (Review Submission)
-
-Feature Description: 定期まもり：改札前で使う通勤のお供です。期限付きで登録した定期券3枚と、持ち物6点のチェック、端末に保存される出発完了の記録を、改札の前でまとめて確認できます。
-
-Opening Message: 改札の前に、定期券の期限と持ち物を確認しましょう。
-
-Preview Media:
-- `preview-teiki-mamori-index.png`
-- `preview-teiki-mamori-check.png`
-- `preview-teiki-mamori-record.png`
-- `preview-teiki-mamori-check-s2.png`
-- `preview-teiki-mamori-record-s2.png`
-
-> 正式な審査提出には3–5点のメディアファイルが必要で、動画を≥1点（≤60 s）含めること。動画は GO の実機録画後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版；通勤者が改札前で定期券の期限と忘れ物を一度に確認する
-- Improvements: なし（初版）
-- Fixes: なし（初版）
