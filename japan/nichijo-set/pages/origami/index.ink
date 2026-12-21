@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Nichijo Origami"
+  "title": "Nichijo Origami",
+  "navigationBarTitleText": "Nichijo Origami"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["nextTap", "prevTap", "workTap", "backTap"];
+const LABELS = ["次へ", "前へ", "作品", "戻る"];
 
 // JP22 origami mode: hands-busy step guide.
 // Three works with real step lists (8/6/7 steps). A nod (or NEXT) advances
@@ -21,6 +25,11 @@ const WORKS = [
 export default {
   data: { status: '', work: '', stepBig: '', stepText: '', bar: '', evt: 'EVT: ready' },
 
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'origami', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
   onLoad() {
     const st = this._load();
     const og = st.origami || { done: [], work: 0, step: 0 };
@@ -37,12 +46,12 @@ export default {
     this._save(st);
   },
 
-  _recompute() {
+  _recomputeRaw() {
     const w = WORKS[this._work];
     let bar = '';
     for (let i = 0; i < w.steps.length; i++) bar += (i < this._step ? '●' : (i === this._step ? '◉' : '○'));
     this.setData({
-      status: 'おりがみ: 両手がふさがっていても、うなずきで進めます',
+      status: '両手がふさがっていても、うなずきで進めます',
       work: '作品 ' + (this._work + 1) + ' / 3 ・ ' + w.name,
       stepBig: '手順 ' + (this._step + 1) + ' / ' + w.steps.length,
       stepText: w.steps[this._step],
@@ -83,48 +92,34 @@ export default {
     const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
     if (g === 'nod') this.nextTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.nextTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.nextTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.prevTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook host
+  // prefix is ignored; L.keyOnce ledger dedupes down/up pairs and long press.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
+
 };
+
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Origami Steps</div>
-    <div class="status">{{ status }}</div>
-    <div class="work">{{ work }}</div>
-    <div class="stepcard">
-      <div class="stepbig">{{ stepBig }}</div>
-      <div class="steptext">{{ stepText }}</div>
-    </div>
-    <div class="bar">{{ bar }}</div>
-    <div class="btnrow">
-      <button class="fold main" bindtap="nextTap">NEXT</button>
-      <button class="fold" bindtap="prevTap">PREV</button>
-      <button class="fold" bindtap="workTap">WORK</button>
-      <button class="fold" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">おりがみ手順</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ work }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.work { color: #7dff9e; font-size: 14px; margin-top: 10px; font-family: monospace; }
-.stepcard { margin-top: 10px; border: 1px solid rgba(64,255,94,0.7); background-color: #061a0b; padding: 16px 14px; transform: rotate(0deg); }
-.stepbig { color: #7dff9e; font-size: 15px; font-family: monospace; }
-.steptext { color: #7dff9e; font-size: 24px; font-weight: bold; margin-top: 6px; white-space: nowrap; overflow: hidden; }
-.bar { color: #40ff5e; font-size: 16px; letter-spacing: 3px; margin-top: 12px; font-family: monospace; }
-.btnrow { display: flex; flex-direction: row; margin-top: 12px; }
-.fold { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 1px solid rgba(64,255,94,0.8); font-size: 13px; padding: 7px 0; text-align: center; border-radius: 2px 12px 2px 12px; }
-.btnrow .fold:last-child { margin-right: 0; }
-.fold.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
