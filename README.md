@@ -6,82 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-daruma-otoshi
 ```
 
-**AIX 直接ダウンロード**（最新版）: [daruma-otoshi.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/daruma-otoshi.aix)
+AIX ダウンロード（v1.1.0）：[daruma-otoshi.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/daruma-otoshi.aix)
 
-JP49・日本在地 × ゲーム × 指向性。正月の家族の集まりで、子どもが頭の向きとうなずきだけでだるま落としを遊ぶ
+![描画図](../screenshots/daruma-otoshi/proposal-daruma-otoshi-drawn.png)
+
+だるま落としの積み木塔が画面そのもの：選んだ段が横にずれて光り、小槌が構える。JP49、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
+
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+一番下、二段目、三段目、四段目、五段目、だるま頭
+
+## 場面
+
+だるま落としの積み木塔が画面そのもの：選んだ段が横にずれて光り、小槌が構える
+
+## 方向構成
+
+だるま落としの積み木塔が画面そのもの：選んだ段が横にずれて光り、小槌が構える
+
+## 眼鏡独占能力
+
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
+
+## ページ
+
+| page | scene |
+|---|---|
+| index | だるま落としの積み木塔が画面そのもの：選んだ段が横にずれて光り、小槌が構える |
+| play | play |
+| record | record |
+
+## 内容集
+
+一番下、二段目、三段目、四段目、五段目、だるま頭
+
+## セッションをまたぐ保存
+
+`darumaOtoshiV1`
+
+## 権限
+
+なし
+
+## ジェスチャ対応
+
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
+
+## エラーコード
+
+E3005、E5001、E5002、E7001、E8001
+
+## 判定説明
+
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
+
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
 
 ## プレビュー画像
 
 ![preview-daruma-otoshi-index.png](../screenshots/daruma-otoshi/preview-daruma-otoshi-index.png)
+![preview-daruma-otoshi-play-s2.png](../screenshots/daruma-otoshi/preview-daruma-otoshi-play-s2.png)
 ![preview-daruma-otoshi-play.png](../screenshots/daruma-otoshi/preview-daruma-otoshi-play.png)
 ![preview-daruma-otoshi-record.png](../screenshots/daruma-otoshi/preview-daruma-otoshi-record.png)
-![preview-daruma-otoshi-play-s2.png](../screenshots/daruma-otoshi/preview-daruma-otoshi-play-s2.png)
-
-## 方向構成
-
-日本在地 × ゲーム × 指向性。
-
-## 構造と機能
-
-3 ページ：`pages/index/` 積み木一覧（積み木 6つ：一番下の台、二段目の積み木、三段目の積み木、四段目の積み木、五段目の積み木、だるまの頭）；`pages/play/` だるま落とし遊び（頭の向きで左・中央・右のたたく向きを決め、うなずいてたたく。6つたたいたら集計して記録に残す。センサーがないときはボタンで向きを変えて遊べる）；`pages/record/` 記録（直近 6 件と合計）。
-
-内容集の数：積み木 6つ；遊びは 6 たたきで一局；記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `darumaOtoshiV1`（記録の配列、`lastError`）。
-
-眼鏡独占能力は視線と頭の向きの協調：`pages/play/index.ink` の `_startSensor` が `AbsoluteOrientationSensor`（存在性守衛つき）で yaw を読み、しきい値 ±0.35 で左・中央・右に分け、うなずき（`onHeadGesture`）がたたく操作そのものになる。センサーがなくてもボタンで遊べるが、頭の向きが遊びの必経路である。
-
-## ジェスチャ対応
-
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
-
-## 権限
-
-無。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
-
-## 誠実な境界
-
-- たたく向きの判定は頭の向きと本人のうなずきによる。積み木の実際の倒れ方を Agent は判定しない。
-- 動きは分段のみ：中心→一方向→戻る→次方向。首を回す動きは一切使わない。
-
-## エラーコード
-
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
-
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
-- `E7001` 頭センサーに失敗（センサーが使えない／読み取りエラー。センサーがなくてもボタンで遊べる）
-
-## 機器テスト情報
-
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
-| App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未実機検証 |
 
 ## 審査提出資料
 
-Feature Description: 正月に家族で遊ぶだるま落としです。頭の向きでたたく向きを決め、うなずいて6つの積み木をたたき、完成を記録します。
+Feature Description: だるま落としの積み木塔が画面そのもの：選んだ段が横にずれて光り、小槌が構える。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
 
-Opening Message: だるま落としを始めましょう。頭の向きで向きを決めて、うなずいてたたきます。
+Opening Message: だるま落とし — だるま落としの積み木塔が画面そのもの：選んだ段が横にずれて光り、小槌が構える
 
-Preview Media:
-- `preview-daruma-otoshi-index.png`
-- `preview-daruma-otoshi-play.png`
-- `preview-daruma-otoshi-record.png`
-- `preview-daruma-otoshi-play-s2.png`
+Preview Media: [preview-daruma-otoshi-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/daruma-otoshi/preview-daruma-otoshi-video.mp4)
 
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 1 本以上、60 秒以内）が必要。動画は GO が実機で録画した後に追加する。
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
-Change Log — Build 1.0.0:
+## 実機テスト情報
 
-- Features added: 初版
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| item | value |
+|---|---|
+| Studio name | だるま落とし |
+| バージョン | 1.1.0 |
+| App Category | 未記入 |
+| Agent ID | JP49 |
+| 状態 | 実機未検証 |
