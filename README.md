@@ -6,86 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-touhyou-guide
 ```
 
-**AIX 直接ダウンロード**（最新版）：[touhyou-guide.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/touhyou-guide.aix)
+AIX ダウンロード（v1.1.0）：[touhyou-guide.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/touhyou-guide.aix)
 
-JP33・日本在地 × カーブカット × 注意力。初めて投票する高齢者が、手順と持ち物を忘れずに投票を終える
+![描画図](../screenshots/touhyou-guide/proposal-touhyou-guide-drawn.png)
 
-## プレビュー画像
+投票所の中：記載台のカーテンが奥に並び、投票箱が中央、足跡の道が六つの手順ステーションを通る；持ち物は机の上の五品。JP33、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-touhyou-guide-index.png](../screenshots/touhyou-guide/preview-touhyou-guide-index.png)
-![preview-touhyou-guide-check.png](../screenshots/touhyou-guide/preview-touhyou-guide-check.png)
-![preview-touhyou-guide-record.png](../screenshots/touhyou-guide/preview-touhyou-guide-record.png)
-![preview-touhyou-guide-check-s2.png](../screenshots/touhyou-guide/preview-touhyou-guide-check-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+入場整理券を出す、本人確認をする、投票用紙を受け取る、記載台で記入する、投票箱に入れる、出口で確認して帰る
+
+## 場面
+
+投票所の中：記載台のカーテンが奥に並び、投票箱が中央、足跡の道が六つの手順ステーションを通る；持ち物は机の上の五品
 
 ## 方向構成
 
-- この Agent の方向構成：日本在地 × カーブカット × 注意力。各方向が場面の中で代替のきかない一環を担い、機能の寄せ集めではない。
-- 日本在地：日本の投票所の手順（入場整理券、本人確認、投票用紙、記載台、投票箱）に沿う。
-- カーブカット：初めて投票する高齢者が、手順と持ち物を一つずつ確認できる。
-- 注意力：11 項目のチェックが、忘れ物のないよう見守る。
-- 一文の場面：初めて投票する高齢者が、手順と持ち物を忘れずに投票を終える。
+投票所の中：記載台のカーテンが奥に並び、投票箱が中央、足跡の道が六つの手順ステーションを通る；持ち物は机の上の五品
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 投票手順一覧（手順 6 項目・持ち物 5 点・期日前投票 3 選択肢）；`pages/check/` 持ち物・手順チェック（手順 6 項目＋持ち物 5 点の計 11 項目を 1 つずつチェックし、そろった時点で TTS で読み上げて完了記録を残す）；`pages/record/` 投票記録（直近 6 件＋総数）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：投票手順 6 項目；持ち物 5 点；期日前投票 3 選択肢；チェック項目 11 項目（6＋5）；完了記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `touhyouGuideV1`（選択項目、チェック状態、完了記録の配列、`lastError`）。
+## ページ
 
-## ジェスチャ対応
+| page | scene |
+|---|---|
+| check | check |
+| index | 投票所の中：記載台のカーテンが奥に並び、投票箱が中央、足跡の道が六つの手順ステーションを通る；持ち物は机の上の五品 |
+| record | record |
 
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る（子ページ） |
+## 内容集
+
+入場整理券を出す、本人確認をする、投票用紙を受け取る、記載台で記入する、投票箱に入れる、出口で確認して帰る
+
+## セッションをまたぐ保存
+
+`touhyouGuideV1`
 
 ## 権限
 
-なし。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
+なし
 
-## 誠実な境界
+## ジェスチャ対応
 
-- 記録するのは本人の手順確認だけであり、候補者名や投票内容は記録しない。
-- 投票所の制度や手続きは本人の確認用であり、選挙管理委員会の案内とは連動しない。
-- 投票の可否や資格の判断は行わない。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+E3005、E5001、E8001
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
+## 判定説明
 
-## デバイスのテスト情報
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
 
-| 項目 | 内容 |
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-touhyou-guide-check-s2.png](../screenshots/touhyou-guide/preview-touhyou-guide-check-s2.png)
+![preview-touhyou-guide-check.png](../screenshots/touhyou-guide/preview-touhyou-guide-check.png)
+![preview-touhyou-guide-index.png](../screenshots/touhyou-guide/preview-touhyou-guide-index.png)
+![preview-touhyou-guide-record.png](../screenshots/touhyou-guide/preview-touhyou-guide-record.png)
+
+## 審査提出資料
+
+Feature Description: 投票所の中：記載台のカーテンが奥に並び、投票箱が中央、足跡の道が六つの手順ステーションを通る；持ち物は机の上の五品。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: 投票所ガイド — 投票所の中：記載台のカーテンが奥に並び、投票箱が中央、足跡の道が六つの手順ステーションを通る；持ち物は机の上の五品
+
+Preview Media: [preview-touhyou-guide-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/touhyou-guide/preview-touhyou-guide-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 実機テスト情報
+
+| item | value |
 |---|---|
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Studio name | 投票所ガイド |
+| バージョン | 1.1.0 |
 | App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未実施 |
-
-## 審査提出資料 (Review Submission)
-
-Feature Description: 投票所ガイド：初めて投票する高齢者のための手順ガイド。投票手順 6 項目と持ち物 5 点を一つずつチェックし、期日前投票 3 選択肢を示して、完了を永続的に記録します。
-
-Opening Message: 投票所ガイドを始めましょう。手順と持ち物を一つずつ、忘れずに確認します。
-
-Preview Media:
-- `preview-touhyou-guide-index.png`
-- `preview-touhyou-guide-check.png`
-- `preview-touhyou-guide-record.png`
-- `preview-touhyou-guide-check-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版；初めて投票する高齢者が、手順と持ち物を忘れずに投票を終える
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| Agent ID | JP33 |
+| 状態 | 実機未検証 |
