@@ -1,109 +1,106 @@
 # 남산 만남
 
-**Studio 가져오기 주소**(Global AIUI Studio Import Project 입력란에 복사):
+**Studio 가져오기 주소**（Global AIUI Studio Import Project 입력란에 복사）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-namsan-meet
 ```
 
-[namsan-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/namsan-meet.aix)
+AIX 다운로드（v1.1.0）：[namsan-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/namsan-meet.aix)
 
-## 개요
+![그림](../../screenshots/namsan-meet/proposal-namsan-meet-drawn.png)
 
-서울 남산타워 아래에서 가족과 헤어진 나이 많은 관광객이 휴대전화를 꺼내지 않고 GPS 방위와 거리로 등록한 만남 장소까지 돌아간다.
+남산 능선 실루엣과 타워, 케이블카 케이블이 사선으로 지나고 여섯 만남 지점은 능선 위 소경, 선택 지점에 빛줄기. KR30, v1.1.0 리팩터: 화면은 직접 그리고 선택 상자나 행 목록을 쓰지 않는다. 메커니즘·내용·저장 키·오류 코드는 v1.0.0과 같다.
+
+## 왜 만드는가
+
+이 장면의 모든 단계를 눈앞 한 장의 그림에 담는다. 휴대폰을 꺼내지 않고, 목록을 넘기지 않고, 보고 고르고 확인하고 기록을 남긴다.
+
+## 왜 안경인가
+
+휴대폰은 고개를 숙여야 하고, 시계는 화면이 작아 장면 전체가 들어가지 않으며, 이어폰은 방향과 진행을 보여주지 못한다. 안경은 시선 정면에 장면을 그리고 두 손이 비어 있다.
+
+## 기능
+
+타워 앞、공원 입구、케이블카、도서관、팔각정、산책로
 
 ## 장면
 
-서울 남산타워 아래에서 가족과 헤어진 관광객이 휴대전화를 꺼내지 않고 GPS 방위와 거리로 등록한 만남 장소까지 돌아간다.
+남산 능선 실루엣과 타워, 케이블카 케이블이 사선으로 지나고 여섯 만남 지점은 능선 위 소경, 선택 지점에 빛줄기
 
 ## 방향 구성
 
-한국 현지 × 방향성(GPS 방위 거리) × 배려 설계(나이 많은 관광객이 휴대전화를 꺼내지 않고 고개를 숙이지 않는다). 방향성은 방위 거리 안내를 맡고, 배려 설계는 손에 들고 있지 않아도 되는 등록과 도착 과정을 맡는다.
+남산 능선 실루엣과 타워, 케이블카 케이블이 사선으로 지나고 여섯 만남 지점은 능선 위 소경, 선택 지점에 빛줄기
 
-## 안경 전용 기능
+## 안경 독점 능력
 
-만남 장소에 고정된 방향(GPS 방위 + 거리로 돌아가기): 등록과 안내는 눈앞에서 끝나고, 손에 짐을 들고 아이 손을 잡은 채로는 휴대전화를 꺼내 만남 장소까지 걸어갈 수 없다. 접선: app.json에 GEOLOCATION 선언, pages/guide/index.ink의 saveTap이 navigator.geolocation.getCurrentPosition으로 등록하고, 같은 페이지의 primaryTap이 다시 위치를 재서 _calc(위경도 차이 → 방위각 → 8방향 변환 + haversine 거리, 10 m 단위)로 방위와 거리를 낸다. 등록하지 않았거나 위치를 쓸 수 없을 때는 솔직히 낮춰서 알리고 지어내지 않는다.
-
-## 솔직한 경계
-
-- 등록하지 않았을 때는 안내 페이지에 등록하지 않았다고 밝히고 방위 안내를 지어내지 않는다.
-- 위치를 거부당하면 E7003, 그 밖의 위치 실패는 E7002를 남긴다. 거리는 추정치이며 10 m 단위로 끊는다.
-- 등록한 만남 장소는 이용자 본인의 위치이지, 찾아낸 장소가 아니다.
+1인칭 양손 자유: 머리 방향과 끄덕임 확인, 스와이프는 초점 이동만, 탭이나 끄덕임으로 실행. 센서 배선은 아래와 같고 실패는맨 코드로 보고하며 침묵하지 않는다.
 
 ## 페이지
 
-| 페이지 | 페이지 |
+| page | scene |
 |---|---|
-| pages/index | 만남 장소 6곳 고르기, 안내나 기록으로 이동 |
-| pages/guide | 만남 장소 등록, 방위 거리 측정, 도착 기록 |
-| pages/record | 최근 6건의 도착 기록과 합계 |
+| guide | guide |
+| index | 남산 능선 실루엣과 타워, 케이블카 케이블이 사선으로 지나고 여섯 만남 지점은 능선 위 소경, 선택 지점에 빛줄기 |
+| record | record |
 
 ## 내용 집합
 
-만남 장소 6곳: 남산타워 앞, 남산공원 입구, 케이블카 승강장, 남산도서관 앞, 팔각정 앞, 남산 산책로 입구. 도착 기록은 실제 수로 센다.
+타워 앞、공원 입구、케이블카、도서관、팔각정、산책로
 
-## 저장
+## 세션 간 저장
 
-저장 키 `namsanMeetV1`. 고른 만남 장소, 등록한 만남 장소 이름과 위경도 및 등록 시각, 도착 기록 배열, lastError를 저장한다.
+`namsanMeetV1`
 
 ## 권한
 
-`GEOLOCATION`. 음성 읽기는 권한이 필요 없고, 카메라는 사용하지 않는다.
+GEOLOCATION
 
-## 제스처
+## 제스처 대응
 
-| 한 번 누르기 | Enter | 주 확인(안내 페이지에서는 위치 측정) |
-| 위아래 밀기 | ArrowUp / ArrowDown | 만남 장소 전환 |
-| 끄덕임 | onHeadGesture('nod') | 주 확인과 동일 |
-| 두 번 누르기 | Backspace | 돌아가기 |
+| gesture | action |
+|---|---|
+| 스와이프 | 초점 이동만, 실행하지 않음 |
+| 탭 | 초점 실행 |
+| 더블탭 | 한 단계만 뒤로 |
+| 끄덕임 | 주 확인 |
 
 ## 오류 코드
 
-- `E5001` 저장 쓰기 실패
-- `E5002` 저장 읽기 실패
-- `E3005` 음성 읽기 실패
-- `E8001` 페이지 이동 실패
-- `E7002` 위치를 가져올 수 없거나 위치 실패
-- `E7003` 위치 정보 이용이 거부됨
+E3005、E5001、E5002、E7002、E7003、E8001
 
-실패하면 화면에 있는 그대로의 코드를 보여주고, lastError에는 코드와 slug, 버전, 원래 문구를 함께 남긴다.
+## 판정 설명
 
-## 미리보기 스크린샷
+판정은 기기 내 기록과 센서 값만 사용한다. 위치·시간·결과를 지어내지 않는다. 미리보기에서 닿을 수 없는 상태(위치·방향·실기기 제스처)는 그대로 표시한다.
 
-![preview-namsan-meet-index.png](../../screenshots/namsan-meet/preview-namsan-meet-index.png)
+## 솔직한 한계
+
+미리보기 이미지는 시뮬레이터 화면이다. 위치·방향 센서와 실기기 제스처는 아직 검증되지 않았다. 단색 녹색, 480×352 설계.
+
+## 미리보기 이미지
+
 ![preview-namsan-meet-guide.png](../../screenshots/namsan-meet/preview-namsan-meet-guide.png)
+![preview-namsan-meet-index.png](../../screenshots/namsan-meet/preview-namsan-meet-index.png)
 ![preview-namsan-meet-record.png](../../screenshots/namsan-meet/preview-namsan-meet-record.png)
 
-## 제출 자료
+## 심사 제출 자료
 
-### Feature Description
+Feature Description: 남산 능선 실루엣과 타워, 케이블카 케이블이 사선으로 지나고 여섯 만남 지점은 능선 위 소경, 선택 지점에 빛줄기。이 장면의 모든 단계를 눈앞 한 장의 그림에 담는다. 휴대폰을 꺼내지 않고, 목록을 넘기지 않고, 보고 고르고 확인하고 기록을 남긴다.
 
-서울 남산타워 아래에서 가족과 헤어진 나이 많은 관광객이 휴대전화를 꺼내지 않고 GPS 방위와 거리로 등록한 만남 장소까지 돌아간다.
+Opening Message: 남산 만남 — 남산 능선 실루엣과 타워, 케이블카 케이블이 사선으로 지나고 여섯 만남 지점은 능선 위 소경, 선택 지점에 빛줄기
 
-### Opening Message
+Preview Media: [preview-namsan-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/namsan-meet/preview-namsan-meet-video.mp4)
 
-남산에서 가족과 헤어졌나요? 만남 장소를 먼저 고르면 방위와 거리로 데려다줄게요. 휴대전화를 꺼낼 필요가 없어요.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
-### Preview Media
+## 실기기 테스트 정보
 
-[preview-namsan-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/namsan-meet/preview-namsan-meet-video.mp4)
-![preview-namsan-meet-index.png](../../screenshots/namsan-meet/preview-namsan-meet-index.png)
-![preview-namsan-meet-guide.png](../../screenshots/namsan-meet/preview-namsan-meet-guide.png)
-![preview-namsan-meet-record.png](../../screenshots/namsan-meet/preview-namsan-meet-record.png)
-
-### Change Log
-
-- Features：초판 기능은 위와 같다.
-- Improvements：없음.
-- Fixes：없음.
-
-## 기기 테스트 정보
-
-| 항목 | 내용 |
+| item | value |
 |---|---|
-| Studio 이름 | 미기입 |
-| Version / Build | 미기입 |
+| Studio name | 남산 만남 |
+| 버전 | 1.1.0 |
 | App Category | 미기입 |
-| Intent Description | 미기입 |
-| Agent ID | 미기입 |
-| 상태 | 미기입 |
+| Agent ID | KR30 |
+| 상태 | 실기기 미검증 |
