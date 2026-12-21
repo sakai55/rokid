@@ -1,106 +1,107 @@
 # USA Turkey Watch
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-usa-turkey-watch
 ```
 
-[usa-turkey-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/usa-turkey-watch.aix)
+AIX direct download（v1.1.0）：[usa-turkey-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/usa-turkey-watch.aix)
+
+![Drawn interface](../screenshots/usa-turkey-watch/proposal-usa-turkey-watch-drawn.png)
+
+A Thanksgiving oven and festive table: whole turkey on a platter, honey ham, roast chicken, two casserole dishes and pumpkin pie, steam rising as remaining time, chosen dish ringed with a thermometer arc. WA31, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-While the Thanksgiving turkey roasts, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready - several dishes, none burnt.
+Roast Turkey、Honey Ham、Roast Chicken、Sweet Potato Casserole、Green Bean Casserole、Pumpkin Pie
 
-## Scene
+## Scenario
 
-While the Thanksgiving turkey roasts, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready.
+A Thanksgiving oven and festive table: whole turkey on a platter, honey ham, roast chicken, two casserole dishes and pumpkin pie, steam rising as remaining time, chosen dish ringed with a thermometer arc
 
-## Direction composition
+## Direction design
 
-United States local scene x attention (multi-dish Thanksgiving timer watch) x directional (head-turn dish selection). Three gates: scene (a cook on Thanksgiving with both hands busy at the stove); loop (pick a dish, nod to start its timer, hear the ready reminder, log the dish out); thickness (6 dishes with suggested seconds + multi-step flow + cross-session records). Attention carries the timing watch; directional carries the head-turn dish selection.
+A Thanksgiving oven and festive table: whole turkey on a platter, honey ham, roast chicken, two casserole dishes and pumpkin pie, steam rising as remaining time, chosen dish ringed with a thermometer arc
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod to start a timer while hands are busy: with both hands on the cooking, the cook cannot take out a phone; looking at a dish selects it and a nod starts its timer. Wiring: pages/watch/index.ink _startSensor + _onYaw + onHeadGesture nod to primaryTap to start the timer. The watch page onLoad reads stored selected to set the initial dish.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 dishes with suggested seconds |
-| pages/watch | Head-turn dish switch, nod to start timer, ready reminder |
-| pages/record | Dish-out records |
+| index | A Thanksgiving oven and festive table: whole turkey on a platter, honey ham, roast chicken, two casserole dishes and pumpkin pie, steam rising as remaining time, chosen dish ringed with a thermometer arc |
+| record | record |
+| watch | watch |
 
 ## Content set
 
-6 dishes with suggested seconds: Roast Turkey 10800, Honey Ham 7200, Roast Chicken 5400, Sweet Potato Casserole 1800, Green Bean Casserole 1500, Pumpkin Pie 2400.
+Roast Turkey、Honey Ham、Roast Chicken、Sweet Potato Casserole、Green Bean Casserole、Pumpkin Pie
 
-## Cross-session storage
+## Persistence
 
-Storage key `usaTurkeyWatchV1` (timers per dish, dish-out records, lastError).
+`usaTurkeyWatchV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- This agent does not measure doneness; it only reminds by time. Seconds are a guide and vary with oven heat and dish size.
-- Tapping before time only tells the time left; no record is written.
-- Each dish reminds only once when its time is up; the out record is written only by confirming after time.
-- Without a sensor, buttons change the dish; timing itself does not depend on the sensor.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
 ![preview-usa-turkey-watch-index.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-index.png)
-![preview-usa-turkey-watch-watch.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-watch.png)
-![preview-usa-turkey-watch-watch-s2.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-watch-s2.png)
 ![preview-usa-turkey-watch-record.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-record.png)
-
-## Review Submission
-
-### Feature Description
-
-While the Thanksgiving turkey roasts, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready - several dishes, none burnt.
-
-### Opening Message
-
-While the Thanksgiving turkey roasts, the cook with both hands busy looks at one dish, nods to start its timer, and is told when it is ready - several dishes, none burnt.
-
-### Preview Media
-
-[preview-usa-turkey-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/usa-turkey-watch/preview-usa-turkey-watch-video.mp4)
-![preview-usa-turkey-watch-index.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-index.png)
-![preview-usa-turkey-watch-watch.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-watch.png)
 ![preview-usa-turkey-watch-watch-s2.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-watch-s2.png)
+![preview-usa-turkey-watch-watch.png](../screenshots/usa-turkey-watch/preview-usa-turkey-watch-watch.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: A Thanksgiving oven and festive table: whole turkey on a platter, honey ham, roast chicken, two casserole dishes and pumpkin pie, steam rising as remaining time, chosen dish ringed with a thermometer arc。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: USA Turkey Watch — A Thanksgiving oven and festive table: whole turkey on a platter, honey ham, roast chicken, two casserole dishes and pumpkin pie, steam rising as remaining time, chosen dish ringed with a thermometer arc
+
+Preview Media: [preview-usa-turkey-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/usa-turkey-watch/preview-usa-turkey-watch-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | USA Turkey Watch |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | WA31 |
+| Status | Not yet device-verified |
