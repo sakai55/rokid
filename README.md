@@ -1,106 +1,107 @@
 # NZ Roast Watch
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-nz-roast-watch
 ```
 
-[nz-roast-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/nz-roast-watch.aix)
+AIX direct download（v1.1.0）：[nz-roast-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/nz-roast-watch.aix)
+
+![Drawn interface](../screenshots/nz-roast-watch/proposal-nz-roast-watch-drawn.png)
+
+An oven cross-section with rack lines and six roasting pans (lamb leg, beef joint, pork roll, whole chicken, kumara, pumpkin); the chosen pan sends up heat, and on the watch page one big roast steams as time runs. WA35, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-While roast meat cooks, the cook with both hands busy looks at one roast, nods to start its timer, and is told when it is ready - several roasts, none burnt.
+Roast Lamb、Roast Beef、Roast Pork、Roast Chicken、Roast Kumara、Roast Pumpkin
 
-## Scene
+## Scenario
 
-While roast meat cooks, the cook with both hands busy looks at one roast, nods to start its timer, and is told when it is ready.
+An oven cross-section with rack lines and six roasting pans (lamb leg, beef joint, pork roll, whole chicken, kumara, pumpkin); the chosen pan sends up heat, and on the watch page one big roast steams as time runs
 
-## Direction composition
+## Direction design
 
-New Zealand local scene x attention (multi-roast timer watch) x directional (head-turn roast selection). Three gates: scene (a cook on roast day with both hands busy at the oven); loop (pick a roast, nod to start its timer, hear the ready reminder, log the roast out); thickness (6 roasts with suggested seconds + multi-step flow + cross-session records). Attention carries the timing watch; directional carries the head-turn roast selection.
+An oven cross-section with rack lines and six roasting pans (lamb leg, beef joint, pork roll, whole chicken, kumara, pumpkin); the chosen pan sends up heat, and on the watch page one big roast steams as time runs
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod to start a timer while hands are busy: with both hands busy, the cook cannot take out a phone; looking at a roast selects it and a nod starts its timer. Wiring: pages/watch/index.ink _startSensor + _onYaw + onHeadGesture nod to primaryTap to start the timer. The watch page onLoad reads stored selected to set the initial roast.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 roasts with suggested seconds |
-| pages/watch | Head-turn roast switch, nod to start timer, ready reminder |
-| pages/record | Roast-out records |
+| index | An oven cross-section with rack lines and six roasting pans (lamb leg, beef joint, pork roll, whole chicken, kumara, pumpkin); the chosen pan sends up heat, and on the watch page one big roast steams as time runs |
+| record | record |
+| watch | watch |
 
 ## Content set
 
-6 roasts with suggested seconds: Roast Lamb 5400, Roast Beef 4800, Roast Pork 6000, Roast Chicken 5400, Roast Kumara 3600, Roast Pumpkin 2700.
+Roast Lamb、Roast Beef、Roast Pork、Roast Chicken、Roast Kumara、Roast Pumpkin
 
-## Cross-session storage
+## Persistence
 
-Storage key `nzRoastWatchV1` (timers per roast, roast-out records, lastError).
+`nzRoastWatchV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- This agent does not measure doneness; it only reminds by time. Seconds are a guide and vary with oven heat and roast size.
-- Tapping before time only tells the time left; no record is written.
-- Each roast reminds only once when its time is up; the out record is written only by confirming after time.
-- Without a sensor, buttons change the roast; timing itself does not depend on the sensor.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
 ![preview-nz-roast-watch-index.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-index.png)
-![preview-nz-roast-watch-watch.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-watch.png)
-![preview-nz-roast-watch-watch-s2.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-watch-s2.png)
 ![preview-nz-roast-watch-record.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-record.png)
-
-## Review Submission
-
-### Feature Description
-
-While roast meat cooks, the cook with both hands busy looks at one roast, nods to start its timer, and is told when it is ready - several roasts, none burnt.
-
-### Opening Message
-
-While roast meat cooks, the cook with both hands busy looks at one roast, nods to start its timer, and is told when it is ready - several roasts, none burnt.
-
-### Preview Media
-
-[preview-nz-roast-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/nz-roast-watch/preview-nz-roast-watch-video.mp4)
-![preview-nz-roast-watch-index.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-index.png)
-![preview-nz-roast-watch-watch.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-watch.png)
 ![preview-nz-roast-watch-watch-s2.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-watch-s2.png)
+![preview-nz-roast-watch-watch.png](../screenshots/nz-roast-watch/preview-nz-roast-watch-watch.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: An oven cross-section with rack lines and six roasting pans (lamb leg, beef joint, pork roll, whole chicken, kumara, pumpkin); the chosen pan sends up heat, and on the watch page one big roast steams as time runs。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: NZ Roast Watch — An oven cross-section with rack lines and six roasting pans (lamb leg, beef joint, pork roll, whole chicken, kumara, pumpkin); the chosen pan sends up heat, and on the watch page one big roast steams as time runs
+
+Preview Media: [preview-nz-roast-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/nz-roast-watch/preview-nz-roast-watch-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | NZ Roast Watch |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | WA35 |
+| Status | Not yet device-verified |
