@@ -6,99 +6,101 @@
 https://github.com/sakai55/rokid/tree/agent-china-subway-meet
 ```
 
-[china-subway-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-subway-meet.aix)
+AIX 直链下载（v1.1.0）：[china-subway-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-subway-meet.aix)
+
+![绘制图](../screenshots/china-subway-meet/proposal-china-subway-meet-drawn.png)
+
+地铁站台剖面：列车横贯中景、站台安全线沿边，六处集合点是站厅柱、换乘通道口、站台牌、服务台与闸机小景沿站台排开，光束指向选中处。DI64，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-地铁站内走散的年长旅客与家人不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
+东站厅集合柱、西站厅集合柱、换乘通道口、站台中部、服务中心、出站闸机口
 
 ## 场景
 
-中国地铁站内，年长旅客与家人走散后不用掏手机，凭 GPS 方位距离回到登记的集合点。
+地铁站台剖面：列车横贯中景、站台安全线沿边，六处集合点是站厅柱、换乘通道口、站台牌、服务台与闸机小景沿站台排开，光束指向选中处
 
 ## 方向构成
 
-中国在地 × 指向性 GPS × 路缘坡（年长旅客）。
+地铁站台剖面：列车横贯中景、站台安全线沿边，六处集合点是站厅柱、换乘通道口、站台牌、服务台与闸机小景沿站台排开，光束指向选中处
 
 ## 眼镜独占能力
 
-锚定地点的方向：GPS cardinal 方位＋距离的返程指引，手机放口袋里看不到眼前指引。接线：app.json 声明 GEOLOCATION，guide 页 getCurrentPosition，_calc 八方位换算与 haversine 距离。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 6 个集合点 |
-| pages/guide | GPS 登记＋八方位＋距离 |
-| pages/record | 到达记录 |
+| guide | guide |
+| index | 地铁站台剖面：列车横贯中景、站台安全线沿边，六处集合点是站厅柱、换乘通道口、站台牌、服务台与闸机小景沿站台排开，光束指向选中处 |
+| record | record |
 
 ## 内容集
 
-集合点 6 处：东站厅集合柱、西站厅集合柱、换乘通道口、站台中部、服务中心、出站闸机口。
+东站厅集合柱、西站厅集合柱、换乘通道口、站台中部、服务中心、出站闸机口
 
 ## 跨会话持久化
 
-存储键 `chinaSubwayMeetV1`（已选集合点、已登记集合点、到达记录、lastError）。
+`chinaSubwayMeetV1`
 
 ## 权限
 
-声明 GEOLOCATION。相机与媒体权限不用。
+GEOLOCATION
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7002` 定位不可用
-- `E7003` 定位被拒绝
+E3005、E5001、E5002、E7002、E7003、E8001
 
-- 距离为估算值，按 10 米取整；屋内或 GPS 弱区如实显示测不到，不编造位置。
-- 未登记集合点时不给方位指引。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
-![preview-china-subway-meet-index.png](../screenshots/china-subway-meet/preview-china-subway-meet-index.png)
 ![preview-china-subway-meet-guide.png](../screenshots/china-subway-meet/preview-china-subway-meet-guide.png)
+![preview-china-subway-meet-index.png](../screenshots/china-subway-meet/preview-china-subway-meet-index.png)
 ![preview-china-subway-meet-record.png](../screenshots/china-subway-meet/preview-china-subway-meet-record.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 地铁站台剖面：列车横贯中景、站台安全线沿边，六处集合点是站厅柱、换乘通道口、站台牌、服务台与闸机小景沿站台排开，光束指向选中处。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-地铁站内走散的年长旅客与家人不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
+Opening Message: 地铁集合点 — 地铁站台剖面：列车横贯中景、站台安全线沿边，六处集合点是站厅柱、换乘通道口、站台牌、服务台与闸机小景沿站台排开，光束指向选中处
 
-### Opening Message
+Preview Media: [preview-china-subway-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-subway-meet/preview-china-subway-meet-video.mp4)
 
-地铁站内走散的年长旅客与家人不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
-
-### Preview Media
-
-[preview-china-subway-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-subway-meet/preview-china-subway-meet-video.mp4)
-![preview-china-subway-meet-index.png](../screenshots/china-subway-meet/preview-china-subway-meet-index.png)
-![preview-china-subway-meet-guide.png](../screenshots/china-subway-meet/preview-china-subway-meet-guide.png)
-![preview-china-subway-meet-record.png](../screenshots/china-subway-meet/preview-china-subway-meet-record.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 地铁集合点 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | DI64 |
+| 状态 | 未真机验证 |
