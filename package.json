@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "Canada Niagara Meet", "keywords": [], "license": "ISC", "main": "app.js", "name": "canada-niagara-meet", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "Canada Niagara Meet",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "canada-niagara-meet",
+  "version": "1.1.0"
+}
