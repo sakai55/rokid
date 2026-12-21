@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "Philippines Manila Meet", "keywords": [], "license": "ISC", "main": "app.js", "name": "philippines-manila-meet", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "Philippines Manila Meet",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "philippines-manila-meet",
+  "version": "1.1.0"
+}

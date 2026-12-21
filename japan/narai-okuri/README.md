@@ -6,85 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-narai-okuri
 ```
 
-**AIX 直接ダウンロード**（最新版）：[narai-okuri.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/narai-okuri.aix)
+AIX ダウンロード（v1.1.0）：[narai-okuri.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/narai-okuri.aix)
 
-JP39・日本在地 × 路縁坡 × 注意力。習い事の送迎をする保護者が、今日のお迎えと持ち物を眼鏡で確認して迎えに行く。
+![描画図](../../screenshots/narai-okuri/proposal-narai-okuri-drawn.png)
 
-## プレビュー画像
+夕方の街並みと時計塔：六つの習い事の建物小景（ピアノ鍵盤の窓、プールの波、ABC看板、サッカーボールとゴール、書道の筆、そろばん玉）が通りに並び、時計の針がお迎え時刻を指す。JP39、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-narai-okuri-index.png](../../screenshots/narai-okuri/preview-narai-okuri-index.png)
-![preview-narai-okuri-check.png](../../screenshots/narai-okuri/preview-narai-okuri-check.png)
-![preview-narai-okuri-record.png](../../screenshots/narai-okuri/preview-narai-okuri-record.png)
-![preview-narai-okuri-check-s2.png](../../screenshots/narai-okuri/preview-narai-okuri-check-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+ピアノ、水泳、英語、サッカー、書道、そろばん
+
+## 場面
+
+夕方の街並みと時計塔：六つの習い事の建物小景（ピアノ鍵盤の窓、プールの波、ABC看板、サッカーボールとゴール、書道の筆、そろばん玉）が通りに並び、時計の針がお迎え時刻を指す
 
 ## 方向構成
 
-- この Agent の方向構成：日本在地 × 路縁坡 × 注意力。各方向が場面の中で代替のきかない一環を担い、機能の寄せ集めではない。
-- 日本在地：日本の習い事の送迎という実際の場面に沿う。文案は全て日本語。
-- 路縁坡：送迎の段取りを忘れやすい保護者が、時間と場所と持ち物を一画面で確かめられる。
-- 注意力：お迎えの 5 項目を一つずつ確認し、5 つそろったときに記録を残す。
-- 一文の場面：習い事の送迎をする保護者が、今日のお迎えと持ち物を眼鏡で確認して迎えに行く。
+夕方の街並みと時計塔：六つの習い事の建物小景（ピアノ鍵盤の窓、プールの波、ABC看板、サッカーボールとゴール、書道の筆、そろばん玉）が通りに並び、時計の針がお迎え時刻を指す
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 習い事一覧（習い事 6つ、それぞれにお迎えの時間と場所：ピアノ、水泳、英語、サッカー、書道、そろばん）；`pages/check/` お迎えチェック（5 項目：迎えの時間、迎えの場所、持ち物、連絡先、帰りの交通手段——項目ごとに切替え、5 つそろったときに音声で知らせて記録を残す）；`pages/record/` 記録（直近 6 件と合計）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：習い事 6つ；チェック項目 5つ；記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `naraiOkuriV1`（選択項目、チェック状態、記録の配列、`lastError`）。
+## ページ
 
-## ジェスチャ対応
+| page | scene |
+|---|---|
+| check | check |
+| index | 夕方の街並みと時計塔：六つの習い事の建物小景（ピアノ鍵盤の窓、プールの波、ABC看板、サッカーボールとゴール、書道の筆、そろばん玉）が通りに並び、時計の針がお迎え時刻を指す |
+| record | record |
 
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
+## 内容集
+
+ピアノ、水泳、英語、サッカー、書道、そろばん
+
+## セッションをまたぐ保存
+
+`naraiOkuriV1`
 
 ## 権限
 
-無。TTS とセンサーにマニフェストの権限は不要。
+なし
 
-## 誠実な境界
+## ジェスチャ対応
 
-- お迎えの時間と場所と持ち物は本人の登録内容であり、習い事の教室のシステムとは連動しない。実際の時間と場所は教室の案内で確かめること。
-- お迎えチェックは本人の確認だけを記す。お迎えの完了を証明するものではない。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+E3005、E5001、E5002、E8001
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
+## 判定説明
 
-## 设备测试信息
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
 
-| 項目 | 内容 |
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-narai-okuri-check-s2.png](../../screenshots/narai-okuri/preview-narai-okuri-check-s2.png)
+![preview-narai-okuri-check.png](../../screenshots/narai-okuri/preview-narai-okuri-check.png)
+![preview-narai-okuri-index.png](../../screenshots/narai-okuri/preview-narai-okuri-index.png)
+![preview-narai-okuri-record.png](../../screenshots/narai-okuri/preview-narai-okuri-record.png)
+
+## 審査提出資料
+
+Feature Description: 夕方の街並みと時計塔：六つの習い事の建物小景（ピアノ鍵盤の窓、プールの波、ABC看板、サッカーボールとゴール、書道の筆、そろばん玉）が通りに並び、時計の針がお迎え時刻を指す。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: 習い事お迎え — 夕方の街並みと時計塔：六つの習い事の建物小景（ピアノ鍵盤の窓、プールの波、ABC看板、サッカーボールとゴール、書道の筆、そろばん玉）が通りに並び、時計の針がお迎え時刻を指す
+
+Preview Media: [preview-narai-okuri-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/narai-okuri/preview-narai-okuri-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 実機テスト情報
+
+| item | value |
 |---|---|
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Studio name | 習い事お迎え |
+| バージョン | 1.1.0 |
 | App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状态 | 未真机验证 |
-
-## 提审资料
-
-Feature Description: 習い事のお迎えを忘れずに進めるための手引きです。習い事6つとお迎えの時間・場所を確かめ、お迎えの5項目を一つずつ記録します。
-
-Opening Message: 今日のお迎えを確認しましょう。時間と場所と持ち物を一つずつ、忘れずにそろえます。
-
-Preview Media:
-- `preview-narai-okuri-index.png`
-- `preview-narai-okuri-check.png`
-- `preview-narai-okuri-record.png`
-- `preview-narai-okuri-check-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版；習い事の送迎をする保護者が、今日のお迎えと持ち物を眼鏡で確認して迎えに行く
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| Agent ID | JP39 |
+| 状態 | 実機未検証 |

@@ -6,84 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-koen-shuugou
 ```
 
-**AIX 直接ダウンロード**（最新版）: [koen-shuugou.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/koen-shuugou.aix)
+AIX ダウンロード（v1.1.0）：[koen-shuugou.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/koen-shuugou.aix)
 
-JP48・日本在地 × 路縁坡 × 指向性。公園で散らばった高齢者の集まりで、眼鏡をかけた高齢者が携帯を出さずに GPS の方角と距離で登録した集合ベンチへ戻る
+![描画図](../../screenshots/koen-shuugou/proposal-koen-shuugou-drawn.png)
 
-## プレビュー画像
+公園の俯瞰図：池と噴水、桜の大木、あずまや、ベンチ、南の入口門と曲がる小径、六つの集合場所が小景として点在し光束が選んだ場所へ届く。JP48、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-koen-shuugou-index.png](../../screenshots/koen-shuugou/preview-koen-shuugou-index.png)
-![preview-koen-shuugou-guide.png](../../screenshots/koen-shuugou/preview-koen-shuugou-guide.png)
-![preview-koen-shuugou-record.png](../../screenshots/koen-shuugou/preview-koen-shuugou-record.png)
-![preview-koen-shuugou-record-s2.png](../../screenshots/koen-shuugou/preview-koen-shuugou-record-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+公園東のベンチ、中央の噴水前、桜の木の下、西のあずまや、池のほとり、南の入口広場
+
+## 場面
+
+公園の俯瞰図：池と噴水、桜の大木、あずまや、ベンチ、南の入口門と曲がる小径、六つの集合場所が小景として点在し光束が選んだ場所へ届く
 
 ## 方向構成
 
-日本在地 × 路縁坡 × 指向性。
+公園の俯瞰図：池と噴水、桜の大木、あずまや、ベンチ、南の入口門と曲がる小径、六つの集合場所が小景として点在し光束が選んだ場所へ届く
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 集合場所一覧（場所 6つ：公園東のベンチ、中央の噴水前、桜の木の下、西のあずまや、池のほとり、南の入口広場——「場所に登録」で今いる場所の緯度・経度をその場所名で保存する。未登録のときは未登録と表示し、場所を作り出さない）；`pages/guide/` 帰路案内（現在地を測り、8 方位の方角と 10m 単位の距離を表示する。未登録のときは未登録と表示し、場所を作り出さない。「到着した」で到着を記録する）；`pages/record/` 記録（直近 6 件の到着記録と合計件数）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：集合場所 6つ；到着記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `koenShuugouV1`（集合場所の緯度・経度・登録時刻、到着記録の配列、`lastError`）。
+## ページ
 
-GPS 三件セットの証拠：権限の宣言は `app.json` の `permissions` に `GEOLOCATION`。位置の取得は `pages/index/index.ink` の `saveTap` と `pages/guide/index.ink` の `primaryTap` の `navigator.geolocation.getCurrentPosition` 呼び出し。方角の換算は `pages/guide/index.ink` の `_calc`（`Math.atan2` による方位角から 8 方位の配列 `CARD` へ換算し、ハーバーサイン式で距離を 10m 単位に丸める）。眼鏡独占能力は GPS 方位による案内：`GEOLOCATION` 宣言＋測位呼び出し＋方位換算が帰路案内の必経路で、携帯を出す手間なく方角と距離で戻る。
+| page | scene |
+|---|---|
+| guide | guide |
+| index | 公園の俯瞰図：池と噴水、桜の大木、あずまや、ベンチ、南の入口門と曲がる小径、六つの集合場所が小景として点在し光束が選んだ場所へ届く |
+| record | record |
 
-## ジェスチャ対応
+## 内容集
 
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
+公園東のベンチ、中央の噴水前、桜の木の下、西のあずまや、池のほとり、南の入口広場
+
+## セッションをまたぐ保存
+
+`koenShuugouV1`
 
 ## 権限
 
-`GEOLOCATION` のみ。位置の利用を拒否されたときは測位せず、測れないことを表示する。GPS が弱いときは測れた値だけを表示し、距離は概算として示す。TTS と頭センサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
+GEOLOCATION
 
-## 誠実な境界
+## ジェスチャ対応
 
-- 集合場所は本人の登録であり、公式の案内が優先される。
-- 距離は誤差を含む概算であり、正確な道のりではない。
-- 未登録のときは案内しない。場所を作り出したり、推測で補ったりしない。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+E3005、E5001、E5002、E7002、E7003、E8001
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
-- `E7002` 測位に失敗（GPS が使えない／測位エラー）
-- `E7003` 測位を拒否された（位置の利用許可がない）
+## 判定説明
 
-## 機器テスト情報
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
 
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
-| App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未実機検証 |
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-koen-shuugou-guide.png](../../screenshots/koen-shuugou/preview-koen-shuugou-guide.png)
+![preview-koen-shuugou-index.png](../../screenshots/koen-shuugou/preview-koen-shuugou-index.png)
+![preview-koen-shuugou-record-s2.png](../../screenshots/koen-shuugou/preview-koen-shuugou-record-s2.png)
+![preview-koen-shuugou-record.png](../../screenshots/koen-shuugou/preview-koen-shuugou-record.png)
 
 ## 審査提出資料
 
-Feature Description: 公園で集まる高齢者の案内です。集合場所を GPS で登録し、方角と距離で戻り、到着を記録します。
+Feature Description: 公園の俯瞰図：池と噴水、桜の大木、あずまや、ベンチ、南の入口門と曲がる小径、六つの集合場所が小景として点在し光束が選んだ場所へ届く。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
 
-Opening Message: 集合場所を確認しましょう。登録した場所へ、方角と距離で戻ります。
+Opening Message: 公園集合 — 公園の俯瞰図：池と噴水、桜の大木、あずまや、ベンチ、南の入口門と曲がる小径、六つの集合場所が小景として点在し光束が選んだ場所へ届く
 
-Preview Media:
-- `preview-koen-shuugou-index.png`
-- `preview-koen-shuugou-guide.png`
-- `preview-koen-shuugou-record.png`
-- `preview-koen-shuugou-record-s2.png`
+Preview Media: [preview-koen-shuugou-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/koen-shuugou/preview-koen-shuugou-video.mp4)
 
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 1 本以上、60 秒以内）が必要。動画は GO が実機で録画した後に追加する。
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
-Change Log — Build 1.0.0:
+## 実機テスト情報
 
-- Features added: 初版
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| item | value |
+|---|---|
+| Studio name | 公園集合 |
+| バージョン | 1.1.0 |
+| App Category | 未記入 |
+| Agent ID | JP48 |
+| 状態 | 実機未検証 |
