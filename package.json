@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "苏州集合点", "keywords": [], "license": "ISC", "main": "app.js", "name": "china-suzhou-meet", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "苏州集合点",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "china-suzhou-meet",
+  "version": "1.1.0"
+}
