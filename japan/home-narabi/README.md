@@ -1,81 +1,108 @@
 # ホームの並び
 
 **Studio インポートアドレス**（Global AIUI Studio の Import Project 入力欄にコピー）：
+
 ```
 https://github.com/sakai55/rokid/tree/agent-home-narabi
 ```
 
-**AIX 直接ダウンロード**（最新版）：[home-narabi.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/home-narabi.aix)
+AIX ダウンロード（v1.1.0）：[home-narabi.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/home-narabi.aix)
 
-一文の場面：初めての駅ホームで車椅子・ベビーカー利用者が並ぶ列とドア位置を頭振りで確認し、到着を見逃さない。
+![描画図](../../screenshots/home-narabi/proposal-home-narabi-drawn.png)
+
+ホームに電車の側面が横たわりドアと窓が並ぶ；ホーム縁の線と足跡の列がドアへ収束し、六駅は車体沿いの駅名標、並びと到着を頭で確認する。JP24、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
+
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+新宿、渋谷、池袋、東京、品川、上野
+
+## 場面
+
+ホームに電車の側面が横たわりドアと窓が並ぶ；ホーム縁の線と足跡の列がドアへ収束し、六駅は車体沿いの駅名標、並びと到着を頭で確認する
 
 ## 方向構成
 
-日本在地 × 指向性 × 注意力：
+ホームに電車の側面が横たわりドアと窓が並ぶ；ホーム縁の線と足跡の列がドアへ収束し、六駅は車体沿いの駅名標、並びと到着を頭で確認する
 
-- **日本在地**：山手線ホームの並び方・ドア位置という日本の駅日常そのもの（UI はすべて日本語、駅名・側・車両号は日本の実在感覚に即した内容集）。
-- **指向性**：頭の向き（yaw）が列選択の核心入力——左右を向いて列を選び、正面に戻る分段動作で確定する。
-- **注意力**：到着までの守候（手動開始カウントダウン）と乗車記録の保持が各ページで一環を担う。
+## 眼鏡独占能力
 
-## JP20 eki-dekake との違い
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-JP20 `eki-dekake` は駅の出発まわり——昇降機のある側の確認＋シェア傘の借り・期限守候・返却確認＋出行記録。**本 Agent はホーム上だけに絞る**：並ぶ列とドア位置の確認＋到着守候＋乗車記録。**駅設備（昇降機・改札まわり）と傘は扱わない**。両者は駅シーンで接するが、担当する区間が重ならない。
+## ページ
 
-## プレビュー画像
+| page | scene |
+|---|---|
+| arrival | arrival |
+| index | ホームに電車の側面が横たわりドアと窓が並ぶ；ホーム縁の線と足跡の列がドアへ収束し、六駅は車体沿いの駅名標、並びと到着を頭で確認する |
+| queue | queue |
 
-![駅ボード](<../../screenshots/home-narabi/preview-home-narabi-index.png>)
-![並び確認](<../../screenshots/home-narabi/preview-home-narabi-queue.png>)
-![並び確認（確定後）](<../../screenshots/home-narabi/preview-home-narabi-queue-s2.png>)
-![到着守候](<../../screenshots/home-narabi/preview-home-narabi-arrival.png>)
-![到着守候（カウント中）](<../../screenshots/home-narabi/preview-home-narabi-arrival-s2.png>)
+## 内容集
 
-## 構造と機能
+新宿、渋谷、池袋、東京、品川、上野
 
-3 ページ、形状はそれぞれ異なる（横断ストリップ＋駅板／頭振りゲージ／大時計カウントダウン）：
+## セッションをまたぐ保存
 
-- **駅ボード（pages/index）**：山手線 6 駅の横断ストリップ（●／○＋駅名＋レール線）と、引き継いだ駅の詳細（ホーム側・ドア位置・乗車記録件数）、2 つの子ページメニュー（▶ マーク）。
-- **並び確認（pages/queue）**：二段階。第 A 段階で 6 駅から選択（上下移動・Enter 決定）、第 B 段階で列を確認：頭の yaw（±20° 閾値）で左右の列を選び、上下キーでも選べ、うなずきまたは Enter で確定。確定時 TTS で「左側の列です。ドアは3号車・前寄りです」式に読み上げ、選択を保存。
-- **到着守候（pages/arrival）**：手動開始の到着カウントダウン（1／3／5 分プリセット、上下で切替、Enter／うなずきで開始、1 秒 tick）。到着時に TTS で読み上げ（確定した列とドア位置付き）し、乗車記録（駅・列・ドア・時刻）を追加。途中停止は記録しない。
-
-内容集の数：駅 6 駅 ×（ホーム側＋ドア位置車両号）＝12 項（新宿 左側／3号車・前寄り、渋谷 右側／5号車・中央、池袋 左側／2号車・後寄り、東京 右側／7号車・中央、品川 左側／4号車・前寄り、上野 右側／6号車・後寄り）；列 2 項（左側の列／右側の列）；カウントダウンプリセット 3 項。セッションをまたぐ永続化キー：`homeNarabiV1`（選択駅・確定した列・乗車記録）。
-
-## ジェスチャ対応
-
-| 操作 | テンプル／頭部 | 役割 |
-| --- | --- | --- |
-| 上／下への移動 | ArrowUp／ArrowDown | 総覧：子ページを循環選択；並び確認：駅／列の前後の項目；到着守候：プリセット切替 |
-| 確認 | Enter | 総覧：選択した子ページを開く；並び確認：駅決定／列確定；到着守候：開始 |
-| 左右に頭を向ける | yaw ±20° 以上 | 並び確認：第 B 段階で列を選択（分段動作、正面に戻ることを必須とする） |
-| うなずき | onHeadGesture('nod') | 子ページの主動作（列確定／カウント開始） |
-| 戻る | Backspace（テンプルのダブルタップ）／BACK ボタン | 前のページに戻る；トップページでは onShow の時に選択項目が第 1 項目にリセットされる |
+`homeNarabiV1`
 
 ## 権限
 
-なし。TTS はホストの固定音声を使い、utterance に `lang` は決して設定しない。
+なし
 
-## 誠実な境界
+## ジェスチャ対応
 
-- 駅のホーム側・ドア位置は内容集の固定値であり、列車のリアルタイム運行情報ではない；ダイヤ乱れ・車両変更には追従しない。
-- 頭振り判定はセンサー読取であり、センサー不可用時はキー選択のみで、読取を装わない。
-- 到着カウントダウンは手動開始の目安タイマーで、列車の到着検知ではない；乗り遅れ防止の補助にとどまる。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
-## デバイスのテスト情報
+## エラーコード
 
-| 項目 | 内容 |
-| --- | --- |
-| Studio 名 | ホームの並び（メイン担当のプッシュ後に記入） |
-| Version | 1.0.0 |
-| App Category | メイン担当のプッシュ後に記入 |
-| Intent Description | 初めての駅ホームで並ぶ列とドア位置を頭振りで確認し、到着を見逃さない |
-| Agent ID | メイン担当のプッシュ後に記入 |
-| 状態 | パッケージ化済み・プッシュ済み、実機未検証・未提出（メイン担当のプッシュ後に記入） |
+-
 
-## 審査提出資料 (Review Submission)
+## 判定説明
 
-- Feature Description: 初めての駅ホームで車椅子・ベビーカー利用者が並ぶ列とドア位置を頭振りで確認する案内。山手線6駅のホーム側・ドア位置から駅を選び、頭を左右に向けて列を確定し、到着までカウントダウンで見守ります。確定した列と乗車記録は端末に残ります。
-- Opening Message: **ホームの並びへようこそ。** 初めてのホームでも大丈夫です。駅を選んで、頭を左右に向けて並ぶ列を確認し、到着まで見守ります。ドアの位置も一緒にお知らせします。
-- Preview Media: プレビュー画像 5 枚（上の「プレビュー画像」の節を参照；動画は実機で録画した後に追加）。
-- Change Log (Build 1.0.0):
-  - Features added: 3 ページの新作（駅ボード／並び確認／到着守候）；駅 6 駅×2 項内容集、頭振り列確定、到着カウントダウン、乗車記録のセッションをまたぐ保存。
-  - Improvements: （初版、なし）
-  - Fixes: （初版、なし）
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
+
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-home-narabi-arrival-s2.png](../../screenshots/home-narabi/preview-home-narabi-arrival-s2.png)
+![preview-home-narabi-arrival.png](../../screenshots/home-narabi/preview-home-narabi-arrival.png)
+![preview-home-narabi-index.png](../../screenshots/home-narabi/preview-home-narabi-index.png)
+![preview-home-narabi-queue-s2.png](../../screenshots/home-narabi/preview-home-narabi-queue-s2.png)
+![preview-home-narabi-queue.png](../../screenshots/home-narabi/preview-home-narabi-queue.png)
+
+## 審査提出資料
+
+Feature Description: ホームに電車の側面が横たわりドアと窓が並ぶ；ホーム縁の線と足跡の列がドアへ収束し、六駅は車体沿いの駅名標、並びと到着を頭で確認する。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: ホームの並び — ホームに電車の側面が横たわりドアと窓が並ぶ；ホーム縁の線と足跡の列がドアへ収束し、六駅は車体沿いの駅名標、並びと到着を頭で確認する
+
+Preview Media: [preview-home-narabi-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/home-narabi/preview-home-narabi-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 実機テスト情報
+
+| item | value |
+|---|---|
+| Studio name | ホームの並び |
+| バージョン | 1.1.0 |
+| App Category | 未記入 |
+| Agent ID | JP24 |
+| 状態 | 実機未検証 |

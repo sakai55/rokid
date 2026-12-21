@@ -1,91 +1,103 @@
 # US Thanksgiving Games
 
-**Studio import address** (copy into the Import Project box in Global AIUI Studio):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-us-thanksgiving-games
 ```
 
-**Latest AIX download:** [us-thanksgiving-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/us-thanksgiving-games.aix)
+AIX direct download（v1.1.0）：[us-thanksgiving-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/us-thanksgiving-games.aix)
 
-AIX size: 57,742 bytes.
+![Drawn interface](../../screenshots/us-thanksgiving-games/proposal-us-thanksgiving-games-drawn.png)
 
-GA56 us-thanksgiving-games - United States - Game x directional x attention. A United States Thanksgiving family, waiting together before dinner, plays 20 Thanksgiving games on one pair of glasses: count, direction, quiz, order, rhythm, and record games, each settled with a score and kept across sessions.
+A cornucopia horn spills diagonally across the frame; the 20 Thanksgiving games are the harvest spilling out (turkey, pumpkin, cranberry, corn, pilgrim hat, pie, leaf, apple, football, parade balloon), the chosen one lifted and glowing. GA56, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
 
-## Direction mix
+## Why this exists
 
-Game x directional x attention
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
 
-## Scene
+## Why glasses
 
-A United States Thanksgiving family, waiting together before dinner, plays 20 Thanksgiving games on one pair of glasses: count, direction, quiz, order, rhythm, and record games, each settled with a score and kept across sessions.
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
+
+## Features
+
+Turkey Count, Pumpkin Direction, Cranberry Quiz, Corn Count, Pilgrim Steps, Pie Colour, Harvest Rhythm, Thankful Words, Stuffing Count, Leaf Colour, Turkey Math, Corn Maze Direction, Pumpkin Pie Steps, Football Score Quiz, Apple Count, Parade Order, Gravy Count, Fall Taste Quiz, Turkey Trot Steps, Thanksgiving Record
+
+## Scenario
+
+A cornucopia horn spills diagonally across the frame; the 20 Thanksgiving games are the harvest spilling out (turkey, pumpkin, cranberry, corn, pilgrim hat, pie, leaf, apple, football, parade balloon), the chosen one lifted and glowing
+
+## Direction design
+
+A cornucopia horn spills diagonally across the frame; the 20 Thanksgiving games are the harvest spilling out (turkey, pumpkin, cranberry, corn, pilgrim hat, pie, leaf, apple, football, parade balloon), the chosen one lifted and glowing
 
 ## Glasses-exclusive capability
 
-Hands-free first-person play with nod as the main confirm on every game page, plus head-direction coordination on the two direction games: the player looks left, centre, or right to pick a direction and nods to confirm it. Take the nod and head direction away and the games cannot be played while hands are busy with family cooking and table work; a phone game needs a hand and a look down.
-
-Wiring evidence: every game page binds onHeadGesture nod to primaryTap, which calls actionTap; direction pages pages/g02/index.ink and pages/g12/index.ink run _startSensor with a typeof guard on AbsoluteOrientationSensor, a yaw threshold of plus or minus 0.35, and a return-to-centre re-arm, and sensor failure maps to E7001. The hub Open button navigates straight to the picked game page, so the hub row selection plus Open is the direct route to a game.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Page | Role |
+| page | scene |
 |---|---|
-| pages/index | Hub: 20 games in a 5-game window, best score and settled record count of the picked game |
-| pages/g01 | Turkey Count: Count by nod |
-| pages/g02 | Pumpkin Direction: Head direction, 6 rounds |
-| pages/g03 | Cranberry Quiz: Choice quiz |
-| pages/g04 | Corn Count: Count by nod |
-| pages/g05 | Pilgrim Steps: Order repeat |
-| pages/g06 | Pie Colour: Choice quiz |
-| pages/g07 | Harvest Rhythm: Nod rhythm |
-| pages/g08 | Thankful Words: Choice quiz |
-| pages/g09 | Stuffing Count: Count by nod |
-| pages/g10 | Leaf Colour: Choice quiz |
-| pages/g11 | Turkey Math: Math choice quiz |
-| pages/g12 | Corn Maze Direction: Head direction, 6 rounds |
-| pages/g13 | Pumpkin Pie Steps: Order repeat |
-| pages/g14 | Football Score Quiz: Choice quiz |
-| pages/g15 | Apple Count: Count by nod |
-| pages/g16 | Parade Order: Order repeat |
-| pages/g17 | Gravy Count: Count by nod |
-| pages/g18 | Fall Taste Quiz: Choice quiz |
-| pages/g19 | Turkey Trot Steps: Count by nod |
-| pages/g20 | Thanksgiving Record: Record by nod, settle at 6 |
+| g01 | g01 |
+| g02 | g02 |
+| g03 | g03 |
+| g04 | g04 |
+| g05 | g05 |
+| g06 | g06 |
+| g07 | g07 |
+| g08 | g08 |
+| g09 | g09 |
+| g10 | g10 |
+| g11 | g11 |
+| g12 | g12 |
+| g13 | g13 |
+| g14 | g14 |
+| g15 | g15 |
+| g16 | g16 |
+| g17 | g17 |
+| g18 | g18 |
+| g19 | g19 |
+| g20 | g20 |
+| index | A cornucopia horn spills diagonally across the frame; the 20 Thanksgiving games are the harvest spilling out (turkey, pumpkin, cranberry, corn, pilgrim hat, pie, leaf, apple, football, parade balloon), the chosen one lifted and glowing |
 
 ## Content set
 
-20 Thanksgiving games: Turkey Count (Count by nod); Pumpkin Direction (Head direction, 6 rounds); Cranberry Quiz (Choice quiz); Corn Count (Count by nod); Pilgrim Steps (Order repeat); Pie Colour (Choice quiz); Harvest Rhythm (Nod rhythm); Thankful Words (Choice quiz); Stuffing Count (Count by nod); Leaf Colour (Choice quiz); Turkey Math (Math choice quiz); Corn Maze Direction (Head direction, 6 rounds); Pumpkin Pie Steps (Order repeat); Football Score Quiz (Choice quiz); Apple Count (Count by nod); Parade Order (Order repeat); Gravy Count (Count by nod); Fall Taste Quiz (Choice quiz); Turkey Trot Steps (Count by nod); Thanksgiving Record (Record by nod, settle at 6). Counting targets: Turkey 10, Corn 12, Stuffing 8, Apple 9, Gravy 7, Turkey Trot Steps 20. Direction games: 6 rounds each. Quiz games: 3 or 4 questions each. Sequence games: 5 steps each. Rhythm: 8 beats. Record game: 6 thanks. Every settled game writes one real record and keeps a best score.
+Turkey Count, Pumpkin Direction, Cranberry Quiz, Corn Count, Pilgrim Steps, Pie Colour, Harvest Rhythm, Thankful Words, Stuffing Count, Leaf Colour, Turkey Math, Corn Maze Direction, Pumpkin Pie Steps, Football Score Quiz, Apple Count, Parade Order, Gravy Count, Fall Taste Quiz, Turkey Trot Steps, Thanksgiving Record
 
 ## Persistence
 
-Cross-session storage key `usThanksgivingGamesV1`: picked game, best score per game, settled records array, lastError.
+`usThanksgivingGamesV1`
 
 ## Permissions
 
-No permissions are declared. Head direction uses the device orientation sensor and spoken feedback uses the host speech path; no location is used.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Temple touchpad gesture | Key event | Role in this agent |
-|---|---|---|
-| Single tap | Enter | Main confirm (the main button on each page) |
-| Swipe up / swipe down | ArrowUp / ArrowDown | Change the selection |
-| Nod (head steady) | onHeadGesture nod | Same as main confirm |
-| Double tap | Backspace | Back to the previous page |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Spoken feedback failed
-- `E8001` Page move failed
-- `E7001` Head direction sensor failed
+E3005, E5001, E5002, E7001, E8001
 
-Failures always show the bare code on screen, and lastError keeps the code plus slug, version, and original text.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-us-thanksgiving-games-index.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-index.png)
+![preview-us-thanksgiving-games-g01-s2.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g01-s2.png)
 ![preview-us-thanksgiving-games-g01.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g01.png)
 ![preview-us-thanksgiving-games-g02.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g02.png)
 ![preview-us-thanksgiving-games-g03.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g03.png)
@@ -106,38 +118,26 @@ Failures always show the bare code on screen, and lastError keeps the code plus 
 ![preview-us-thanksgiving-games-g18.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g18.png)
 ![preview-us-thanksgiving-games-g19.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g19.png)
 ![preview-us-thanksgiving-games-g20.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g20.png)
-![preview-us-thanksgiving-games-g01-s2.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-g01-s2.png)
+![preview-us-thanksgiving-games-index.png](../../screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-index.png)
 
 ## Review submission
 
-### Feature Description
+Feature Description: A cornucopia horn spills diagonally across the frame; the 20 Thanksgiving games are the harvest spilling out (turkey, pumpkin, cranberry, corn, pilgrim hat, pie, leaf, apple, football, parade balloon), the chosen one lifted and glowing。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
 
-A United States Thanksgiving family hub with 20 games for family waiting time: counting, head-direction, quiz, order, rhythm, and record games. Each game settles with a score, keeps a best score across sessions, and returns to the hub for the next game.
+Opening Message: US Thanksgiving Games — A cornucopia horn spills diagonally across the frame; the 20 Thanksgiving games are the harvest spilling out (turkey, pumpkin, cranberry, corn, pilgrim hat, pie, leaf, apple, football, parade balloon), the chosen one lifted and glowing
 
-### Opening Message
+Preview Media: [preview-us-thanksgiving-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-video.mp4)
 
-Pick a Thanksgiving game and nod to play it. Each game settles with a score and keeps your best for next time.
-
-### Preview Media
-
-- [preview-us-thanksgiving-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/us-thanksgiving-games/preview-us-thanksgiving-games-video.mp4)
-- `preview-us-thanksgiving-games-index.png`
-- `preview-us-thanksgiving-games-g01.png`
-- `preview-us-thanksgiving-games-g01-s2.png`
-
-### Change Log
-
-- Features added: 20 Thanksgiving games in one hub, nod confirm on every game, head-direction play on two games, best scores and settled records kept across sessions.
-- Improvements: None in this first build.
-- Fixes: None in this first build.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Item | Value |
+| item | value |
 |---|---|
-| Studio name | Not entered |
-| Version | 1.0.0 |
-| Category | Not entered |
-| Intent description | Not entered |
-| Agent ID | Not entered |
-| Status | Not imported |
+| Studio name | US Thanksgiving Games |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | GA56 |
+| Status | Not yet device-verified |
