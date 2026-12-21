@@ -6,99 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-china-tea-market
 ```
 
-[china-tea-market.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-tea-market.aix)
+AIX 直链下载（v1.1.0）：[china-tea-market.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-tea-market.aix)
+
+![绘制图](../screenshots/china-tea-market/proposal-china-tea-market-drawn.png)
+
+茶山梯田等高线横贯画面，六个茶摊是梯田茶垄上的茶篓、茶饼、茶壶小景，选中摊的茶篓升起。DI80，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-中国茶叶市场买茶者双手提袋、不用掏手机，靠转头选摊、点头逐项确认 4 项，买完记一次。
+龙井、铁观音、普洱、大红袍、茉莉花、白茶
 
 ## 场景
 
-中国茶叶市场买茶者双手提袋，靠转头选摊、点头逐项确认 4 项，买完记一次。
+茶山梯田等高线横贯画面，六个茶摊是梯田茶垄上的茶篓、茶饼、茶壶小景，选中摊的茶篓升起
 
 ## 方向构成
 
-中国在地 × 指向性（转头选摊）× 注意力（逐项确认）。
+茶山梯田等高线横贯画面，六个茶摊是梯田茶垄上的茶篓、茶饼、茶壶小景，选中摊的茶篓升起
 
 ## 眼镜独占能力
 
-视线与头部方向协调：双手提袋时无法掏手机，转头到哪个摊位就选哪个摊位，点头即确认。接线：pages/index/index.ink 的 _startSensor＋_onYaw，点头触发 primaryTap。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 6 个摊位 |
-| pages/detail | 每摊确认 4 项 |
-| pages/record | 买完记录 |
+| detail | detail |
+| index | 茶山梯田等高线横贯画面，六个茶摊是梯田茶垄上的茶篓、茶饼、茶壶小景，选中摊的茶篓升起 |
+| record | record |
 
 ## 内容集
 
-摊位 6 个×确认项 4 项＝24 个确认项。
+龙井、铁观音、普洱、大红袍、茉莉花、白茶
 
 ## 跨会话持久化
 
-存储键 `chinaTeaMarketV1`（已选摊位、买完记录、lastError）。
+`chinaTeaMarketV1`
 
 ## 权限
 
-无清单权限。语音播报不需要清单权限，相机与定位不用。
+无
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7001` 头部传感器不可用或读数失败
+E3005、E5001、E5002、E7001、E8001
 
-- 价格与品质以现场摊位为准，内置清单为示例。
-- 无传感器时可用按钮选摊位。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
-![preview-china-tea-market-index.png](../screenshots/china-tea-market/preview-china-tea-market-index.png)
-![preview-china-tea-market-detail.png](../screenshots/china-tea-market/preview-china-tea-market-detail.png)
 ![preview-china-tea-market-detail-s2.png](../screenshots/china-tea-market/preview-china-tea-market-detail-s2.png)
+![preview-china-tea-market-detail.png](../screenshots/china-tea-market/preview-china-tea-market-detail.png)
+![preview-china-tea-market-index.png](../screenshots/china-tea-market/preview-china-tea-market-index.png)
 ![preview-china-tea-market-record.png](../screenshots/china-tea-market/preview-china-tea-market-record.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 茶山梯田等高线横贯画面，六个茶摊是梯田茶垄上的茶篓、茶饼、茶壶小景，选中摊的茶篓升起。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-中国茶叶市场买茶者双手提袋、不用掏手机，靠转头选摊、点头逐项确认 4 项，买完记一次。
+Opening Message: 茶叶市场选摊 — 茶山梯田等高线横贯画面，六个茶摊是梯田茶垄上的茶篓、茶饼、茶壶小景，选中摊的茶篓升起
 
-### Opening Message
+Preview Media: [preview-china-tea-market-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-tea-market/preview-china-tea-market-video.mp4)
 
-中国茶叶市场买茶者双手提袋、不用掏手机，靠转头选摊、点头逐项确认 4 项，买完记一次。
-
-### Preview Media
-
-[preview-china-tea-market-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-tea-market/preview-china-tea-market-video.mp4)
-![preview-china-tea-market-index.png](../screenshots/china-tea-market/preview-china-tea-market-index.png)
-![preview-china-tea-market-detail.png](../screenshots/china-tea-market/preview-china-tea-market-detail.png)
-![preview-china-tea-market-detail-s2.png](../screenshots/china-tea-market/preview-china-tea-market-detail-s2.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 茶叶市场选摊 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | DI80 |
+| 状态 | 未真机验证 |
