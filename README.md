@@ -6,15 +6,99 @@
 https://github.com/sakai55/rokid/tree/agent-fuyu-game-shuu
 ```
 
-**AIX 直接ダウンロード**（最新版）: [fuyu-game-shuu.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/fuyu-game-shuu.aix)
+AIX ダウンロード（v1.1.0）：[fuyu-game-shuu.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/fuyu-game-shuu.aix)
 
-AIX サイズ: 61553 B
+![描画図](../screenshots/fuyu-game-shuu/proposal-fuyu-game-shuu-drawn.png)
 
-JP53・日本在地 × ゲーム × 指向性 × 注意力。冬の家族の待ち時間に、眼鏡一本で20の冬ゲームを回す
+雪原にかまくらと雪だるまが立ち、20の冬ゲームは雪道沿いの雪玉・雪うさぎ・こたつ・凧・みかん・鏡餅などの小景で、選んだものが浮かび上がる。JP53、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
+
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+雪合戦数え、雪だるま積み、雪うさぎ数え、こたつクイズ、凧方向当て、雪かき数え、温泉湯気当て、みかん数え、鏡餅積み順、雪道歩数、氷割りリズム、手袋色当て、雪結晶当て、冬料理当て、スキー方向当て、スノーボード数え、暖房温度当て、雪像順番、冬歌ステップ、雪だるま色当て
+
+## 場面
+
+雪原にかまくらと雪だるまが立ち、20の冬ゲームは雪道沿いの雪玉・雪うさぎ・こたつ・凧・みかん・鏡餅などの小景で、選んだものが浮かび上がる
+
+## 方向構成
+
+雪原にかまくらと雪だるまが立ち、20の冬ゲームは雪道沿いの雪玉・雪うさぎ・こたつ・凧・みかん・鏡餅などの小景で、選んだものが浮かび上がる
+
+## 眼鏡独占能力
+
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
+
+## ページ
+
+| page | scene |
+|---|---|
+| index | 雪原にかまくらと雪だるまが立ち、20の冬ゲームは雪道沿いの雪玉・雪うさぎ・こたつ・凧・みかん・鏡餅などの小景で、選んだものが浮かび上がる |
+| t01 | t01 |
+| t02 | t02 |
+| t03 | t03 |
+| t04 | t04 |
+| t05 | t05 |
+| t06 | t06 |
+| t07 | t07 |
+| t08 | t08 |
+| t09 | t09 |
+| t10 | t10 |
+| t11 | t11 |
+| t12 | t12 |
+| t13 | t13 |
+| t14 | t14 |
+| t15 | t15 |
+| t16 | t16 |
+| t17 | t17 |
+| t18 | t18 |
+| t19 | t19 |
+| t20 | t20 |
+
+## 内容集
+
+雪合戦数え、雪だるま積み、雪うさぎ数え、こたつクイズ、凧方向当て、雪かき数え、温泉湯気当て、みかん数え、鏡餅積み順、雪道歩数、氷割りリズム、手袋色当て、雪結晶当て、冬料理当て、スキー方向当て、スノーボード数え、暖房温度当て、雪像順番、冬歌ステップ、雪だるま色当て
+
+## セッションをまたぐ保存
+
+`fuyuGameShuuV1`
+
+## 権限
+
+なし
+
+## ジェスチャ対応
+
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
+
+## エラーコード
+
+E3005、E5001、E5002、E7001、E8001
+
+## 判定説明
+
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
+
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
 
 ## プレビュー画像
 
 ![preview-fuyu-game-shuu-index.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-index.png)
+![preview-fuyu-game-shuu-t01-s2.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t01-s2.png)
 ![preview-fuyu-game-shuu-t01.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t01.png)
 ![preview-fuyu-game-shuu-t02.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t02.png)
 ![preview-fuyu-game-shuu-t03.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t03.png)
@@ -35,97 +119,25 @@ JP53・日本在地 × ゲーム × 指向性 × 注意力。冬の家族の待�
 ![preview-fuyu-game-shuu-t18.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t18.png)
 ![preview-fuyu-game-shuu-t19.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t19.png)
 ![preview-fuyu-game-shuu-t20.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t20.png)
-![preview-fuyu-game-shuu-t01-s2.png](../screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-t01-s2.png)
-
-## 方向構成
-
-日本在地 × ゲーム × 指向性 × 注意力。
-
-## 構造と機能
-
-21 ページ：`pages/index/` ゲーム集一覧（ゲーム 20本を 5 本ずつ窓に表示、上下で選び Enter で開く、選んだゲームのベスト記録と記録件数を表示）。ゲームページは各一つの仕組みで内容集が互いに異なる：t01 雪合戦数え（数える・10回）、t02 雪だるま積み（積み・6段）、t03 雪うさぎ数え（数える・10回）、t04 こたつクイズ（選択・4問）、t05 凧方向当て（方向・6回）、t06 雪かき数え（数える・10回）、t07 温泉湯気当て（選択・4問）、t08 みかん数え（数える・10回）、t09 鏡餅積み順（順番・5品）、t10 雪道歩数（数える・10歩）、t11 氷割りリズム（手順・6拍）、t12 手袋色当て（選択・4問）、t13 雪結晶当て（選択・4問）、t14 冬料理当て（選択・4問）、t15 スキー方向当て（方向・6回）、t16 スノーボード数え（数える・10回）、t17 暖房温度当て（選択・4問）、t18 雪像順番（順番・5手）、t19 冬歌ステップ（手順・5手）、t20 雪だるま色当て（選択・4問）。状態の変形をページ数に数えない。
-
-内容集の数：冬ゲーム 20本；数える 5 ページ（各 10回・10歩）；積み 1 ページ（6段）；選択 7 ページ（各 4問）；方向 2 ページ（各 6回）；順番 2 ページ（各 5品・5手）；手順 2 ページ（6拍・5手）。セッションをまたぐ永続化：ストレージキー `fuyuGameShuuV1`（選択ゲーム、ベスト記録、完了記録の配列、`lastError`）。
-
-| ゲーム | 仕組み |
-|---|---|
-| t01 雪合戦数え | 数える |
-| t02 雪だるま積み | 積み |
-| t03 雪うさぎ数え | 数える |
-| t04 こたつクイズ | 選択 |
-| t05 凧方向当て | 方向 |
-| t06 雪かき数え | 数える |
-| t07 温泉湯気当て | 選択 |
-| t08 みかん数え | 数える |
-| t09 鏡餅積み順 | 順番 |
-| t10 雪道歩数 | 数える |
-| t11 氷割りリズム | 手順 |
-| t12 手袋色当て | 選択 |
-| t13 雪結晶当て | 選択 |
-| t14 冬料理当て | 選択 |
-| t15 スキー方向当て | 方向 |
-| t16 スノーボード数え | 数える |
-| t17 暖房温度当て | 選択 |
-| t18 雪像順番 | 順番 |
-| t19 冬歌ステップ | 手順 |
-| t20 雪だるま色当て | 選択 |
-
-眼鏡独占能力は視線と頭の向きの協調とうなずき推進です。全ゲームページが `onHeadGesture` でうなずきを主操作に結び、方向系の t05・t15 は `AbsoluteOrientationSensor`（存在性守衛つき、しきい値 ±0.35、中央復帰必須）で頭の向きを読み取ります。うなずきと頭の向きが遊びの必経路で、携帯を手に持つ遊び方では成立しません。
-
-## ジェスチャ対応
-
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
-
-## 権限
-
-無。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
-
-## 誠実な境界
-
-- 勝敗の判定は頭の向きと本人のうなずきによる。実際の雪や凧やスキーの動きを Agent は判定しません。
-- 動きは分段のみ：中央→一方向→中央に戻る→次方向。首を回す動きは一切使いません。
-- くじや当てものは決まった順で出る見本であり、実際の運試しではありません。
-
-## エラーコード
-
-失敗時はグラスの画面に裸のコードを表示し、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
-
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
-- `E7001` 頭センサーに失敗（センサーが使えない／読み取りエラー。センサーがなくてもボタンで遊べる）
-
-
-## 機器テスト情報
-
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
-| App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未導入 |
-
 
 ## 審査提出資料
 
-Feature Description: 冬の家族の待ち時間に遊ぶゲーム集です。雪合戦数えから雪だるま色当てまで20本を一冊にまとめ、数える・積む・選ぶ・方向当てなど仕組みの違う遊びを収めました。頭の向きとうなずきで遊び、各ゲームのベスト記録を残します。
+Feature Description: 雪原にかまくらと雪だるまが立ち、20の冬ゲームは雪道沿いの雪玉・雪うさぎ・こたつ・凧・みかん・鏡餅などの小景で、選んだものが浮かび上がる。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
 
-Opening Message: 冬ゲーム集を開きましょう。20本のゲームから選んで、頭の向きとうなずきで遊びます。
+Opening Message: 冬ゲーム集 — 雪原にかまくらと雪だるまが立ち、20の冬ゲームは雪道沿いの雪玉・雪うさぎ・こたつ・凧・みかん・鏡餅などの小景で、選んだものが浮かび上がる
 
-Preview Media:
-- [preview-fuyu-game-shuu-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-video.mp4)
-- `preview-fuyu-game-shuu-index.png`
-- `preview-fuyu-game-shuu-t01.png`
-- `preview-fuyu-game-shuu-t20.png`
+Preview Media: [preview-fuyu-game-shuu-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/fuyu-game-shuu/preview-fuyu-game-shuu-video.mp4)
 
-Change Log — Build 1.0.0:
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
-- Features added: 初版
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+## 実機テスト情報
+
+| item | value |
+|---|---|
+| Studio name | 冬ゲーム集 |
+| バージョン | 1.1.0 |
+| App Category | 未記入 |
+| Agent ID | JP53 |
+| 状態 | 実機未検証 |
