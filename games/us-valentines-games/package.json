@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "US Valentines Games", "keywords": [], "license": "ISC", "main": "app.js", "name": "us-valentines-games", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "US Valentines Games",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "us-valentines-games",
+  "version": "1.1.0"
+}

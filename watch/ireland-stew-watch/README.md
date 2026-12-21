@@ -1,105 +1,107 @@
 # Ireland Stew Watch
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-ireland-stew-watch
 ```
 
-[ireland-stew-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/ireland-stew-watch.aix)
+AIX direct download（v1.1.0）：[ireland-stew-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/ireland-stew-watch.aix)
+
+![Drawn interface](../../screenshots/ireland-stew-watch/proposal-ireland-stew-watch-drawn.png)
+
+A stone cottage hearth with a turf fire: six cast-iron pots hang from a crane chain over the flames, each stew with its own ingredients drawn on the lid, steam curling up as remaining time, the chosen pot swung forward. WA21, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-While an Irish stew cooks, the cook with both hands busy looks at one stew pot, nods to start its timer, and is told when it is ready - several pots, none overcooked.
+Irish Stew、Beef Stew、Lamb Stew、Chicken Stew、Vegetable Soup、Seafood Chowder
 
-## Scene
+## Scenario
 
-While an Irish stew cooks, the cook with both hands busy looks at one stew pot, nods to start its timer, and is told when it is ready.
+A stone cottage hearth with a turf fire: six cast-iron pots hang from a crane chain over the flames, each stew with its own ingredients drawn on the lid, steam curling up as remaining time, the chosen pot swung forward
 
-## Direction composition
+## Direction design
 
-Ireland local scene x attention (multi-pot timer watch) x directional (head-turn pot selection).
+A stone cottage hearth with a turf fire: six cast-iron pots hang from a crane chain over the flames, each stew with its own ingredients drawn on the lid, steam curling up as remaining time, the chosen pot swung forward
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod to start a timer while hands are busy: with both hands on the stew, the cook cannot take out a phone; looking at a pot selects it and a nod starts its timer. Wiring: pages/watch/index.ink _startSensor + _onYaw + onHeadGesture nod to primaryTap to start the timer. The watch page onLoad reads stored selected to set the initial pot.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 stews with suggested seconds |
-| pages/watch | Head-turn pot switch, nod to start timer, ready reminder |
-| pages/record | Stew-out records |
+| index | A stone cottage hearth with a turf fire: six cast-iron pots hang from a crane chain over the flames, each stew with its own ingredients drawn on the lid, steam curling up as remaining time, the chosen pot swung forward |
+| record | record |
+| watch | watch |
 
 ## Content set
 
-6 stews with suggested seconds: Irish Stew 3600, Beef Stew 3000, Lamb Stew 2700, Chicken Stew 2400, Vegetable Soup 1800, Seafood Chowder 1500.
+Irish Stew、Beef Stew、Lamb Stew、Chicken Stew、Vegetable Soup、Seafood Chowder
 
-## Cross-session storage
+## Persistence
 
-Storage key `irelandStewWatchV1` (timers per pot, stew-out records, lastError).
+`irelandStewWatchV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- Tapping before time only tells the time left; no record is written.
-- Each pot reminds only once when its time is up; the out record is written only by confirming after time.
-- Without a sensor, buttons change the pot; timing itself does not depend on the sensor.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
 ![preview-ireland-stew-watch-index.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-index.png)
-![preview-ireland-stew-watch-watch.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-watch.png)
-![preview-ireland-stew-watch-watch-s2.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-watch-s2.png)
 ![preview-ireland-stew-watch-record.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-record.png)
-
-## Review Submission
-
-### Feature Description
-
-While an Irish stew cooks, the cook with both hands busy looks at one stew pot, nods to start its timer, and is told when it is ready - several pots, none overcooked.
-
-### Opening Message
-
-While an Irish stew cooks, the cook with both hands busy looks at one stew pot, nods to start its timer, and is told when it is ready - several pots, none overcooked.
-
-### Preview Media
-
-[preview-ireland-stew-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/ireland-stew-watch/preview-ireland-stew-watch-video.mp4)
-![preview-ireland-stew-watch-index.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-index.png)
-![preview-ireland-stew-watch-watch.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-watch.png)
 ![preview-ireland-stew-watch-watch-s2.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-watch-s2.png)
+![preview-ireland-stew-watch-watch.png](../../screenshots/ireland-stew-watch/preview-ireland-stew-watch-watch.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: A stone cottage hearth with a turf fire: six cast-iron pots hang from a crane chain over the flames, each stew with its own ingredients drawn on the lid, steam curling up as remaining time, the chosen pot swung forward。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: Ireland Stew Watch — A stone cottage hearth with a turf fire: six cast-iron pots hang from a crane chain over the flames, each stew with its own ingredients drawn on the lid, steam curling up as remaining time, the chosen pot swung forward
+
+Preview Media: [preview-ireland-stew-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/ireland-stew-watch/preview-ireland-stew-watch-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Ireland Stew Watch |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | WA21 |
+| Status | Not yet device-verified |
