@@ -1,105 +1,107 @@
 # 인사동 차 지킴이
 
-**Studio 가져오기 주소**(Global AIUI Studio Import Project 입력란에 복사):
+**Studio 가져오기 주소**（Global AIUI Studio Import Project 입력란에 복사）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-insadong-tea-watch
 ```
 
-[insadong-tea-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/insadong-tea-watch.aix)
+AIX 다운로드（v1.1.0）：[insadong-tea-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/insadong-tea-watch.aix)
+
+![그림](../screenshots/insadong-tea-watch/proposal-insadong-tea-watch-drawn.png)
+
+인사동 찻집 탁자 위에 찻잔 여섯 개와 주전자, 선택한 잔에서 김이 오르고 지킴이 페이지에서는 큰 잔의 김이 남은 시간이다. KR33, v1.1.0 리팩터: 화면은 직접 그리고 선택 상자나 행 목록을 쓰지 않는다. 메커니즘·내용·저장 키·오류 코드는 v1.0.0과 같다.
+
+## 왜 만드는가
+
+이 장면의 모든 단계를 눈앞 한 장의 그림에 담는다. 휴대폰을 꺼내지 않고, 목록을 넘기지 않고, 보고 고르고 확인하고 기록을 남긴다.
+
+## 왜 안경인가
+
+휴대폰은 고개를 숙여야 하고, 시계는 화면이 작아 장면 전체가 들어가지 않으며, 이어폰은 방향과 진행을 보여주지 못한다. 안경은 시선 정면에 장면을 그리고 두 손이 비어 있다.
 
 ## 기능
 
-인사동 전통 찻집에서 차를 우리는 사람이 양손으로 찻주전자와 찻잔을 든 채 차를 바라보고 끄덕임으로 시간을 재면 때가 되면 알려주어 여러 찻잔을 태우지 않고 따를 수 있다.
+보리차、녹차、유자차、오미자차、국화차、생강차
 
 ## 장면
 
-인사동 전통 찻집에서 차를 우리는 사람이 양손으로 찻주전자와 찻잔을 든 채 차를 바라보고 끄덕임으로 시간을 잰다.
+인사동 찻집 탁자 위에 찻잔 여섯 개와 주전자, 선택한 잔에서 김이 오르고 지킴이 페이지에서는 큰 잔의 김이 남은 시간이다
 
 ## 방향 구성
 
-한국 현지 × 주의력(여러 차 우리는 시간 지킴이) × 방향성(고개를 돌려 차 자리 바꾸기).
+인사동 찻집 탁자 위에 찻잔 여섯 개와 주전자, 선택한 잔에서 김이 오르고 지킴이 페이지에서는 큰 잔의 김이 남은 시간이다
 
-## 안경 전용 능력
+## 안경 독점 능력
 
-시선과 머리 방향의 조화 + 양손이 바쁠 때 끄덕임으로 시간 재기: 양손으로 찻주전자와 찻잔을 들고 휴대전화를 꺼낼 수 없을 때, 고개를 돌린 자리 차를 지키고 끄덕임으로 시간을 잰다. 접선: pages/watch/index.ink의 _startSensor + _onYaw + 끄덕임으로 primaryTap을 눌러 시간을 잰다. 지킴이 페이지는 onLoad에서 저장된 selected를 읽어 처음 자리를 정한다.
+1인칭 양손 자유: 머리 방향과 끄덕임 확인, 스와이프는 초점 이동만, 탭이나 끄덕임으로 실행. 센서 배선은 아래와 같고 실패는맨 코드로 보고하며 침묵하지 않는다.
 
 ## 페이지
 
-| 페이지 | 페이지 |
+| page | scene |
 |---|---|
-| pages/index | 차 6종과 우리는 초 |
-| pages/watch | 고개를 돌려 차 자리 바꾸기, 끄덕임으로 시간 재기, 때가 되면 알려주기 |
-| pages/record | 차 우리기 기록 |
+| index | 인사동 찻집 탁자 위에 찻잔 여섯 개와 주전자, 선택한 잔에서 김이 오르고 지킴이 페이지에서는 큰 잔의 김이 남은 시간이다 |
+| record | record |
+| watch | watch |
 
 ## 내용 집합
 
-차 6종과 우리는 초: 보리차 180초/녹차 120초/유자차 240초/오미자차 300초/국화차 150초/생강차 210초.
+보리차、녹차、유자차、오미자차、국화차、생강차
 
 ## 세션 간 저장
 
-저장 키 `insadongTeaWatchV1`(선택한 차, 각 차의 시간 재기, 차 우리기 기록, lastError).
+`insadongTeaWatchV1`
 
 ## 권한
 
-목록 권한이 없다. 음성 읽기는 목록 권한이 필요 없으며, 카메라와 위치를 쓰지 않는다.
+없음
 
 ## 제스처 대응
 
-| 한 번 누르기 | Enter | 주 확인 |
-| 위아래 밀기 | ArrowUp / ArrowDown | 선택 전환 |
-| 끄덕임 | onHeadGesture('nod') | 주 확인과 동일 |
-| 두 번 누르기 | Backspace | 돌아가기 |
+| gesture | action |
+|---|---|
+| 스와이프 | 초점 이동만, 실행하지 않음 |
+| 탭 | 초점 실행 |
+| 더블탭 | 한 단계만 뒤로 |
+| 끄덕임 | 주 확인 |
 
 ## 오류 코드
 
-- `E5001` 저장 쓰기 실패
-- `E5002` 저장 읽기 실패
-- `E3005` 음성 읽기 실패
-- `E8001` 페이지 이동 실패
-- `E7001` 머리 센서 사용 불가 또는 읽기 실패
+E3005、E5001、E5002、E7001、E8001
 
-- 시간이 되기 전에 누르면 남은 시간만 알려주고 기록을 남기지 않는다.
-- 때가 되면 한 차마다 한 번만 알려주며, 차 우리기 기록은 시간이 된 뒤의 확인으로만 남긴다.
-- 센서가 없어도 단추로 차 자리를 바꿀 수 있으며, 시간 재기 자체는 센서에 기대지 않는다.
+## 판정 설명
 
-## 미리 보기 이미지
+판정은 기기 내 기록과 센서 값만 사용한다. 위치·시간·결과를 지어내지 않는다. 미리보기에서 닿을 수 없는 상태(위치·방향·실기기 제스처)는 그대로 표시한다.
+
+## 솔직한 한계
+
+미리보기 이미지는 시뮬레이터 화면이다. 위치·방향 센서와 실기기 제스처는 아직 검증되지 않았다. 단색 녹색, 480×352 설계.
+
+## 미리보기 이미지
 
 ![preview-insadong-tea-watch-index.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-index.png)
-![preview-insadong-tea-watch-watch.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-watch.png)
-![preview-insadong-tea-watch-watch-s2.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-watch-s2.png)
 ![preview-insadong-tea-watch-record.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-record.png)
-
-## 심사 자료
-
-### Feature Description
-
-인사동 전통 찻집에서 차를 우리는 사람이 양손으로 찻주전자와 찻잔을 든 채 차를 바라보고 끄덕임으로 시간을 재면 때가 되면 알려주어 여러 찻잔을 태우지 않고 따를 수 있다.
-
-### Opening Message
-
-인사동 찻집에서 양손이 바빠도 괜찮다. 차를 바라보고 끄덕이면 시간을 재어 줄게.
-
-### Preview Media
-
-[preview-insadong-tea-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/insadong-tea-watch/preview-insadong-tea-watch-video.mp4)
-![preview-insadong-tea-watch-index.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-index.png)
-![preview-insadong-tea-watch-watch.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-watch.png)
 ![preview-insadong-tea-watch-watch-s2.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-watch-s2.png)
+![preview-insadong-tea-watch-watch.png](../screenshots/insadong-tea-watch/preview-insadong-tea-watch-watch.png)
 
-### Change Log
+## 심사 제출 자료
 
-- Features：초판 기능은 위와 같다.
-- Improvements：없음.
-- Fixes：없음.
+Feature Description: 인사동 찻집 탁자 위에 찻잔 여섯 개와 주전자, 선택한 잔에서 김이 오르고 지킴이 페이지에서는 큰 잔의 김이 남은 시간이다。이 장면의 모든 단계를 눈앞 한 장의 그림에 담는다. 휴대폰을 꺼내지 않고, 목록을 넘기지 않고, 보고 고르고 확인하고 기록을 남긴다.
 
-## 기기 시험 정보
+Opening Message: 인사동 차 지킴이 — 인사동 찻집 탁자 위에 찻잔 여섯 개와 주전자, 선택한 잔에서 김이 오르고 지킴이 페이지에서는 큰 잔의 김이 남은 시간이다
 
-| Studio 이름 | 미기입 |
+Preview Media: [preview-insadong-tea-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/insadong-tea-watch/preview-insadong-tea-watch-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 실기기 테스트 정보
+
+| item | value |
 |---|---|
-| Studio 이름 | 미기입 |
-| Version / Build | 미기입 |
+| Studio name | 인사동 차 지킴이 |
+| 버전 | 1.1.0 |
 | App Category | 미기입 |
-| Intent Description | 미기입 |
-| Agent ID | 미기입 |
-| 상태 | 미기입 |
+| Agent ID | KR33 |
+| 상태 | 실기기 미검증 |
