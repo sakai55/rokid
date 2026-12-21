@@ -6,86 +6,99 @@
 https://github.com/sakai55/rokid/tree/agent-aki-matsuri-game-shuu
 ```
 
-[aki-matsuri-game-shuu.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/aki-matsuri-game-shuu.aix)
+AIX ダウンロード（v1.1.0）：[aki-matsuri-game-shuu.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/aki-matsuri-game-shuu.aix)
 
-## 概要
+![描画図](../screenshots/aki-matsuri-game-shuu/proposal-aki-matsuri-game-shuu-drawn.png)
 
-JP54 aki-matsuri-game-shuu — 日本在地 × ゲーム × 指向性 × 注意力。秋祭りの待ち時間に、家族が眼鏡一本で20本の秋ゲームを回します。
+秋祭りの櫓と提灯・満月・紅葉の大木、20のゲームが屋台の提灯札と小景（月、栗、紅葉、秋刀魚、きのこ、団子、コスモス、稲穂、かぼちゃ、さつまいも、ぶどう、柿、すすき）として下がり、選んだ札が光る。JP54、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
+
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+月見数え、栗拾い数え、紅葉色当て、秋刀魚方向当て、収穫クイズ、きのこ数え、団子積み順、コスモス色当て、稲刈りリズム、ハロウィン仮装当て、さつまいも数え、ぶどう色当て、月見団子計算、紅葉ステップ、秋祭りくじ、柿数え、すすき方向当て、秋の味覚当て、焼き芋数え、紅葉狩り記録
 
 ## 場面
 
-秋祭りの待ち時間、家族が眼鏡一本を回して遊びます。集でゲームを選び、うなずきで遊び、1本ごとにベスト記録と完了記録が残ります。
+秋祭りの櫓と提灯・満月・紅葉の大木、20のゲームが屋台の提灯札と小景（月、栗、紅葉、秋刀魚、きのこ、団子、コスモス、稲穂、かぼちゃ、さつまいも、ぶどう、柿、すすき）として下がり、選んだ札が光る
 
 ## 方向構成
 
-日本在地（秋祭り・月見・収穫の暮らし）× ゲーム（20本の遊び）× 指向性（方向当て2本で頭の向きが入力）× 注意力（数える・順番・クイズで集中して追う）。方向当てがなければ集はただのゲーム一覧になり、数え・順番・クイズがなければ待ち時間の遊びとして続きません。
+秋祭りの櫓と提灯・満月・紅葉の大木、20のゲームが屋台の提灯札と小景（月、栗、紅葉、秋刀魚、きのこ、団子、コスモス、稲穂、かぼちゃ、さつまいも、ぶどう、柿、すすき）として下がり、選んだ札が光る
 
-## 眼鏡専用能力
+## 眼鏡独占能力
 
-うなずき主確認（全ページ）と頭の向き入力（方向ゲーム2本）。集もゲームも、うなずきで進みます。方向ゲームでは頭の向きがそのまま選択になり、中央に戻さないと次を選べません。携帯電話を手に持って同じことをすると、祭りの待ち時間に両手がふさがります。
-
-接線証拠：全ページの `onHeadGesture` が `nod` を `primaryTap` に渡します。方向ゲーム `pages/t04/index.ink` と `pages/t17/index.ink` の `_startSensor` が `AbsoluteOrientationSensor`（`typeof` 守衛つき）の yaw から左右・中央を決め、±0.35 を超えたら選び、中央に戻るまで次を選べません。センサーが無い場合はボタンで向きを変える兜底があります。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
 ## ページ
 
-| ページ | 役割 |
+| page | scene |
 |---|---|
-| pages/index | 20本のゲーム一覧とベスト記録 |
-| pages/t01 | 月見数え（10まで数える） |
-| pages/t02 | 栗拾い数え（12まで数える） |
-| pages/t03 | 紅葉色当て（3問） |
-| pages/t04 | 秋刀魚方向当て（頭の向き6回） |
-| pages/t05 | 収穫クイズ（3問） |
-| pages/t06 | きのこ数え（8まで数える） |
-| pages/t07 | 団子積み順（5段を順番に） |
-| pages/t08 | コスモス色当て（3問） |
-| pages/t09 | 稲刈りリズム（8拍） |
-| pages/t10 | ハロウィン仮装当て（2択3問） |
-| pages/t11 | さつまいも数え（15まで数える） |
-| pages/t12 | ぶどう色当て（3問） |
-| pages/t13 | 月見団子計算（3問） |
-| pages/t14 | 紅葉ステップ（5手の順番） |
-| pages/t15 | 秋祭りくじ（3回引く） |
-| pages/t16 | 柿数え（9まで数える） |
-| pages/t17 | すすき方向当て（頭の向き6回） |
-| pages/t18 | 秋の味覚当て（3問） |
-| pages/t19 | 焼き芋数え（7まで数える） |
-| pages/t20 | 紅葉狩り記録（まとめ記録を残す） |
+| index | 秋祭りの櫓と提灯・満月・紅葉の大木、20のゲームが屋台の提灯札と小景（月、栗、紅葉、秋刀魚、きのこ、団子、コスモス、稲穂、かぼちゃ、さつまいも、ぶどう、柿、すすき）として下がり、選んだ札が光る |
+| t01 | t01 |
+| t02 | t02 |
+| t03 | t03 |
+| t04 | t04 |
+| t05 | t05 |
+| t06 | t06 |
+| t07 | t07 |
+| t08 | t08 |
+| t09 | t09 |
+| t10 | t10 |
+| t11 | t11 |
+| t12 | t12 |
+| t13 | t13 |
+| t14 | t14 |
+| t15 | t15 |
+| t16 | t16 |
+| t17 | t17 |
+| t18 | t18 |
+| t19 | t19 |
+| t20 | t20 |
 
 ## 内容集
 
-秋ゲーム20本。数える6本（目標10・12・8・15・9・7）、色当て・クイズ・計算7本（各3問）、順番2本（各5手）、方向当て2本（各6回）、リズム1本（8拍）、くじ1本（3回）、まとめ記録1本。内容は各ページのコードに数えられます。
+月見数え、栗拾い数え、紅葉色当て、秋刀魚方向当て、収穫クイズ、きのこ数え、団子積み順、コスモス色当て、稲刈りリズム、ハロウィン仮装当て、さつまいも数え、ぶどう色当て、月見団子計算、紅葉ステップ、秋祭りくじ、柿数え、すすき方向当て、秋の味覚当て、焼き芋数え、紅葉狩り記録
 
-## 永続化
+## セッションをまたぐ保存
 
-ストレージキー `akiMatsuriGameShuuV1`。選んだゲーム、各ゲームのベスト記録とベスト点、完了記録の配列、`lastError` を保存します。
+`akiMatsuriGameShuuV1`
 
 ## 権限
 
-権限は使いません。位置情報・カメラは使いません。
+なし
 
-## ジェスチャ
+## ジェスチャ対応
 
-| ジェスチャ | キー | 役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-- `E5001` 保存の書き込み失敗
-- `E5002` 保存の読み取り失敗
-- `E3005` 音声案内失敗
-- `E8001` ページ移動失敗
-- `E7001` 頭の向きセンサー失敗（方向ゲームのみ）
+E3005、E5001、E5002、E7001、E8001
 
-失敗時は画面に裸のコードだけを表示し、`lastError` にコード・slug・バージョン・原文を残します。
+## 判定説明
+
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
+
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
 
 ## プレビュー画像
 
 ![preview-aki-matsuri-game-shuu-index.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-index.png)
+![preview-aki-matsuri-game-shuu-t01-s2.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t01-s2.png)
 ![preview-aki-matsuri-game-shuu-t01.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t01.png)
 ![preview-aki-matsuri-game-shuu-t02.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t02.png)
 ![preview-aki-matsuri-game-shuu-t03.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t03.png)
@@ -106,35 +119,25 @@ JP54 aki-matsuri-game-shuu — 日本在地 × ゲーム × 指向性 × 注意�
 ![preview-aki-matsuri-game-shuu-t18.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t18.png)
 ![preview-aki-matsuri-game-shuu-t19.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t19.png)
 ![preview-aki-matsuri-game-shuu-t20.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t20.png)
-![preview-aki-matsuri-game-shuu-t01-s2.png](../screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-t01-s2.png)
 
-## 提審資料
+## 審査提出資料
 
-### Feature Description
+Feature Description: 秋祭りの櫓と提灯・満月・紅葉の大木、20のゲームが屋台の提灯札と小景（月、栗、紅葉、秋刀魚、きのこ、団子、コスモス、稲穂、かぼちゃ、さつまいも、ぶどう、柿、すすき）として下がり、選んだ札が光る。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
 
-秋祭りの待ち時間に、家族が眼鏡一本で20本の秋ゲームを回します。数える・色当て・方向当て・クイズ・順番・リズム・くじ・計算・記録の各ゲームで遊び、1本ごとにベスト記録と完了記録が残ります。頭の向きとうなずきだけで進められます。
+Opening Message: 秋ゲーム集 — 秋祭りの櫓と提灯・満月・紅葉の大木、20のゲームが屋台の提灯札と小景（月、栗、紅葉、秋刀魚、きのこ、団子、コスモス、稲穂、かぼちゃ、さつまいも、ぶどう、柿、すすき）として下がり、選んだ札が光る
 
-### Opening Message
+Preview Media: [preview-aki-matsuri-game-shuu-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-video.mp4)
 
-秋ゲーム集へようこそ。上下でゲームを選んで、うなずきで開いてください。数えるゲームはうなずきで数え、方向ゲームは頭の向きで選びます。遊び終わると記録に残ります。
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
-### Preview Media
+## 実機テスト情報
 
-[preview-aki-matsuri-game-shuu-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/aki-matsuri-game-shuu/preview-aki-matsuri-game-shuu-video.mp4) ＋ 画像3枚（preview-aki-matsuri-game-shuu-index.png、preview-aki-matsuri-game-shuu-t01-s2.png、preview-aki-matsuri-game-shuu-t04.png）、合計4ファイル。
-
-### Change Log
-
-- Features added: 秋ゲーム20本（数える・色当て・方向当て・クイズ・順番・リズム・くじ・計算・まとめ記録）、ベスト記録と完了記録の永続化。
-- Improvements: なし（初版）。
-- Fixes: なし（初版）。
-
-## 設備テスト情報
-
-| 項目 | 値 |
+| item | value |
 |---|---|
-| Studio名 | 未入力 |
-| バージョン | 1.0.0 |
-| カテゴリ | 未入力 |
-| Intent説明 | 未入力 |
-| Agent ID | 未入力 |
-| 状態 | 未インポート |
+| Studio name | 秋ゲーム集 |
+| バージョン | 1.1.0 |
+| App Category | 未記入 |
+| Agent ID | JP54 |
+| 状態 | 実機未検証 |
