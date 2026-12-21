@@ -6,84 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-gakkou-oshirase
 ```
 
-**AIX 直接ダウンロード**（最新版）：[gakkou-oshirase.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/gakkou-oshirase.aix)
+AIX ダウンロード（v1.1.0）：[gakkou-oshirase.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/gakkou-oshirase.aix)
 
-JP29・日本在地 × カーブカット × 注意力。保護者が学校のお知らせの提出期限を眼鏡で守る
+![描画図](../../screenshots/gakkou-oshirase/proposal-gakkou-oshirase-drawn.png)
 
-## プレビュー画像
+校舎と校庭：時計台のある校舎を背に、校庭に六つの行事小景（運動会の万国旗、遠足リュック、参観の椅子、給食トレイ、身長計、懇談の机）が並ぶ。JP29、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-gakkou-oshirase-index.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-index.png)
-![preview-gakkou-oshirase-check.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-check.png)
-![preview-gakkou-oshirase-record.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-record.png)
-![preview-gakkou-oshirase-check-s2.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-check-s2.png)
-![preview-gakkou-oshirase-record-s2.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-record-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+運動会、遠足、授業参観、給食費、健康診断、懇談会
+
+## 場面
+
+校舎と校庭：時計台のある校舎を背に、校庭に六つの行事小景（運動会の万国旗、遠足リュック、参観の椅子、給食トレイ、身長計、懇談の机）が並ぶ
 
 ## 方向構成
 
-- この Agent の方向構成：日本在地 × カーブカット × 注意力。各方向が場面の中で代替のきかない一環を担い、機能の寄せ集めではない。
-- 一文の場面：保護者が学校のお知らせの提出期限を眼鏡で守る。
+校舎と校庭：時計台のある校舎を背に、校庭に六つの行事小景（運動会の万国旗、遠足リュック、参観の椅子、給食トレイ、身長計、懇談の机）が並ぶ
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` お知らせ一覧（6件・各提出物4点・期限表示）；`pages/check/` 提出チェック（選択したお知らせの提出物 4 点を 1 つずつチェックし、そろった時点で TTS で読み上げて完了記録を残す）；`pages/record/` 記録（直近 6 件＋総数）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：お知らせ 6 件；提出物 24 点（6 件 × 4 点）；完了記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `gakkouOshiraseV1`（選択項目、チェック／回答／カウントの状態、完了記録の配列、`lastError`）。
+## ページ
 
-## ジェスチャ対応
+| page | scene |
+|---|---|
+| check | check |
+| index | 校舎と校庭：時計台のある校舎を背に、校庭に六つの行事小景（運動会の万国旗、遠足リュック、参観の椅子、給食トレイ、身長計、懇談の机）が並ぶ |
+| record | record |
 
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る（子ページ） |
+## 内容集
+
+運動会、遠足、授業参観、給食費、健康診断、懇談会
+
+## セッションをまたぐ保存
+
+`gakkouOshiraseV1`
 
 ## 権限
 
-なし。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
+なし
 
-## 誠実な境界
+## ジェスチャ対応
 
-- お知らせと期限は本人の登録した内容だけを表示する。学校のシステムとは連動しない。
-- 提出チェックは本人の確認だけを記す。学校への提出完了を証明するものではない。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+E3005、E5001、E8001
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
+## 判定説明
 
-## デバイスのテスト情報
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
 
-| 項目 | 内容 |
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-gakkou-oshirase-check-s2.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-check-s2.png)
+![preview-gakkou-oshirase-check.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-check.png)
+![preview-gakkou-oshirase-index.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-index.png)
+![preview-gakkou-oshirase-record.png](../../screenshots/gakkou-oshirase/preview-gakkou-oshirase-record.png)
+
+## 審査提出資料
+
+Feature Description: 校舎と校庭：時計台のある校舎を背に、校庭に六つの行事小景（運動会の万国旗、遠足リュック、参観の椅子、給食トレイ、身長計、懇談の机）が並ぶ。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: 学校のお知らせ — 校舎と校庭：時計台のある校舎を背に、校庭に六つの行事小景（運動会の万国旗、遠足リュック、参観の椅子、給食トレイ、身長計、懇談の机）が並ぶ
+
+Preview Media: [preview-gakkou-oshirase-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/gakkou-oshirase/preview-gakkou-oshirase-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 実機テスト情報
+
+| item | value |
 |---|---|
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Studio name | 学校のお知らせ |
+| バージョン | 1.1.0 |
 | App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
+| Agent ID | JP29 |
 | 状態 | 実機未検証 |
-
-## 審査提出資料 (Review Submission)
-
-Feature Description: 学校のお知らせ：保護者のためのお知らせ帳簿。期限付きのお知らせ 6 件、各 4 点の提出物を 1 つずつチェックし、永続的に記録します。
-
-Opening Message: 学校のお知らせを確認しましょう。提出物を一つずつ、忘れずにそろえます。
-
-Preview Media:
-- `preview-gakkou-oshirase-index.png`
-- `preview-gakkou-oshirase-check.png`
-- `preview-gakkou-oshirase-record.png`
-- `preview-gakkou-oshirase-check-s2.png`
-- `preview-gakkou-oshirase-record-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版；保護者が学校のお知らせの提出期限を眼鏡で守る
-- Improvements: なし（初版）
-- Fixes: なし（初版）

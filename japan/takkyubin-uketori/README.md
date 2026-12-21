@@ -6,86 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-takkyubin-uketori
 ```
 
-**AIX 直接ダウンロード**（最新版）：[takkyubin-uketori.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/takkyubin-uketori.aix)
+AIX ダウンロード（v1.1.0）：[takkyubin-uketori.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/takkyubin-uketori.aix)
 
-JP34・日本在地 × カーブカット × 注意力。両手がふさがった人が、不在票から再配達と受取方法までを決める
+![描画図](../../screenshots/takkyubin-uketori/proposal-takkyubin-uketori-drawn.png)
 
-## プレビュー画像
+宅配トラックと玄関：荷台に六つの荷物（衣類の箱、冷蔵箱、日用品の袋、書籍の束、家電の箱、リボン箱）が各形で積まれ、玄関と宅配ボックスが脇に立つ。JP34、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-takkyubin-uketori-index.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-index.png)
-![preview-takkyubin-uketori-check.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-check.png)
-![preview-takkyubin-uketori-record.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-record.png)
-![preview-takkyubin-uketori-check-s2.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-check-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+衣類、食品、日用品、書籍、家電小物、贈り物
+
+## 場面
+
+宅配トラックと玄関：荷台に六つの荷物（衣類の箱、冷蔵箱、日用品の袋、書籍の束、家電の箱、リボン箱）が各形で積まれ、玄関と宅配ボックスが脇に立つ
 
 ## 方向構成
 
-- この Agent の方向構成：日本在地 × カーブカット × 注意力。各方向が場面の中で代替のきかない一環を担い、機能の寄せ集めではない。
-- 日本在地：日本の宅配便の不在票、再配達、受取方法（対面、宅配ボックス、コンビニ、置き配）に沿う。
-- カーブカット：両手がふさがった人でも、うなずきと音声案内で手続きを進められる。
-- 注意力：荷物 6 件の状態を見守り、再配達の手続き漏れを防ぐ。
-- 一文の場面：両手がふさがった人が、不在票から再配達と受取方法までを決める。
+宅配トラックと玄関：荷台に六つの荷物（衣類の箱、冷蔵箱、日用品の袋、書籍の束、家電の箱、リボン箱）が各形で積まれ、玄関と宅配ボックスが脇に立つ
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 荷物一覧（荷物 6 件と受取状態）；`pages/check/` 再配達手続き（再配達時間帯 6 枠、受取方法 4 種類から選び、確認して保存すると受取記録を残す）；`pages/record/` 受け取り記録（直近 6 件＋総数）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：荷物 6 件；再配達時間帯 6 枠；受取方法 4 種類（対面、宅配ボックス、コンビニ、置き配）；完了記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `takkyubinUketoriV1`（選択荷物、時間帯、受取方法、完了記録の配列、`lastError`）。
+## ページ
 
-## ジェスチャ対応
+| page | scene |
+|---|---|
+| check | check |
+| index | 宅配トラックと玄関：荷台に六つの荷物（衣類の箱、冷蔵箱、日用品の袋、書籍の束、家電の箱、リボン箱）が各形で積まれ、玄関と宅配ボックスが脇に立つ |
+| record | record |
 
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る（子ページ） |
+## 内容集
+
+衣類、食品、日用品、書籍、家電小物、贈り物
+
+## セッションをまたぐ保存
+
+`takkyubinUketoriV1`
 
 ## 権限
 
-なし。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
+なし
 
-## 誠実な境界
+## ジェスチャ対応
 
-- 表示する荷物と状態は本人の確認用であり、配送会社のシステムとは連動しない。
-- 再配達の保存は本人の手続きメモであり、配送会社への申込み完了を証明するものではない。
-- 配送時刻の確約は行わない。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+E3005、E5001、E8001
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
+## 判定説明
 
-## デバイスのテスト情報
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
 
-| 項目 | 内容 |
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-takkyubin-uketori-check-s2.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-check-s2.png)
+![preview-takkyubin-uketori-check.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-check.png)
+![preview-takkyubin-uketori-index.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-index.png)
+![preview-takkyubin-uketori-record.png](../../screenshots/takkyubin-uketori/preview-takkyubin-uketori-record.png)
+
+## 審査提出資料
+
+Feature Description: 宅配トラックと玄関：荷台に六つの荷物（衣類の箱、冷蔵箱、日用品の袋、書籍の束、家電の箱、リボン箱）が各形で積まれ、玄関と宅配ボックスが脇に立つ。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: 宅配便受け取り — 宅配トラックと玄関：荷台に六つの荷物（衣類の箱、冷蔵箱、日用品の袋、書籍の束、家電の箱、リボン箱）が各形で積まれ、玄関と宅配ボックスが脇に立つ
+
+Preview Media: [preview-takkyubin-uketori-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/takkyubin-uketori/preview-takkyubin-uketori-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 実機テスト情報
+
+| item | value |
 |---|---|
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Studio name | 宅配便受け取り |
+| バージョン | 1.1.0 |
 | App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未実施 |
-
-## 審査提出資料 (Review Submission)
-
-Feature Description: 宅配便受け取り：不在票から再配達まで。荷物 6 件の状態を確認し、再配達時間帯 6 枠と受取方法 4 種類から選んで保存し、受け取り記録を永続的に残します。
-
-Opening Message: 宅配便の受け取りを確認しましょう。不在票から再配達と受取方法まで、一緒に決めます。
-
-Preview Media:
-- `preview-takkyubin-uketori-index.png`
-- `preview-takkyubin-uketori-check.png`
-- `preview-takkyubin-uketori-record.png`
-- `preview-takkyubin-uketori-check-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版；両手がふさがった人が、不在票から再配達と受取方法までを決める
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| Agent ID | JP34 |
+| 状態 | 実機未検証 |
