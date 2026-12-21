@@ -6,85 +6,101 @@
 https://github.com/sakai55/rokid/tree/agent-undoukai-shuugou
 ```
 
-**AIX 直接ダウンロード**（最新版）: [undoukai-shuugou.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/undoukai-shuugou.aix)
+AIX ダウンロード（v1.1.0）：[undoukai-shuugou.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/undoukai-shuugou.aix)
 
-AIX サイズ: 12754 B
+![描画図](../screenshots/undoukai-shuugou/proposal-undoukai-shuugou-drawn.png)
 
-JP51・日本在地 × 指向性 × 路縁坡。運動会で子どもとはぐれた保護者が、両手がふさがったまま登録した集合場所へ方角と距離をたよりに戻る
+万国旗の列が画面を横切り入場門のアーチが立つ校庭、6つの集合場所はテント・集合柱・体育館・ベンチ・保護者席・南門の小景で、選んだ場所に光の筋が届く。JP51、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-## プレビュー画像
+## なぜ作るのか
 
-![preview-undoukai-shuugou-index.png](../screenshots/undoukai-shuugou/preview-undoukai-shuugou-index.png)
-![preview-undoukai-shuugou-guide.png](../screenshots/undoukai-shuugou/preview-undoukai-shuugou-guide.png)
-![preview-undoukai-shuugou-record.png](../screenshots/undoukai-shuugou/preview-undoukai-shuugou-record.png)
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+本部テント前、正門前集合柱、体育館入口前、校庭東側ベンチ、保護者席入口、運動場南門前
+
+## 場面
+
+万国旗の列が画面を横切り入場門のアーチが立つ校庭、6つの集合場所はテント・集合柱・体育館・ベンチ・保護者席・南門の小景で、選んだ場所に光の筋が届く
 
 ## 方向構成
 
-日本在地 × 指向性 × 路縁坡。
+万国旗の列が画面を横切り入場門のアーチが立つ校庭、6つの集合場所はテント・集合柱・体育館・ベンチ・保護者席・南門の小景で、選んだ場所に光の筋が届く
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 集合場所の選択と登録（集合場所 6か所）、`pages/guide/` 方角案内（8方位と距離、到着記録）、`pages/record/` 到着記録（新しい順に最大 6件表示）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：集合場所 6か所（本部テント前、正門前集合柱、体育館入口前、校庭東側ベンチ、保護者席入口、運動場南門前）；方位 8方向（北・北東・東・南東・南・南西・西・北西）；到着記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `undoukaiShuugouV1`（選択場所、登録した集合場所の名称と緯度経度と登録時刻、到着記録の配列、`lastError`）。
+## ページ
 
-眼鏡独占能力はアンカー地点の方向案内です。両手がお弁当やカメラでふさがっている保護者が、携帯を取り出さずに登録した集合場所へ戻ります。`pages/guide/index.ink` の `_calc` が緯度経度差から方位角を求めて 8方位に換算し、ハーバーサインで距離を 10m 単位に丸めます。位置の取得は `navigator.geolocation.getCurrentPosition`（存在性守衛つき）で、登録がなければ案内は「未登録」とだけ出し、位置をでっちあげません。方角と距離がなければ集合場所へ戻る閉環が成り立たないため、必経の一環です。
+| page | scene |
+|---|---|
+| guide | guide |
+| index | 万国旗の列が画面を横切り入場門のアーチが立つ校庭、6つの集合場所はテント・集合柱・体育館・ベンチ・保護者席・南門の小景で、選んだ場所に光の筋が届く |
+| record | record |
 
-## ジェスチャ対応
+## 内容集
 
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
+本部テント前、正門前集合柱、体育館入口前、校庭東側ベンチ、保護者席入口、運動場南門前
+
+## セッションをまたぐ保存
+
+`undoukaiShuugouV1`
 
 ## 権限
 
-`GEOLOCATION`（集合場所の登録と現在地の測位に使います）。
+GEOLOCATION
 
-## 誠実な境界
+## ジェスチャ対応
 
-- 登録がない場所の案内はしません。画面は「未登録」とだけ出します。
-- 距離は誤差を含む概算で、校庭で GPS が弱いときは測れないことを正直に伝えます。
-- 位置の取得を拒否されたときは E7003、取得できないときは E7002 を出します。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+E3005、E5001、E5002、E7002、E7003、E8001
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
-- `E7002` 位置の取得に失敗（測位が使えない／測位エラー）
-- `E7003` 位置の取得が許可されていない（測位の許可が拒否された）
+## 判定説明
 
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
 
-## 機器テスト情報
+## 正直な限界
 
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
-| App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未導入 |
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
 
+## プレビュー画像
+
+![preview-undoukai-shuugou-guide.png](../screenshots/undoukai-shuugou/preview-undoukai-shuugou-guide.png)
+![preview-undoukai-shuugou-index.png](../screenshots/undoukai-shuugou/preview-undoukai-shuugou-index.png)
+![preview-undoukai-shuugou-record.png](../screenshots/undoukai-shuugou/preview-undoukai-shuugou-record.png)
 
 ## 審査提出資料
 
-Feature Description: 運動会で子どもとはぐれた保護者が、両手がふさがったまま集合場所へ戻るための案内です。集合場所を6か所から選び、現在地を登録します。方角案内では北を基準にした8方位と距離を示し、到着を記録に残します。
+Feature Description: 万国旗の列が画面を横切り入場門のアーチが立つ校庭、6つの集合場所はテント・集合柱・体育館・ベンチ・保護者席・南門の小景で、選んだ場所に光の筋が届く。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
 
-Opening Message: 運動会集合を開きましょう。集合場所を選んで登録し、方角と距離をたよりに戻りましょう。
+Opening Message: 運動会集合 — 万国旗の列が画面を横切り入場門のアーチが立つ校庭、6つの集合場所はテント・集合柱・体育館・ベンチ・保護者席・南門の小景で、選んだ場所に光の筋が届く
 
-Preview Media:
-- [preview-undoukai-shuugou-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/undoukai-shuugou/preview-undoukai-shuugou-video.mp4)
-- `preview-undoukai-shuugou-index.png`
-- `preview-undoukai-shuugou-guide.png`
-- `preview-undoukai-shuugou-record.png`
+Preview Media: [preview-undoukai-shuugou-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/undoukai-shuugou/preview-undoukai-shuugou-video.mp4)
 
-Change Log — Build 1.0.0:
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
-- Features added: 初版
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+## 実機テスト情報
+
+| item | value |
+|---|---|
+| Studio name | 運動会集合 |
+| バージョン | 1.1.0 |
+| App Category | 未記入 |
+| Agent ID | JP51 |
+| 状態 | 実機未検証 |
