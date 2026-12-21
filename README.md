@@ -6,84 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-eki-shuugou
 ```
 
-**AIX 直接ダウンロード**（最新版）: [eki-shuugou.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/eki-shuugou.aix)
+AIX ダウンロード（v1.1.0）：[eki-shuugou.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/eki-shuugou.aix)
 
-JP45・日本在地 × 指向性 × 路縁坡。駅で待ち合わせる人が、登録した待ち合わせ場所へ GPS の方角と距離で向かう
+![描画図](../screenshots/eki-shuugou/proposal-eki-shuugou-drawn.png)
 
-## プレビュー画像
+山手線の環状線路を土台に六駅の小景（新宿の高層ビル、ハチ公像、東京駅の駅舎、池袋のフクロウ像、品川の新幹線、上野のパンダと木）が環の上に並び電車が走る、光束が選んだ駅へ。JP45、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-eki-shuugou-index.png](../screenshots/eki-shuugou/preview-eki-shuugou-index.png)
-![preview-eki-shuugou-guide.png](../screenshots/eki-shuugou/preview-eki-shuugou-guide.png)
-![preview-eki-shuugou-record.png](../screenshots/eki-shuugou/preview-eki-shuugou-record.png)
-![preview-eki-shuugou-record-s2.png](../screenshots/eki-shuugou/preview-eki-shuugou-record-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+新宿駅南口、渋谷駅ハチ公前、東京駅丸の内南口、池袋駅西口、品川駅高輪口、上野駅公園口
+
+## 場面
+
+山手線の環状線路を土台に六駅の小景（新宿の高層ビル、ハチ公像、東京駅の駅舎、池袋のフクロウ像、品川の新幹線、上野のパンダと木）が環の上に並び電車が走る、光束が選んだ駅へ
 
 ## 方向構成
 
-日本在地 × 指向性 × 路縁坡。
+山手線の環状線路を土台に六駅の小景（新宿の高層ビル、ハチ公像、東京駅の駅舎、池袋のフクロウ像、品川の新幹線、上野のパンダと木）が環の上に並び電車が走る、光束が選んだ駅へ
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 待ち合わせ場所一覧（場所 6つ：新宿駅南口、渋谷駅ハチ公前、東京駅丸の内南口、池袋駅西口、品川駅高輪口、上野駅公園口——「場所に登録」で今いる場所の緯度・経度をその場所名で保存する。未登録のときは未登録と表示し、場所を作り出さない）；`pages/guide/` 帰路案内（現在地を測り、8 方位の方角と 10m 単位の距離を表示する。未登録のときは未登録と表示し、場所を作り出さない。「到着した」で到着を記録する）；`pages/record/` 記録（直近 6 件の到着記録と合計件数）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：待ち合わせ場所 6つ；到着記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `ekiShuugouV1`（待ち合わせ場所の緯度・経度・登録時刻、到着記録の配列、`lastError`）。
+## ページ
 
-GPS 三件套の証拠：権限の宣言は `app.json` の `permissions` に `GEOLOCATION`。位置の取得は `pages/index/index.ink` の `saveTap` と `pages/guide/index.ink` の `primaryTap` の `navigator.geolocation.getCurrentPosition` 呼び出し。方角の換算は `pages/guide/index.ink` の `_calc`（`Math.atan2` による方位角から 8 方位の配列 `CARD` へ換算し、ハーバーサイン式で距離を 10m 単位に丸める）。
+| page | scene |
+|---|---|
+| guide | guide |
+| index | 山手線の環状線路を土台に六駅の小景（新宿の高層ビル、ハチ公像、東京駅の駅舎、池袋のフクロウ像、品川の新幹線、上野のパンダと木）が環の上に並び電車が走る、光束が選んだ駅へ |
+| record | record |
 
-ジェスチャ対応
+## 内容集
 
-## | ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
+新宿駅南口、渋谷駅ハチ公前、東京駅丸の内南口、池袋駅西口、品川駅高輪口、上野駅公園口
 
-権限
+## セッションをまたぐ保存
 
-## `GEOLOCATION` のみ。位置の利用を拒否されたときは測位せず、測れないことを表示する。GPS が弱いときは測れた値だけを表示し、距離は概算として示す。TTS と頭センサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
+`ekiShuugouV1`
 
-誠実な境界
+## 権限
 
-## - 待ち合わせ場所は本人の登録であり、公式の案内が優先される。
-- 距離は誤差を含む概算であり、正確な道のりではない。
-- 未登録のときは案内しない。場所を作り出したり、推測で補ったりしない。
+GEOLOCATION
 
-エラーコード
+## ジェスチャ対応
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
-- `E7002` 測位に失敗（GPS が使えない／測位エラー）
-- `E7003` 測位を拒否された（位置の利用許可がない）
+## エラーコード
 
-## 设备测试信息
+E3005、E5001、E5002、E7002、E7003、E8001
 
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
+## 判定説明
+
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
+
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-eki-shuugou-guide.png](../screenshots/eki-shuugou/preview-eki-shuugou-guide.png)
+![preview-eki-shuugou-index.png](../screenshots/eki-shuugou/preview-eki-shuugou-index.png)
+![preview-eki-shuugou-record-s2.png](../screenshots/eki-shuugou/preview-eki-shuugou-record-s2.png)
+![preview-eki-shuugou-record.png](../screenshots/eki-shuugou/preview-eki-shuugou-record.png)
+
+## 審査提出資料
+
+Feature Description: 山手線の環状線路を土台に六駅の小景（新宿の高層ビル、ハチ公像、東京駅の駅舎、池袋のフクロウ像、品川の新幹線、上野のパンダと木）が環の上に並び電車が走る、光束が選んだ駅へ。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: 駅待ち合わせ — 山手線の環状線路を土台に六駅の小景（新宿の高層ビル、ハチ公像、東京駅の駅舎、池袋のフクロウ像、品川の新幹線、上野のパンダと木）が環の上に並び電車が走る、光束が選んだ駅へ
+
+Preview Media: [preview-eki-shuugou-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/eki-shuugou/preview-eki-shuugou-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 実機テスト情報
+
+| item | value |
+|---|---|
+| Studio name | 駅待ち合わせ |
+| バージョン | 1.1.0 |
 | App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状态 | 未真机验证 |
-
-## 提审资料
-
-Feature Description: 駅で待ち合わせる人の案内です。待ち合わせ場所を GPS で登録し、方角と距離で向かい、到着を記録します。
-
-Opening Message: 待ち合わせ場所を確認しましょう。登録した場所へ、方角と距離で向かいます。
-
-Preview Media:
-- `preview-eki-shuugou-index.png`
-- `preview-eki-shuugou-guide.png`
-- `preview-eki-shuugou-record.png`
-- `preview-eki-shuugou-record-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| Agent ID | JP45 |
+| 状態 | 実機未検証 |
