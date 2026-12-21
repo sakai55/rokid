@@ -6,84 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-kendama-game
 ```
 
-**AIX 直接ダウンロード**（最新版）: [kendama-game.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/kendama-game.aix)
+AIX ダウンロード（v1.1.0）：[kendama-game.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/kendama-game.aix)
 
-AIX サイズ: 11785 B
+![描画図](../screenshots/kendama-game/proposal-kendama-game-drawn.png)
 
-JP52・日本在地 × ゲーム × 指向性。家族の集まりで、頭の向きとうなずきだけでけんだまを10投遊ぶ
+けんだま本体が画面そのもの：十字の皿とけん先、玉は糸の弧を描いて狙いの皿へ向かう。JP52、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
+
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+大皿、小皿、中皿、けん先
+
+## 場面
+
+けんだま本体が画面そのもの：十字の皿とけん先、玉は糸の弧を描いて狙いの皿へ向かう
+
+## 方向構成
+
+けんだま本体が画面そのもの：十字の皿とけん先、玉は糸の弧を描いて狙いの皿へ向かう
+
+## 眼鏡独占能力
+
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
+
+## ページ
+
+| page | scene |
+|---|---|
+| index | けんだま本体が画面そのもの：十字の皿とけん先、玉は糸の弧を描いて狙いの皿へ向かう |
+| play | play |
+| record | record |
+
+## 内容集
+
+大皿、小皿、中皿、けん先
+
+## セッションをまたぐ保存
+
+`kendamaGameV1`
+
+## 権限
+
+なし
+
+## ジェスチャ対応
+
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
+
+## エラーコード
+
+E3005、E5001、E5002、E7001、E8001
+
+## 判定説明
+
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
+
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
 
 ## プレビュー画像
 
 ![preview-kendama-game-index.png](../screenshots/kendama-game/preview-kendama-game-index.png)
-![preview-kendama-game-play.png](../screenshots/kendama-game/preview-kendama-game-play.png)
 ![preview-kendama-game-play-s2.png](../screenshots/kendama-game/preview-kendama-game-play-s2.png)
+![preview-kendama-game-play.png](../screenshots/kendama-game/preview-kendama-game-play.png)
 ![preview-kendama-game-record.png](../screenshots/kendama-game/preview-kendama-game-record.png)
-
-## 方向構成
-
-日本在地 × ゲーム × 指向性。
-
-## 構造と機能
-
-3 ページ：`pages/index/` 遊びの説明とベスト記録、`pages/play/` けんだま遊び（10投）、`pages/record/` ベスト記録と最近の勝負。
-
-内容集の数：投げる回数 10投；方向 3方向（左・中央・右）；狙う方向の並び 10手（中央・左・右・右・中央・左・中央・右・左・中央）。セッションをまたぐ永続化：ストレージキー `kendamaGameV1`（ベスト記録、勝負記録の配列、`lastError`）。
-
-眼鏡独占能力は視線と頭の向きの協調です。`pages/play/index.ink` の `_startSensor` が `AbsoluteOrientationSensor`（存在性守衛つき）で頭のヨー角を読み、しきい値 ±0.35 で左・中央・右を選びます。方向を変えるには中央に戻すことが必須で、首を回し続ける動きは使いません。うなずきが投げる操作そのもので、センサーがなくてもボタンで遊べます。頭の向きとうなずきが遊びの必経路で、携帯を手に持つ遊び方では成立しません。
-
-## ジェスチャ対応
-
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
-
-## 権限
-
-無。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
-
-## 誠実な境界
-
-- 勝敗の判定は頭の向きと本人のうなずきによる。実際のけん玉の動きを Agent は判定しません。
-- 動きは分段のみ：中央→一方向→中央に戻る→次方向。首を回す動きは一切使いません。
-
-## エラーコード
-
-失敗時はグラスの画面に裸のコードを表示し、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
-
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
-- `E7001` 頭センサーに失敗（センサーが使えない／読み取りエラー。センサーがなくてもボタンで遊べる）
-
-
-## 機器テスト情報
-
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
-| App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未導入 |
-
 
 ## 審査提出資料
 
-Feature Description: 頭の向きとうなずきだけで遊ぶけんだまです。左・中央・右の3方向から頭の向きで選び、うなずきで投げます。10投で勝負し、当たり数を集計してベスト記録を残します。センサーがなくてもボタンで遊べます。
+Feature Description: けんだま本体が画面そのもの：十字の皿とけん先、玉は糸の弧を描いて狙いの皿へ向かう。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
 
-Opening Message: けんだま遊びを開きましょう。頭の向きで方向を選び、うなずきで投げます。
+Opening Message: けんだま遊び — けんだま本体が画面そのもの：十字の皿とけん先、玉は糸の弧を描いて狙いの皿へ向かう
 
-Preview Media:
-- [preview-kendama-game-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/kendama-game/preview-kendama-game-video.mp4)
-- `preview-kendama-game-index.png`
-- `preview-kendama-game-play.png`
-- `preview-kendama-game-record.png`
+Preview Media: [preview-kendama-game-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/kendama-game/preview-kendama-game-video.mp4)
 
-Change Log — Build 1.0.0:
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
-- Features added: 初版
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+## 実機テスト情報
+
+| item | value |
+|---|---|
+| Studio name | けんだま遊び |
+| バージョン | 1.1.0 |
+| App Category | 未記入 |
+| Agent ID | JP52 |
+| 状態 | 実機未検証 |
