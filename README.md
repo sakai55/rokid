@@ -1,89 +1,103 @@
 # Jamaica Games Shuu
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-jamaica-games-shuu
 ```
 
-[jamaica-games-shuu.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/jamaica-games-shuu.aix)
+AIX direct download（v1.1.0）：[jamaica-games-shuu.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/jamaica-games-shuu.aix)
+
+![Drawn interface](../screenshots/jamaica-games-shuu/proposal-jamaica-games-shuu-drawn.png)
+
+A sound-system speaker stack stands centre stage and the twenty games are domino tiles fanning out in an arc over it, the chosen tile standing upright and glowing. GA86, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-Jamaican folk and schoolyard games in one hub: a family waiting together plays 20 Jamaican games on one pair of glasses, each game settles with a score and the best is kept across sessions.
+Dandy Shandy Count, Brown Girl Direction, Ring Game Quiz, Hopscotch Steps, Marble Math, Bull in the Pen Count, River Stone Direction, Anansi Quiz, Kite Steps, Domino Math, Jacks Count, Mango Tree Direction, Duppy Quiz, Bandy Steps, Ludo Math, Cricket Count, Seashell Direction, Bamboo Quiz, Jump Rope Steps, Jamaica Record
 
-## Scene
+## Scenario
 
-Jamaican folk and schoolyard games in one hub: a family waiting together plays 20 Jamaican games on one pair of glasses.
+A sound-system speaker stack stands centre stage and the twenty games are domino tiles fanning out in an arc over it, the chosen tile standing upright and glowing
 
-## Direction composition
+## Direction design
 
-Jamaica local scene x game x directional (head-turn direction games) x attention (best-score keeping). Three gates: scene (a Jamaican family waiting together, playing on one pair of glasses); loop (pick a game from the hub, play by head turn and nod, settle with a score, keep the best across sessions); thickness (20 Jamaican games with different mechanisms + multi-step flows + cross-session best records). Game carries the play loop; directional carries the head-turn direction games.
+A sound-system speaker stack stands centre stage and the twenty games are domino tiles fanning out in an arc over it, the chosen tile standing upright and glowing
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod as the main confirm: direction games are picked by turning the head, a nod plays, no phone in hand during play. Wiring: every game page onHeadGesture nod triggers primaryTap, direction pages g02/g07/g12/g17 _startSensor + _onYaw; hit check uses ZONES.indexOf(target).
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 20 games overview |
-| pages/g01 | Dandy Shandy Count |
-| pages/g02 | Brown Girl Direction |
-| pages/g03 | Ring Game Quiz |
-| pages/g04 | Hopscotch Steps |
-| pages/g05 | Marble Math |
-| pages/g06 | Bull in the Pen Count |
-| pages/g07 | River Stone Direction |
-| pages/g08 | Anansi Quiz |
-| pages/g09 | Kite Steps |
-| pages/g10 | Domino Math |
-| pages/g11 | Jacks Count |
-| pages/g12 | Mango Tree Direction |
-| pages/g13 | Duppy Quiz |
-| pages/g14 | Bandy Steps |
-| pages/g15 | Ludo Math |
-| pages/g16 | Cricket Count |
-| pages/g17 | Seashell Direction |
-| pages/g18 | Bamboo Quiz |
-| pages/g19 | Jump Rope Steps |
-| pages/g20 | Jamaica Record |
+| g01 | g01 |
+| g02 | g02 |
+| g03 | g03 |
+| g04 | g04 |
+| g05 | g05 |
+| g06 | g06 |
+| g07 | g07 |
+| g08 | g08 |
+| g09 | g09 |
+| g10 | g10 |
+| g11 | g11 |
+| g12 | g12 |
+| g13 | g13 |
+| g14 | g14 |
+| g15 | g15 |
+| g16 | g16 |
+| g17 | g17 |
+| g18 | g18 |
+| g19 | g19 |
+| g20 | g20 |
+| index | A sound-system speaker stack stands centre stage and the twenty games are domino tiles fanning out in an arc over it, the chosen tile standing upright and glowing |
 
 ## Content set
 
-20 tools: 19 games (counting 4, quiz 4, direction 4, steps 4, arithmetic 3) + 1 record tool. Counting targets 10/12/8/15, direction games 6 rounds each, steps games 5 steps each, arithmetic 8+6, 7+5, 9+4.
+Dandy Shandy Count, Brown Girl Direction, Ring Game Quiz, Hopscotch Steps, Marble Math, Bull in the Pen Count, River Stone Direction, Anansi Quiz, Kite Steps, Domino Math, Jacks Count, Mango Tree Direction, Duppy Quiz, Bandy Steps, Ludo Math, Cricket Count, Seashell Direction, Bamboo Quiz, Jump Rope Steps, Jamaica Record
 
-## Cross-session storage
+## Persistence
 
-Storage key `jamaicaGamesShuuV1` (picked game, best per game, settled records, lastError).
+`jamaicaGamesShuuV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- Scores come only from real nods and taps; no score is invented.
-- Without a sensor, direction games use buttons to pick a zone and scoring stays the same; sensor failure shows E7001.
-- The 20 game names were checked one by one against all existing hub titles, zero overlap.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-jamaica-games-shuu-index.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-index.png)
+![preview-jamaica-games-shuu-g01-s2.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g01-s2.png)
 ![preview-jamaica-games-shuu-g01.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g01.png)
 ![preview-jamaica-games-shuu-g02.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g02.png)
 ![preview-jamaica-games-shuu-g03.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g03.png)
@@ -104,38 +118,26 @@ No declared permissions. Speech is host-managed and needs no declaration.
 ![preview-jamaica-games-shuu-g18.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g18.png)
 ![preview-jamaica-games-shuu-g19.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g19.png)
 ![preview-jamaica-games-shuu-g20.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g20.png)
-![preview-jamaica-games-shuu-g01-s2.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g01-s2.png)
-
-## Review Submission
-
-### Feature Description
-
-Jamaican folk and schoolyard games in one hub: a family waiting together plays 20 Jamaican games on one pair of glasses, each game settles with a score and the best is kept across sessions.
-
-### Opening Message
-
-Jamaican games are back - pick one, nod to play, and I will keep your score.
-
-### Preview Media
-
-[preview-jamaica-games-shuu-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-video.mp4)
 ![preview-jamaica-games-shuu-index.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-index.png)
-![preview-jamaica-games-shuu-g01.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g01.png)
-![preview-jamaica-games-shuu-g02.png](../screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-g02.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: A sound-system speaker stack stands centre stage and the twenty games are domino tiles fanning out in an arc over it, the chosen tile standing upright and glowing。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: Jamaica Games Shuu — A sound-system speaker stack stands centre stage and the twenty games are domino tiles fanning out in an arc over it, the chosen tile standing upright and glowing
+
+Preview Media: [preview-jamaica-games-shuu-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/jamaica-games-shuu/preview-jamaica-games-shuu-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Jamaica Games Shuu |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | GA86 |
+| Status | Not yet device-verified |
