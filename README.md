@@ -1,105 +1,107 @@
 # Singapore Laksa Watch
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-singapore-laksa-watch
 ```
 
-[singapore-laksa-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/singapore-laksa-watch.aix)
+AIX direct download（v1.1.0）：[singapore-laksa-watch.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/singapore-laksa-watch.aix)
+
+![Drawn interface](../screenshots/singapore-laksa-watch/proposal-singapore-laksa-watch-drawn.png)
+
+A hawker stall front with striped awning and hanging sign; six steaming bowls on the counter each carry their own topping, the chosen bowl glowing with rising steam. WA23, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-While noodles cook at a Singapore hawker centre, the cook with both hands busy looks at one noodle, nods to start its timer, and is told when it is ready - several pots, none overcooked.
+Laksa、Char Kway Teow、Hokkien Mee、Bak Chor Mee、Fish Head Curry、Chicken Rice
 
-## Scene
+## Scenario
 
-While noodles cook at a Singapore hawker centre, the cook with both hands busy looks at one noodle, nods to start its timer, and is told when it is ready.
+A hawker stall front with striped awning and hanging sign; six steaming bowls on the counter each carry their own topping, the chosen bowl glowing with rising steam
 
-## Direction composition
+## Direction design
 
-Singapore local scene x attention (multi-pot noodle timer watch) x directional (head-turn noodle selection).
+A hawker stall front with striped awning and hanging sign; six steaming bowls on the counter each carry their own topping, the chosen bowl glowing with rising steam
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod to start a timer while hands are busy: with both hands on the noodles, the cook cannot take out a phone; looking at a noodle selects it and a nod starts its timer. Wiring: pages/watch/index.ink _startSensor + _onYaw + onHeadGesture nod to primaryTap to start the timer. The watch page onLoad reads stored selected to set the initial noodle.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 noodles with suggested seconds |
-| pages/watch | Head-turn noodle switch, nod to start timer, ready reminder |
-| pages/record | Noodle-out records |
+| index | A hawker stall front with striped awning and hanging sign; six steaming bowls on the counter each carry their own topping, the chosen bowl glowing with rising steam |
+| record | record |
+| watch | watch |
 
 ## Content set
 
-6 noodles with suggested seconds: Laksa 600, Char Kway Teow 300, Hokkien Mee 420, Bak Chor Mee 360, Fish Head Curry 1800, Chicken Rice 1500.
+Laksa、Char Kway Teow、Hokkien Mee、Bak Chor Mee、Fish Head Curry、Chicken Rice
 
-## Cross-session storage
+## Persistence
 
-Storage key `singaporeLaksaWatchV1` (timers per noodle, noodle-out records, lastError).
+`singaporeLaksaWatchV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- Tapping before time only tells the time left; no record is written.
-- Each noodle reminds only once when its time is up; the out record is written only by confirming after time.
-- Without a sensor, buttons change the noodle; timing itself does not depend on the sensor.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
 ![preview-singapore-laksa-watch-index.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-index.png)
-![preview-singapore-laksa-watch-watch.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-watch.png)
-![preview-singapore-laksa-watch-watch-s2.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-watch-s2.png)
 ![preview-singapore-laksa-watch-record.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-record.png)
-
-## Review Submission
-
-### Feature Description
-
-While noodles cook at a Singapore hawker centre, the cook with both hands busy looks at one noodle, nods to start its timer, and is told when it is ready - several pots, none overcooked.
-
-### Opening Message
-
-While noodles cook at a Singapore hawker centre, the cook with both hands busy looks at one noodle, nods to start its timer, and is told when it is ready - several pots, none overcooked.
-
-### Preview Media
-
-[preview-singapore-laksa-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-video.mp4)
-![preview-singapore-laksa-watch-index.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-index.png)
-![preview-singapore-laksa-watch-watch.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-watch.png)
 ![preview-singapore-laksa-watch-watch-s2.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-watch-s2.png)
+![preview-singapore-laksa-watch-watch.png](../screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-watch.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: A hawker stall front with striped awning and hanging sign; six steaming bowls on the counter each carry their own topping, the chosen bowl glowing with rising steam。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: Singapore Laksa Watch — A hawker stall front with striped awning and hanging sign; six steaming bowls on the counter each carry their own topping, the chosen bowl glowing with rising steam
+
+Preview Media: [preview-singapore-laksa-watch-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/singapore-laksa-watch/preview-singapore-laksa-watch-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Singapore Laksa Watch |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | WA23 |
+| Status | Not yet device-verified |
