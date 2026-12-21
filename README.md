@@ -1,104 +1,106 @@
 # UK Coast Meet
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-uk-coast-meet
 ```
 
-[uk-coast-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/uk-coast-meet.aix)
+AIX direct download（v1.1.0）：[uk-coast-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/uk-coast-meet.aix)
+
+![Drawn interface](../screenshots/uk-coast-meet/proposal-uk-coast-meet-drawn.png)
+
+The Cornish coast: harbour wall curving with fishing boats and masts, castle ruin on the headland; the six meeting points are harbour, castle gate, car park sign, beach huts, village green and coast path signpost scenes. DI63, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-A walker on the Cornwall coast registers a meeting point by GPS, then follows cardinal direction and distance back to it, and logs arrival.
+St Ives Harbour、Tintagel Castle Gate、Land's End Car Park、Porthleven Beach、Mousehole Village Green、Coast Path Start
 
-## Scene
+## Scenario
 
-A walker on the Cornwall coast, separated from the group, follows GPS cardinal direction and distance back to the registered meeting point.
+The Cornish coast: harbour wall curving with fishing boats and masts, castle ruin on the headland; the six meeting points are harbour, castle gate, car park sign, beach huts, village green and coast path signpost scenes
 
-## Direction composition
+## Direction design
 
-United Kingdom local scene x directional (GPS-anchored).
+The Cornish coast: harbour wall curving with fishing boats and masts, castle ruin on the headland; the six meeting points are harbour, castle gate, car park sign, beach huts, village green and coast path signpost scenes
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-GPS-anchored direction: cardinal direction plus distance to a registered point, which a phone in a pocket cannot show in view. Wiring: app.json GEOLOCATION, guide page getCurrentPosition, _calc bearing to 8 cardinals and haversine distance.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 meeting points |
-| pages/guide | GPS register + cardinal + distance |
-| pages/record | Arrival records |
+| guide | guide |
+| index | The Cornish coast: harbour wall curving with fishing boats and masts, castle ruin on the headland; the six meeting points are harbour, castle gate, car park sign, beach huts, village green and coast path signpost scenes |
+| record | record |
 
 ## Content set
 
-6 meeting points (St Ives Harbour, Tintagel Castle Gate, Land's End Car Park, Porthleven Beach, Mousehole Village Green, Coast Path Start).
+St Ives Harbour、Tintagel Castle Gate、Land's End Car Park、Porthleven Beach、Mousehole Village Green、Coast Path Start
 
-## Cross-session storage
+## Persistence
 
-Storage key `ukCoastMeetV1` (picked point, registered point, arrival records, lastError).
+`ukCoastMeetV1`
 
 ## Permissions
 
-GEOLOCATION declared. No camera or media permission is used.
+GEOLOCATION
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7002` Location unavailable
-- `E7003` Location permission denied
+E3005, E5001, E5002, E7002, E7003, E8001
 
-- Distance is an estimate, rounded to 10 metres; indoors or in weak GPS areas the page says so and invents no position.
-- No position is given before a point is registered.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-uk-coast-meet-index.png](../screenshots/uk-coast-meet/preview-uk-coast-meet-index.png)
 ![preview-uk-coast-meet-guide.png](../screenshots/uk-coast-meet/preview-uk-coast-meet-guide.png)
+![preview-uk-coast-meet-index.png](../screenshots/uk-coast-meet/preview-uk-coast-meet-index.png)
 ![preview-uk-coast-meet-record.png](../screenshots/uk-coast-meet/preview-uk-coast-meet-record.png)
 
-## Review Submission
+## Review submission
 
-### Feature Description
+Feature Description: The Cornish coast: harbour wall curving with fishing boats and masts, castle ruin on the headland; the six meeting points are harbour, castle gate, car park sign, beach huts, village green and coast path signpost scenes。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
 
-A walker on the Cornwall coast registers a meeting point by GPS, then follows cardinal direction and distance back to it, and logs arrival.
+Opening Message: UK Coast Meet — The Cornish coast: harbour wall curving with fishing boats and masts, castle ruin on the headland; the six meeting points are harbour, castle gate, car park sign, beach huts, village green and coast path signpost scenes
 
-### Opening Message
+Preview Media: [preview-uk-coast-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/uk-coast-meet/preview-uk-coast-meet-video.mp4)
 
-A walker on the Cornwall coast registers a meeting point by GPS, then follows cardinal direction and distance back to it, and logs arrival.
-
-### Preview Media
-
-[preview-uk-coast-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/uk-coast-meet/preview-uk-coast-meet-video.mp4)
-![preview-uk-coast-meet-index.png](../screenshots/uk-coast-meet/preview-uk-coast-meet-index.png)
-![preview-uk-coast-meet-guide.png](../screenshots/uk-coast-meet/preview-uk-coast-meet-guide.png)
-![preview-uk-coast-meet-record.png](../screenshots/uk-coast-meet/preview-uk-coast-meet-record.png)
-
-### Change Log
-
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | UK Coast Meet |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | DI63 |
+| Status | Not yet device-verified |
