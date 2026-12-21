@@ -1,6 +1,6 @@
 {
   "name": "gakkou-oshirase",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Gakkou oshirase: a school-notice ledger for parents. Six notices with deadlines, four submission items each, checked one by one and persisted.",
   "main": "app.js",
   "keywords": [],
