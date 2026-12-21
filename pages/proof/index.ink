@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Nichijo Proof"
+  "title": "Nichijo Proof",
+  "navigationBarTitleText": "Nichijo Proof"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["photoTap", "manualTap", "nextTap", "replayTap", "prevTap", "backTap"];
+const LABELS = ["写真", "手動", "次へ", "再生", "前へ", "戻る"];
 
 // JP22 proof mode: leave-home evidence checklist.
 // Five points (gas, front-door lock, window lock, water, air conditioner).
@@ -19,6 +23,11 @@ const POINTS = ['ガスコンロ', '玄関の鍵', '窓の鍵', '水道', 'エ�
 export default {
   data: { status: '', r0: '', r1: '', r2: '', r3: '', r4: '', detail: '', evt: 'EVT: ready' },
 
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'proof', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
   onLoad() {
     this._idx = 0; this._marks = POINTS.map(function () { return null; });
     try { this.enableWorldAwareness(); } catch (e) {}
@@ -28,7 +37,7 @@ export default {
   _save(st) { try { wx.setStorageSync(KEY, st); } catch (e) {} },
   _time() { const d = new Date(); const p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); },
 
-  _recompute() {
+  _recomputeRaw() {
     const rows = POINTS.map(function (name, i) {
       const m = this._marks[i];
       return (i === this._idx ? '▶ ' : '· ') + name + (m ? (' …… ' + m.mode + ' ' + m.at) : ' …… 未');
@@ -62,7 +71,7 @@ export default {
       this.setData({ evt: 'EVT: photo taken - ' + POINTS[this._idx] });
       this._mark('写真');
     } catch (e) {
-      this.setData({ evt: 'EVT: photo failed (' + String(e).slice(0, 60) + ') - 手動確認できます' });
+      this.setData({ evt: 'EVT: photo failed (' + String(e).slice(0, 60) + ') - 手動確認できます' }); this._draw();
     }
   },
   manualTap() { this._mark('手動'); this.setData({ evt: 'EVT: manual check - ' + POINTS[this._idx] }); },
@@ -73,10 +82,10 @@ export default {
     if (st.proof && st.proof.points) {
       const first = st.proof.points[0];
       this._speak('今日の記録です。' + first.name + 'は' + first.at + 'に' + first.mode + 'で確認しました。全五か所そろっています。');
-      this.setData({ evt: 'EVT: replay - ' + st.proof.date + ' ' + st.proof.at });
+      this.setData({ evt: 'EVT: replay - ' + st.proof.date + ' ' + st.proof.at }); this._draw();
     } else {
       this._speak('今日の記録はまだありません。');
-      this.setData({ evt: 'EVT: no record yet' });
+      this.setData({ evt: 'EVT: no record yet' }); this._draw();
     }
   },
   backTap() { try { wx.navigateBack({}); } catch (e) {} },
@@ -91,52 +100,34 @@ export default {
     const d = (event && event.detail) || {}; const g = d.gesture || d.type || d.name || '';
     if (g === 'nod') this.nextTap();
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.manualTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.nextTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.prevTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook host
+  // prefix is ignored; L.keyOnce ledger dedupes down/up pairs and long press.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
+
 };
+
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Leave-Home Proof</div>
-    <div class="status">{{ status }}</div>
-    <div class="list">
-      <div class="lrow">{{ r0 }}</div>
-      <div class="lrow">{{ r1 }}</div>
-      <div class="lrow">{{ r2 }}</div>
-      <div class="lrow">{{ r3 }}</div>
-      <div class="lrow">{{ r4 }}</div>
-    </div>
-    <div class="detail">{{ detail }}</div>
-    <div class="btnrow">
-      <button class="stampbtn main" bindtap="photoTap">PHOTO</button>
-      <button class="stampbtn" bindtap="manualTap">MANUAL</button>
-      <button class="stampbtn" bindtap="nextTap">NEXT</button>
-    </div>
-    <div class="btnrow">
-      <button class="stampbtn" bindtap="replayTap">REPLAY</button>
-      <button class="stampbtn" bindtap="prevTap">PREV</button>
-      <button class="stampbtn" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">でかける前チェック</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ detail }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.list { margin-top: 10px; border: 1px solid rgba(64,255,94,0.6); padding: 8px 12px; background-color: #04140a; }
-.lrow { color: #7dff9e; font-size: 14px; line-height: 23px; white-space: nowrap; overflow: hidden; }
-.detail { color: #40ff5e; font-size: 12px; margin-top: 8px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 9px; }
-.stampbtn { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.7); font-size: 13px; padding: 6px 0; text-align: center; border-radius: 50%; }
-.btnrow .stampbtn:last-child { margin-right: 0; }
-.stampbtn.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

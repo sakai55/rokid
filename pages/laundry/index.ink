@@ -1,11 +1,15 @@
 <script def>
 {
-  "title": "Nichijo Laundry"
+  "title": "Nichijo Laundry",
+  "navigationBarTitleText": "Nichijo Laundry"
 }
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const FOCUS = ["startTap", "timeTap", "nextTap", "stopTap", "backTap"];
+const LABELS = ["開始", "時間", "次へ", "停止", "戻る"];
 
 // JP22 laundry mode: countdown watch for 3 machines.
 // End times are stored as timestamps in wx storage 'nichijoSetV1', so the
@@ -18,6 +22,11 @@ const PRESETS = [30, 45, 60];
 export default {
   data: { status: '', m0: '', m1: '', m2: '', detail: '', evt: 'EVT: ready' },
 
+  onReady() { this._ready = true; this._draw(); },
+  _recompute() { this._recomputeRaw(); this._draw(); },
+  _draw() { L.draw(this, 'laundry', LABELS); },
+  _focusMove(d) { this._focus = (((this._focus || 0) + d) % FOCUS.length + FOCUS.length) % FOCUS.length; this._draw(); },
+  _focusExec() { var h = FOCUS[this._focus || 0]; if (h && this[h]) this[h](); },
   onLoad() {
     this._sel = 0; this._preset = 0; this._timer = null;
     const st = this._load();
@@ -47,14 +56,14 @@ export default {
     if (r <= 0) return '終了';
     return 'あと ' + r + ' 分';
   },
-  _recompute() {
+  _recomputeRaw() {
     const st = this._load();
     const ms = st.laundry || [];
     const row = function (m, i) { return (i === this._sel ? '▶ ' : '· ') + m.name + ' …… ' + this._fmtRemain(m); }.bind(this);
     this.setData({
-      status: 'ランドリー守候: 終了時刻は端末に保存され、離れても数え続けます',
+      status: '終了時刻は保存され、離れても数え続けます',
       m0: ms[0] ? row(ms[0], 0) : '', m1: ms[1] ? row(ms[1], 1) : '', m2: ms[2] ? row(ms[2], 2) : '',
-      detail: '選択中: ' + MACHINES[this._sel] + ' ・ 時間設定 ' + PRESETS[this._preset] + ' 分（TIME で切替、START で開始）'
+      detail: '選択中: ' + MACHINES[this._sel] + ' ・ 時間設定 ' + PRESETS[this._preset] + ' 分'
     });
   },
   nextTap() { this._sel = (this._sel + 1) % MACHINES.length; this._recompute(); },
@@ -81,49 +90,34 @@ export default {
       return true;
     } catch (e) { return false; }
   },
-  onKeyDown(event) {
-    const key = event.key;
-    if (key === 'Enter' || key === 'GlobalHook') { event.preventDefault(); this.startTap(); return; }
-    if (key === 'ArrowUp') { event.preventDefault(); this.nextTap(); return; }
-    if (key === 'ArrowDown') { event.preventDefault(); this.timeTap(); return; }
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { if (['ArrowUp', 'ArrowDown', 'Enter'].indexOf(event.key) >= 0) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook host
+  // prefix is ignored; L.keyOnce ledger dedupes down/up pairs and long press.
+  _key(event, phase) { var key = event.code || event.key; if (['ArrowUp', 'ArrowDown', 'Enter', 'Backspace'].indexOf(key) < 0) return; if (event && typeof event.preventDefault === 'function') event.preventDefault(); if (!L.keyOnce(key, phase)) return; if (key === 'Enter') { this._focusExec(); return; } if (key === 'ArrowUp') { this._focusMove(-1); return; } if (key === 'ArrowDown') { this._focusMove(1); return; } if (key === 'Backspace' && this.backTap) { this.backTap(); return; } }
+
 };
+
 </script>
 
-<template>
-  <div class="page">
-    <div class="ttl">Laundry Watch</div>
-    <div class="status">{{ status }}</div>
-    <div class="machines">
-      <div class="mrow">{{ m0 }}</div>
-      <div class="mrow">{{ m1 }}</div>
-      <div class="mrow">{{ m2 }}</div>
-    </div>
-    <div class="detail">{{ detail }}</div>
-    <div class="btnrow">
-      <button class="dial main" bindtap="startTap">START</button>
-      <button class="dial" bindtap="timeTap">TIME</button>
-      <button class="dial" bindtap="nextTap">NEXT</button>
-    </div>
-    <div class="btnrow">
-      <button class="dial" bindtap="stopTap">STOP</button>
-      <button class="dial" bindtap="backTap">BACK</button>
-    </div>
-    <div class="foot">{{ evt }}</div>
-  </div>
-</template>
+<page>
+  <view class="page">
+    <text class="band">ランドリー守候</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ detail }}</text>
+    <text class="foot">{{ evt }} v1.1.0</text>
+  </view>
+</page>
 
 <style>
-.page { width: 480px; height: 352px; background-color: #000000; padding: 12px 16px; box-sizing: border-box; position: relative; }
-.ttl { color: #40ff5e; font-size: 19px; font-weight: bold; letter-spacing: 2px; }
-.status { color: #7dff9e; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-.machines { margin-top: 12px; }
-.mrow { color: #7dff9e; font-size: 20px; font-weight: bold; line-height: 34px; border-bottom: 1px solid rgba(64,255,94,0.45); white-space: nowrap; overflow: hidden; }
-.detail { color: #40ff5e; font-size: 12px; margin-top: 10px; white-space: nowrap; overflow: hidden; }
-.btnrow { display: flex; flex-direction: row; margin-top: 10px; }
-.dial { flex: 1; margin-right: 8px; background-color: #0d2812; color: #40ff5e; border: 2px solid rgba(64,255,94,0.75); font-size: 14px; padding: 7px 0; text-align: center; border-radius: 50%; }
-.btnrow .dial:last-child { margin-right: 0; }
-.dial.main { background-color: #14541f; color: #7dff9e; font-weight: bold; }
-.foot { position: absolute; left: 16px; top: 326px; width: 440px; color: rgba(64,255,94,0.6); font-family: monospace; font-size: 9px; white-space: nowrap; overflow: hidden; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
