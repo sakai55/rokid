@@ -1,88 +1,103 @@
 # Canada Hockey Games
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-canada-hockey-games
 ```
 
-[canada-hockey-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/canada-hockey-games.aix)
+AIX direct download（v1.1.0）：[canada-hockey-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/canada-hockey-games.aix)
+
+![Drawn interface](../screenshots/canada-hockey-games/proposal-canada-hockey-games-drawn.png)
+
+A Canadian ice rink from above: oval boards, blue lines and red line, face-off circles, two goals and a maple leaf at centre ice; the 20 games are glyphs on the ice — puck, stick, skate, helmet, trophy, Zamboni — the chosen one under a spotlight ring. GA62, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-A Canadian family waiting through hockey season plays 20 ice hockey games on one pair of glasses, each settled with a score and kept across sessions.
+Puck Count, Slapshot Direction, Hockey Quiz, Skate Steps, Penalty Math, Stick Count, Goalie Direction, Rink Quiz, Zamboni Steps, Score Math, Jersey Count, Faceoff Direction, Team Quiz, Warmup Steps, Ticket Math, Snow Count, Overtime Direction, Trophy Quiz, Fan Steps, Hockey Record
 
-## Scene
+## Scenario
 
-A Canadian family waiting through hockey season plays ice hockey games on glasses, settling each game with a score.
+A Canadian ice rink from above: oval boards, blue lines and red line, face-off circles, two goals and a maple leaf at centre ice; the 20 games are glyphs on the ice — puck, stick, skate, helmet, trophy, Zamboni — the chosen one under a spotlight ring
 
-## Direction composition
+## Direction design
 
-Canada local scene x game x directional x attention.
+A Canadian ice rink from above: oval boards, blue lines and red line, face-off circles, two goals and a maple leaf at centre ice; the 20 games are glyphs on the ice — puck, stick, skate, helmet, trophy, Zamboni — the chosen one under a spotlight ring
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod as main confirm: games are played by turning the head and nodding, with no phone in hand. Wiring: onHeadGesture nod to primaryTap on every game page; _startSensor on direction pages g02, g07, g12, g17.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 20-game hub list |
-| pages/g01 | Puck Count |
-| pages/g02 | Slapshot Direction |
-| pages/g03 | Hockey Quiz |
-| pages/g04 | Skate Steps |
-| pages/g05 | Penalty Math |
-| pages/g06 | Stick Count |
-| pages/g07 | Goalie Direction |
-| pages/g08 | Rink Quiz |
-| pages/g09 | Zamboni Steps |
-| pages/g10 | Score Math |
-| pages/g11 | Jersey Count |
-| pages/g12 | Faceoff Direction |
-| pages/g13 | Team Quiz |
-| pages/g14 | Warmup Steps |
-| pages/g15 | Ticket Math |
-| pages/g16 | Snow Count |
-| pages/g17 | Overtime Direction |
-| pages/g18 | Trophy Quiz |
-| pages/g19 | Fan Steps |
-| pages/g20 | Hockey Record |
+| g01 | g01 |
+| g02 | g02 |
+| g03 | g03 |
+| g04 | g04 |
+| g05 | g05 |
+| g06 | g06 |
+| g07 | g07 |
+| g08 | g08 |
+| g09 | g09 |
+| g10 | g10 |
+| g11 | g11 |
+| g12 | g12 |
+| g13 | g13 |
+| g14 | g14 |
+| g15 | g15 |
+| g16 | g16 |
+| g17 | g17 |
+| g18 | g18 |
+| g19 | g19 |
+| g20 | g20 |
+| index | A Canadian ice rink from above: oval boards, blue lines and red line, face-off circles, two goals and a maple leaf at centre ice; the 20 games are glyphs on the ice — puck, stick, skate, helmet, trophy, Zamboni — the chosen one under a spotlight ring |
 
 ## Content set
 
-20 tools: 19 games (count 4, quiz 4, direction 4, sequence 4, math 3) + 1 record tool. Counting targets 10/12/8/15; direction 6 rounds each; sequence 5 steps each.
+Puck Count, Slapshot Direction, Hockey Quiz, Skate Steps, Penalty Math, Stick Count, Goalie Direction, Rink Quiz, Zamboni Steps, Score Math, Jersey Count, Faceoff Direction, Team Quiz, Warmup Steps, Ticket Math, Snow Count, Overtime Direction, Trophy Quiz, Fan Steps, Hockey Record
 
-## Cross-session storage
+## Persistence
 
-Storage key `canadaHockeyGamesV1` (picked game, best per game, settled records, lastError).
+`canadaHockeyGamesV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- Scores come only from real taps and nods; no score is invented.
-- Direction games fall back to buttons when the head sensor is off, and sensor failure shows E7001.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-canada-hockey-games-index.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-index.png)
+![preview-canada-hockey-games-g01-s2.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g01-s2.png)
 ![preview-canada-hockey-games-g01.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g01.png)
 ![preview-canada-hockey-games-g02.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g02.png)
 ![preview-canada-hockey-games-g03.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g03.png)
@@ -103,38 +118,26 @@ No declared permissions. Speech is host-managed and needs no declaration.
 ![preview-canada-hockey-games-g18.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g18.png)
 ![preview-canada-hockey-games-g19.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g19.png)
 ![preview-canada-hockey-games-g20.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g20.png)
-![preview-canada-hockey-games-g01-s2.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g01-s2.png)
-
-## Review Submission
-
-### Feature Description
-
-A Canadian family waiting through hockey season plays 20 ice hockey games on one pair of glasses, each settled with a score and kept across sessions.
-
-### Opening Message
-
-Game on! Pick a game, nod to play, and I will keep your score.
-
-### Preview Media
-
-[preview-canada-hockey-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/canada-hockey-games/preview-canada-hockey-games-video.mp4)
 ![preview-canada-hockey-games-index.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-index.png)
-![preview-canada-hockey-games-g01.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g01.png)
-![preview-canada-hockey-games-g02.png](../screenshots/canada-hockey-games/preview-canada-hockey-games-g02.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: A Canadian ice rink from above: oval boards, blue lines and red line, face-off circles, two goals and a maple leaf at centre ice; the 20 games are glyphs on the ice — puck, stick, skate, helmet, trophy, Zamboni — the chosen one under a spotlight ring。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: Canada Hockey Games — A Canadian ice rink from above: oval boards, blue lines and red line, face-off circles, two goals and a maple leaf at centre ice; the 20 games are glyphs on the ice — puck, stick, skate, helmet, trophy, Zamboni — the chosen one under a spotlight ring
+
+Preview Media: [preview-canada-hockey-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/canada-hockey-games/preview-canada-hockey-games-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Canada Hockey Games |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | GA62 |
+| Status | Not yet device-verified |
