@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "长城拍照核对", "keywords": [], "license": "ISC", "main": "app.js", "name": "china-greatwall-photo", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "长城拍照核对",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "china-greatwall-photo",
+  "version": "1.1.0"
+}
