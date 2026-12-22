@@ -6,85 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-kenkou-shindan
 ```
 
-**AIX 直接ダウンロード**（最新版）：[kenkou-shindan.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/kenkou-shindan.aix)
+AIX ダウンロード（v1.1.0）：[kenkou-shindan.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/kenkou-shindan.aix)
 
-JP35・日本在地 × カーブカット × 注意力。健診をひかえた人が、前日の準備と当日の流れを眼鏡で忘れずに進める。
+![描画図](../screenshots/kenkou-shindan/proposal-kenkou-shindan-drawn.png)
 
-## プレビュー画像
+健診会場の室内：受付カウンター、待合椅子、身長体重計、血圧計、胸部フィルムのライトボックスと視力表。六つの流れの場面が会場に点在し、選んだ場面に明かりが灯る。JP35、v1.1.0 反俗套リファクタ：画面は自ら描画し、選択枠や行リストを使わない。仕組み・内容集・保存キー・エラーコードは v1.0.0 と同じ。
 
-![preview-kenkou-shindan-index.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-index.png)
-![preview-kenkou-shindan-check.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-check.png)
-![preview-kenkou-shindan-record.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-record.png)
-![preview-kenkou-shindan-check-s2.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-check-s2.png)
+## なぜ作るのか
+
+この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+## なぜ眼鏡なのか
+
+スマホはうつむく必要があり、時計は画面が小さく場面全体が入らず、イヤホンは方向も進み具合も見せられない。眼鏡は視線の正面に場面を描き、両手が空く。
+
+## 機能
+
+受付で受診券を出す、問診票を提出する、身長と体重をはかる、血圧をはかる、血液検査をうける、医師の診察をうける
+
+## 場面
+
+健診会場の室内：受付カウンター、待合椅子、身長体重計、血圧計、胸部フィルムのライトボックスと視力表。六つの流れの場面が会場に点在し、選んだ場面に明かりが灯る
 
 ## 方向構成
 
-- この Agent の方向構成：日本在地 × カーブカット × 注意力。各方向が場面の中で代替のきかない一環を担い、機能の寄せ集めではない。
-- 日本在地：日本の健康診断の受診券・問診票・健康保険証という実際の持ち物と流れに沿う。
-- カーブカット：絶食や持ち物のような忘れやすい準備を、見落としにくい手順に分ける。
-- 注意力：前日の準備を一つずつ確かめ、そろった時点で読み上げて完了を残す。
-- 一文の場面：健診をひかえた人が、前日の準備と当日の流れを眼鏡で忘れずに進める。
+健診会場の室内：受付カウンター、待合椅子、身長体重計、血圧計、胸部フィルムのライトボックスと視力表。六つの流れの場面が会場に点在し、選んだ場面に明かりが灯る
 
-## 構造と機能
+## 眼鏡独占能力
 
-3 ページ：`pages/index/` 健診確認（当日の流れ 6つと検査項目 8つを切り替えて確認、持ち物 5つを表示）；`pages/check/` 前日準備チェック（前日チェック 8項目を一つずつ確認し、絶食と持ち物を含み、全部そろった時点で TTS で読み上げて完了記録を残す）；`pages/record/` 受診記録と結果フォロー（直近 6件の記録と次回の受診メモ）。
+一人称で両手フリー：頭の向きとうなずき確認、スワイプは焦点移動のみ、タップかうなずきで実行。センサー配線は下記の通り、失敗は裸コードで報告し沈黙しない。
 
-内容集の数：当日の流れ 6つ；検査項目 8つ；持ち物 5つ；前日チェック 8項目；完了記録は実際の条数で数える。セッションをまたぐ永続化：ストレージキー `kenkouShindanV1`（選択項目、チェック状態、完了記録の配列、次回のメモ、`lastError`）。
+## ページ
 
-## ジェスチャ対応
+| page | scene |
+|---|---|
+| check | check |
+| index | 健診会場の室内：受付カウンター、待合椅子、身長体重計、血圧計、胸部フィルムのライトボックスと視力表。六つの流れの場面が会場に点在し、選んだ場面に明かりが灯る |
+| record | record |
 
-| ジェスチャ（テンプルのタッチパッド） | キーイベント | この Agent での役割 |
-|---|---|---|
-| シングルタップ | Enter | 主確認（各ページの主ボタン） |
-| 上スワイプ／下スワイプ | ArrowUp / ArrowDown | 選択肢の切替／前後の項目 |
-| うなずき（頭が静止したとき） | `onHeadGesture('nod')` | 主確認と等価 |
-| ダブルタップ | Backspace | 前のページに戻る |
+## 内容集
+
+受付で受診券を出す、問診票を提出する、身長と体重をはかる、血圧をはかる、血液検査をうける、医師の診察をうける
+
+## セッションをまたぐ保存
+
+`kenkouShindanV1`
 
 ## 権限
 
-なし。TTS とセンサーにマニフェストの権限は不要で、カメラの呼び出しはゼロ。
+なし
 
-## 誠実な境界
+## ジェスチャ対応
 
-- 本機は生活補助であり、医療診断や治療の助言ではない。検査結果の解釈や治療の判断は医師に相談すること。
-- 流れ・検査項目・持ち物は一般的な健診の目安であり、受診先の案内と異なる場合は受診先の案内が優先される。
+| gesture | action |
+|---|---|
+| スワイプ | 焦点移動のみ、実行しない |
+| タップ | 焦点を実行 |
+| ダブルタップ | 一階層だけ戻る |
+| うなずき | 主確認 |
 
 ## エラーコード
 
-失敗時はグラスの画面に裸のコードを表示し、TTS はコードだけを読み上げ、直近のエラーは永続データの `lastError` に書く（コード、本機の slug、バージョン、原文を含む）。本機で起こりうるコード：
+E3005、E5001、E5002、E8001
 
-- `E5001` 記録の保存に失敗（ストレージ書き込みで例外）
-- `E5002` 記録の読み取りに失敗（読み取り／解析で例外）
-- `E3005` 読み上げに失敗（TTS の speak で例外）
-- `E8001` ページ遷移に失敗（navigateTo/navigateBack で例外）
+## 判定説明
 
-## デバイスのテスト情報
+判定は端末内の記録とセンサー値のみ。位置・時間・結果を捏造しない。プレビューで到達できない状態（位置・向き・実機ジェスチャ）はその旨明記する。
 
-| 項目 | 内容 |
+## 正直な限界
+
+プレビュー画像はシミュレータ画面。位置・向きセンサーと実機ジェスチャは未検証。単色緑、480×352 設計。
+
+## プレビュー画像
+
+![preview-kenkou-shindan-check-s2.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-check-s2.png)
+![preview-kenkou-shindan-check.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-check.png)
+![preview-kenkou-shindan-index.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-index.png)
+![preview-kenkou-shindan-record.png](../screenshots/kenkou-shindan/preview-kenkou-shindan-record.png)
+
+## 審査提出資料
+
+Feature Description: 健診会場の室内：受付カウンター、待合椅子、身長体重計、血圧計、胸部フィルムのライトボックスと視力表。六つの流れの場面が会場に点在し、選んだ場面に明かりが灯る。この場面の全手順を目の前の一枚の絵に収める。スマホを取り出さず、リストをめくらず、見て選び、確認し、記録を残せる。
+
+Opening Message: 健康診断準備 — 健診会場の室内：受付カウンター、待合椅子、身長体重計、血圧計、胸部フィルムのライトボックスと視力表。六つの流れの場面が会場に点在し、選んだ場面に明かりが灯る
+
+Preview Media: [preview-kenkou-shindan-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/kenkou-shindan/preview-kenkou-shindan-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
+
+## 実機テスト情報
+
+| item | value |
 |---|---|
-| Studio 名 | 未記入 |
-| Version | 1.0.0 |
+| Studio name | 健康診断準備 |
+| バージョン | 1.1.0 |
 | App Category | 未記入 |
-| Intent Description | 未記入 |
-| Agent ID | 未記入 |
-| 状態 | 未実施 |
-
-## 審査提出資料 (Review Submission)
-
-Feature Description: 健康診断の準備を忘れずに進めるための手引きです。当日の流れ6つと検査項目8つを確認し、前日の準備8項目を一つずつチェックして、受診記録と次回のメモを残します。
-
-Opening Message: 健診の準備を確認しましょう。前日の支度から当日の流れまで、一つずつ忘れずに進めます。
-
-Preview Media:
-- `preview-kenkou-shindan-index.png`
-- `preview-kenkou-shindan-check.png`
-- `preview-kenkou-shindan-record.png`
-- `preview-kenkou-shindan-check-s2.png`
-
-> 正式な審査提出にはメディアファイル 3〜5 点（うち動画 ≥1 本、≤60 秒）が必要。動画は GO が実機で録画した後に追加する。
-
-Change Log — Build 1.0.0:
-
-- Features added: 初版；健診をひかえた人が、前日の準備と当日の流れを眼鏡で忘れずに進める
-- Improvements: なし（初版）
-- Fixes: なし（初版）
+| Agent ID | JP35 |
+| 状態 | 実機未検証 |
