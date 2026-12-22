@@ -7,7 +7,7 @@ import wx from 'wx';
 import { ERR, codedError, fail } from './err.js';
 
 var SLUG = 'trace-knots';
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 
 export function loadKey(key, fallback) {
   try {

@@ -1,9 +1,15 @@
 <script def>
-{"title": "Trace Plating"}
+{
+  "title": "Trace Plating",
+  "navigationBarTitleText": "摆盘描红 · 结算"
+}
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const LABELS = ["结算这套", "本人算完成", "换一套", "看进度"];
+
 import { loadKey, saveKey, speak } from '../../judge.js';
 import { PLATINGS } from '../../platings.js';
 
@@ -23,7 +29,7 @@ export default {
     lastLine: '',
     focusLine: '',
     evt: 'EVT: ready',
-    ver: 'v1.0.0'
+    ver: 'v1.1.0'
   },
   onLoad() {
     this._focus = 0;
@@ -32,7 +38,10 @@ export default {
     this._render();
   },
   onShow() { this._render(); },
-  _render() {
+  onReady() { this._ready = true; this._draw(); },
+  _render() { this._renderRaw.apply(this, arguments); this._draw(); },
+  _draw() { try { L.draw(this, 'finish', LABELS); } catch (e) {} },
+  _renderRaw() {
     const w = this._plating;
     const p = loadKey(PROG, { done: {}, today: '', lastItem: '' });
     const rec = (p.done || {})[w.id] || { count: 0, step: 0, overrides: 0 };
@@ -83,49 +92,48 @@ export default {
   },
   moveTap(d) { this._focus = (this._focus + d + ACTS.length) % ACTS.length; this.setData({ evt: 'EVT: focus ' + ACTS[this._focus] }); this._render(); },
   onHeadGesture(event) { const d = (event && event.detail) || event || {}; const g = d.gesture || d.type || ''; if (g === 'nod') this.doAct(); },
-  onKeyDown(event) {
-    var k = event.key || event.code;
-    if (k === 'Enter') this.doAct();
-    else if (k === 'ArrowUp') this.moveTap(-1);
-    else if (k === 'ArrowDown') this.moveTap(1);
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { const k = event && event.key; if ((k === 'Enter' || k === 'ArrowUp' || k === 'ArrowDown') && event.preventDefault) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored outright; L.keyOnce ledger dedupes down/up
+  // pairs so a long press never executes twice and Backspace backs one layer.
+  _key(event, phase) {
+    var key = event.code || event.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Backspace'].indexOf(key) < 0) return;
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    if (!L.keyOnce(key, phase)) return;
+    if (key === 'Enter') { this.doAct(); return; }
+    if (key === 'ArrowUp') { this.moveTap(-1); return; }
+    if (key === 'ArrowDown') { this.moveTap(1); return; }
+    if (key === 'ArrowLeft' && this.pageFlip) { this.pageFlip(-1); return; }
+    if (key === 'ArrowRight' && this.pageFlip) { this.pageFlip(1); return; }
+    if (key === 'Backspace') {
+      if (this.backTap) { this.backTap(); return; }
+      try { wx.navigateBack({}); } catch (e) {}
+    }
+  }
+
 };
 </script>
 
 <page>
   <view class="page">
-    <text class="title">摆盘描红 · 结算</text>
-    <text class="status">{{status}}</text>
-    <view class="plate-box">
-      <text class="work">{{workLine}}</text>
-      <text class="line">{{stepsLine}}</text>
-      <text class="line">{{overLine}}</text>
-      <text class="line dim">{{lastLine}}</text>
-    </view>
-    <view class="acts">
-      <button class="tag hot" bindtap="actTap" data-idx="0">结算这套</button>
-      <button class="tag" bindtap="actTap" data-idx="1">本人算完成</button>
-      <button class="tag" bindtap="actTap" data-idx="2">换一套</button>
-      <button class="tag" bindtap="actTap" data-idx="3">看进度</button>
-    </view>
-    <text class="note">结算口径：每一步都经拍照对位后由本人算过才算「对完结算」；本人改判结算会如实记 partial，不冒充全对。</text>
-    <text class="line dim">{{focusLine}}</text>
-    <text class="foot">{{evt}} · {{ver}} · TR07 · 自评描红</text>
+    <text class="band">摆盘描红 · 结算</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ overLine }}</text>
+    <text class="foot">{{ evt }} · {{ ver }} · TR07</text>
   </view>
 </page>
 
 <style>
-.page { display: flex; flex-direction: column; height: 100vh; padding: 4px 12px; background-color: #000000; }
-.title { color: #7dff9e; font-size: 17px; font-weight: 500; line-height: 20px; }
-.status { color: #40ff5e; font-size: 12px; line-height: 16px; margin-top: 2px; }
-.plate-box { border: 2px solid rgba(125,255,158,0.65); border-radius: 20px; background-color: #03130a; box-shadow: inset 0 0 0 2px #03130a, inset 0 0 0 3px rgba(125,255,158,0.25); padding: 7px 9px; margin-top: 6px; }
-.work { color: #7dff9e; font-size: 14px; font-weight: 500; line-height: 19px; }
-.line { color: rgba(125,255,158,0.88); font-size: 11px; line-height: 15px; margin-top: 2px; }
-.dim { color: rgba(64,255,94,0.55); }
-.acts { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.tag { color: #7dff9e; background-color: #03130a; border: 2px solid rgba(125,255,158,0.6); border-radius: 20px; box-shadow: inset 0 0 0 2px #03130a, inset 0 0 0 3px rgba(125,255,158,0.25); padding: 5px 10px; font-size: 12px; text-align: center; }
-.tag.hot { color: #03130a; background-color: #40ff5e; border: 2px solid #7dff9e; font-weight: 500; }
-.note { color: rgba(64,255,94,0.55); font-size: 10px; line-height: 13px; margin-top: 6px; }
-.foot { color: rgba(64,255,94,0.55); font-family: monospace; font-size: 10px; line-height: 12px; margin-top: 3px; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

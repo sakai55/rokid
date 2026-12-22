@@ -1,9 +1,15 @@
 <script def>
-{"title": "Trace Knots"}
+{
+  "title": "Trace Knots",
+  "navigationBarTitleText": "绳结描红 · 验形"
+}
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const LABELS = ["拍照验形", "算过", "不算过", "重拍", "回看范本", "BACK"];
+
 import { loadKey, saveKey, speak, takePhotoDataUrl, judgePhoto, reportFail } from '../../judge.js';
 import { KNOTS } from '../../knots.js';
 
@@ -28,7 +34,7 @@ export default {
     sumLine: '',
     focusLine: '',
     evt: 'EVT: ready',
-    ver: 'v1.0.0'
+    ver: 'v1.1.0'
   },
   onLoad() {
     this._focus = 0; this._busy = false;
@@ -48,7 +54,10 @@ export default {
     if (v && v.knot === this._knot.id && v.step === this._step()) return v;
     return null;
   },
-  _render() {
+  onReady() { this._ready = true; this._draw(); },
+  _render() { this._renderRaw.apply(this, arguments); this._draw(); },
+  _draw() { try { L.draw(this, 'check', LABELS); } catch (e) {} },
+  _renderRaw() {
     const w = this._knot;
     const st = this._step();
     const s = w.steps[Math.min(st, w.steps.length - 1)];
@@ -166,56 +175,48 @@ export default {
   },
   moveTap(d) { this._focus = (this._focus + d + ACTS.length) % ACTS.length; this.setData({ evt: 'EVT: focus ' + ACTS[this._focus] }); this._render(); },
   onHeadGesture(event) { const d = (event && event.detail) || event || {}; const g = d.gesture || d.type || ''; if (g === 'nod') this.shootTap(); },
-  onKeyDown(event) {
-    var k = event.key || event.code;
-    if (k === 'Enter') this.doAct();
-    else if (k === 'ArrowUp') this.moveTap(-1);
-    else if (k === 'ArrowDown') this.moveTap(1);
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { const k = event && event.key; if ((k === 'Enter' || k === 'ArrowUp' || k === 'ArrowDown') && event.preventDefault) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored outright; L.keyOnce ledger dedupes down/up
+  // pairs so a long press never executes twice and Backspace backs one layer.
+  _key(event, phase) {
+    var key = event.code || event.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Backspace'].indexOf(key) < 0) return;
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    if (!L.keyOnce(key, phase)) return;
+    if (key === 'Enter') { this.doAct(); return; }
+    if (key === 'ArrowUp') { this.moveTap(-1); return; }
+    if (key === 'ArrowDown') { this.moveTap(1); return; }
+    if (key === 'ArrowLeft' && this.pageFlip) { this.pageFlip(-1); return; }
+    if (key === 'ArrowRight' && this.pageFlip) { this.pageFlip(1); return; }
+    if (key === 'Backspace') {
+      if (this.backTap) { this.backTap(); return; }
+      try { wx.navigateBack({}); } catch (e) {}
+    }
+  }
+
 };
 </script>
 
 <page>
   <view class="page">
-    <text class="title">绳结描红 · 验形</text>
-    <text class="status">{{status}}</text>
-    <view class="knot-box">
-      <text class="target">{{targetLine}}</text>
-      <text class="line">{{checksLine}}</text>
-      <text class="line dim">只查清单内粗项：圈数、穿向、收尾位置。判定会认错、会看不清——看不清会如实说；判定后你三选一：算过 / 不算过 / 重拍，覆盖落盘。</text>
-    </view>
-    <view class="verdict">
-      <text class="line">{{passLine}}</text>
-      <text class="line">{{issuesLine}}</text>
-      <text class="line">{{confLine}}</text>
-      <text class="line strong">{{sumLine}}</text>
-    </view>
-    <view class="acts">
-      <button class="tag hot" bindtap="actTap" data-idx="0">拍照验形</button>
-      <button class="tag" bindtap="actTap" data-idx="1">算过</button>
-      <button class="tag" bindtap="actTap" data-idx="2">不算过</button>
-      <button class="tag" bindtap="actTap" data-idx="3">重拍</button>
-      <button class="tag" bindtap="actTap" data-idx="4">回看范本</button>
-      <button class="tag" bindtap="actTap" data-idx="5">BACK</button>
-    </view>
-    <text class="line dim">{{focusLine}}</text>
-    <text class="foot">{{evt}} · {{ver}} · TR05</text>
+    <text class="band">绳结描红 · 验形</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ sumLine }}</text>
+    <text class="foot">{{ evt }} · {{ ver }} · TR05</text>
   </view>
 </page>
 
 <style>
-.page { display: flex; flex-direction: column; height: 100vh; padding: 4px 12px; background-color: #000000; }
-.title { color: #7dff9e; font-size: 17px; font-weight: 500; line-height: 20px; }
-.status { color: #40ff5e; font-size: 12px; line-height: 16px; margin-top: 2px; }
-.knot-box { border: 2px solid rgba(125,255,158,0.65); border-radius: 12px; background-color: #03130a; padding: 6px 8px; margin-top: 5px; }
-.target { color: #7dff9e; font-size: 12px; line-height: 16px; }
-.verdict { margin-top: 5px; min-height: 66px; }
-.line { color: rgba(125,255,158,0.88); font-size: 11px; line-height: 15px; margin-top: 2px; }
-.strong { color: #7dff9e; font-weight: 500; }
-.dim { color: rgba(64,255,94,0.55); }
-.acts { display: flex; flex-direction: row; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.tag { color: #7dff9e; background-color: #03130a; border: 2px solid rgba(125,255,158,0.6); border-radius: 12px; padding: 5px 9px; font-size: 11px; text-align: center; }
-.tag.hot { color: #03130a; background-color: #40ff5e; border: 2px solid #7dff9e; font-weight: 500; }
-.foot { color: rgba(64,255,94,0.55); font-family: monospace; font-size: 10px; line-height: 12px; margin-top: 3px; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

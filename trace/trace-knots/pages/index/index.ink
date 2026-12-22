@@ -1,9 +1,15 @@
 <script def>
-{"title": "Trace Knots"}
+{
+  "title": "Trace Knots",
+  "navigationBarTitleText": "绳结描红 · 今日"
+}
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const LABELS = ["继续练", "结集", "结算", "我的进度"];
+
 import { loadKey, saveKey, speak } from '../../judge.js';
 import { KNOTS } from '../../knots.js';
 
@@ -20,7 +26,7 @@ export default {
     sumLine: '',
     focusLine: '',
     evt: 'EVT: ready',
-    ver: 'v1.0.0'
+    ver: 'v1.1.0'
   },
   onLoad() { this._focus = 0; this._render(); },
   onShow() { this._render(); },
@@ -41,7 +47,10 @@ export default {
     }
     return this._todayKnot();
   },
-  _render() {
+  onReady() { this._ready = true; this._draw(); },
+  _render() { this._renderRaw.apply(this, arguments); this._draw(); },
+  _draw() { try { L.draw(this, 'index', LABELS); } catch (e) {} },
+  _renderRaw() {
     const p = this._prog();
     const cur = this._current();
     const rec = (p.done || {})[cur.id] || { step: 0, count: 0 };
@@ -68,48 +77,48 @@ export default {
   actTap(e) { const idx = e && e.currentTarget && e.currentTarget.dataset ? Number(e.currentTarget.dataset.idx) : NaN; if (!isNaN(idx)) this._focus = idx; this.doAct(); },
   moveTap(d) { this._focus = (this._focus + d + MENU.length) % MENU.length; this.setData({ evt: 'EVT: focus ' + MENU[this._focus] }); this._render(); },
   onHeadGesture(event) { const d = (event && event.detail) || event || {}; const g = d.gesture || d.type || ''; if (g === 'nod') this.doAct(); },
-  onKeyDown(event) {
-    var k = event.key || event.code;
-    if (k === 'Enter') this.doAct();
-    else if (k === 'ArrowUp') this.moveTap(-1);
-    else if (k === 'ArrowDown') this.moveTap(1);
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { const k = event && event.key; if ((k === 'Enter' || k === 'ArrowUp' || k === 'ArrowDown') && event.preventDefault) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored outright; L.keyOnce ledger dedupes down/up
+  // pairs so a long press never executes twice and Backspace backs one layer.
+  _key(event, phase) {
+    var key = event.code || event.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Backspace'].indexOf(key) < 0) return;
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    if (!L.keyOnce(key, phase)) return;
+    if (key === 'Enter') { this.doAct(); return; }
+    if (key === 'ArrowUp') { this.moveTap(-1); return; }
+    if (key === 'ArrowDown') { this.moveTap(1); return; }
+    if (key === 'ArrowLeft' && this.pageFlip) { this.pageFlip(-1); return; }
+    if (key === 'ArrowRight' && this.pageFlip) { this.pageFlip(1); return; }
+    if (key === 'Backspace') {
+      if (this.backTap) { this.backTap(); return; }
+      try { wx.navigateBack({}); } catch (e) {}
+    }
+  }
+
 };
 </script>
 
 <page>
   <view class="page">
-    <text class="title">绳结描红 · 今日</text>
-    <text class="status">{{status}}</text>
-    <view class="knot-box">
-      <text class="cont">{{contLine}}</text>
-      <text class="line">{{todayLine}}</text>
-      <text class="line dim">{{sumLine}}</text>
-    </view>
-    <view class="acts">
-      <button class="tag hot" bindtap="actTap" data-idx="0">继续练</button>
-      <button class="tag" bindtap="actTap" data-idx="1">结集</button>
-      <button class="tag" bindtap="actTap" data-idx="2">结算</button>
-      <button class="tag" bindtap="actTap" data-idx="3">我的进度</button>
-    </view>
-    <text class="note">练法：中央范本是本步绳结线条示意图的文字描述（绳走向与交叉点），照着打完一步，把绳举到眼前拍照验形，只查粗项：圈数、穿向、收尾位置。过了才进下一步。</text>
-    <text class="line dim">{{focusLine}}</text>
-    <text class="foot">{{evt}} · {{ver}} · TR05</text>
+    <text class="band">绳结描红 · 今日</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ sumLine }}</text>
+    <text class="foot">{{ evt }} · {{ ver }} · TR05</text>
   </view>
 </page>
 
 <style>
-.page { display: flex; flex-direction: column; height: 100vh; padding: 4px 12px; background-color: #000000; }
-.title { color: #7dff9e; font-size: 17px; font-weight: 500; line-height: 20px; }
-.status { color: #40ff5e; font-size: 12px; line-height: 16px; margin-top: 2px; }
-.knot-box { border: 2px solid rgba(125,255,158,0.65); border-radius: 12px; background-color: #03130a; padding: 7px 9px; margin-top: 6px; }
-.cont { color: #7dff9e; font-size: 15px; font-weight: 500; line-height: 20px; }
-.line { color: rgba(125,255,158,0.88); font-size: 11px; line-height: 15px; margin-top: 2px; }
-.dim { color: rgba(64,255,94,0.55); }
-.acts { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.tag { color: #7dff9e; background-color: #03130a; border: 2px solid rgba(125,255,158,0.6); border-radius: 12px; padding: 5px 10px; font-size: 12px; text-align: center; }
-.tag.hot { color: #03130a; background-color: #40ff5e; border: 2px solid #7dff9e; font-weight: 500; }
-.note { color: rgba(64,255,94,0.55); font-size: 10px; line-height: 13px; margin-top: 7px; }
-.foot { color: rgba(64,255,94,0.55); font-family: monospace; font-size: 10px; line-height: 12px; margin-top: 3px; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>

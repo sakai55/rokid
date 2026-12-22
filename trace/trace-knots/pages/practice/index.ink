@@ -1,9 +1,15 @@
 <script def>
-{"title": "Trace Knots"}
+{
+  "title": "Trace Knots",
+  "navigationBarTitleText": "绳结描红 · 练习"
+}
 </script>
 
 <script setup>
 import wx from 'wx';
+import * as L from '../../lib.js';
+const LABELS = ["去验形", "念要点", "回看上一步", "换一个结", "BACK"];
+
 import { loadKey, speak } from '../../judge.js';
 import { KNOTS } from '../../knots.js';
 
@@ -26,7 +32,7 @@ export default {
     railLine: '',
     focusLine: '',
     evt: 'EVT: ready',
-    ver: 'v1.0.0'
+    ver: 'v1.1.0'
   },
   onLoad() {
     this._focus = 0; this._peek = -1;
@@ -41,7 +47,10 @@ export default {
     return Math.min(rec.step || 0, this._knot.steps.length);
   },
   _viewStep() { return this._peek >= 0 ? this._peek : this._step(); },
-  _render(speakTip) {
+  onReady() { this._ready = true; this._draw(); },
+  _render() { this._renderRaw.apply(this, arguments); this._draw(); },
+  _draw() { try { L.draw(this, 'practice', LABELS); } catch (e) {} },
+  _renderRaw(speakTip) {
     const w = this._knot;
     const cur = this._step();
     const vs = this._viewStep();
@@ -97,63 +106,48 @@ export default {
   },
   moveTap(d) { this._focus = (this._focus + d + ACTS.length) % ACTS.length; this.setData({ evt: 'EVT: focus ' + ACTS[this._focus] }); this._render(false); },
   onHeadGesture(event) { const d = (event && event.detail) || event || {}; const g = d.gesture || d.type || ''; if (g === 'nod') this.checkTap(); },
-  onKeyDown(event) {
-    var k = event.key || event.code;
-    if (k === 'Enter') this.doAct();
-    else if (k === 'ArrowUp') this.moveTap(-1);
-    else if (k === 'ArrowDown') this.moveTap(1);
+  onKeyDown(event) { this._key(event, 'down'); },
+  onKeyUp(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    this._key(event, 'up');
   },
-  onKeyUp(event) { const k = event && event.key; if ((k === 'Enter' || k === 'ArrowUp' || k === 'ArrowDown') && event.preventDefault) event.preventDefault(); }
+  // Swipe moves focus only; execution is Enter tap or nod. GlobalHook is the
+  // host prefix and is ignored outright; L.keyOnce ledger dedupes down/up
+  // pairs so a long press never executes twice and Backspace backs one layer.
+  _key(event, phase) {
+    var key = event.code || event.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Backspace'].indexOf(key) < 0) return;
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    if (!L.keyOnce(key, phase)) return;
+    if (key === 'Enter') { this.doAct(); return; }
+    if (key === 'ArrowUp') { this.moveTap(-1); return; }
+    if (key === 'ArrowDown') { this.moveTap(1); return; }
+    if (key === 'ArrowLeft' && this.pageFlip) { this.pageFlip(-1); return; }
+    if (key === 'ArrowRight' && this.pageFlip) { this.pageFlip(1); return; }
+    if (key === 'Backspace') {
+      if (this.backTap) { this.backTap(); return; }
+      try { wx.navigateBack({}); } catch (e) {}
+    }
+  }
+
 };
 </script>
 
 <page>
   <view class="page">
-    <text class="title">绳结描红 · 练习</text>
-    <text class="status">{{status}}</text>
-    <text class="head">{{headLine}}</text>
-    <view class="stage">
-      <view class="model">
-        <text class="diagram">{{diagramLine}}</text>
-        <text class="rnote">范本为本系列自绘线条示意图的文字描述：绳走向与交叉点为准，不是照片。打完把绳举到眼前，去验形。</text>
-      </view>
-      <view class="rail">
-        <text class="step">{{stepLine}}</text>
-        <text class="tip">{{tipLine}}</text>
-        <text class="checks">{{checksLine}}</text>
-      </view>
-    </view>
-    <text class="rail2">{{railLine}}</text>
-    <view class="acts">
-      <button class="tag hot" bindtap="actTap" data-idx="0">去验形</button>
-      <button class="tag" bindtap="actTap" data-idx="1">念要点</button>
-      <button class="tag" bindtap="actTap" data-idx="2">回看上一步</button>
-      <button class="tag" bindtap="actTap" data-idx="3">换一个结</button>
-      <button class="tag" bindtap="actTap" data-idx="4">BACK</button>
-    </view>
-    <text class="line dim">{{focusLine}}</text>
-    <text class="foot">{{evt}} · {{ver}} · TR05 · 范本为本系列自绘线条示意图</text>
+    <text class="band">绳结描红 · 练习</text>
+    <text class="status">{{ status }}</text>
+    <canvas id="cv" width="452" height="252" class="cv"></canvas>
+    <text class="info">{{ railLine }}</text>
+    <text class="foot">{{ evt }} · {{ ver }} · TR05</text>
   </view>
 </page>
 
 <style>
-.page { display: flex; flex-direction: column; height: 100vh; padding: 4px 12px; background-color: #000000; }
-.title { color: #7dff9e; font-size: 17px; font-weight: 500; line-height: 20px; }
-.status { color: #40ff5e; font-size: 12px; line-height: 16px; margin-top: 2px; }
-.head { color: #7dff9e; font-size: 13px; line-height: 17px; margin-top: 2px; }
-.stage { display: flex; flex-direction: row; margin-top: 4px; }
-.model { width: 208px; background-color: #03130a; border: 2px solid rgba(64,255,94,0.45); border-radius: 12px; padding: 6px; }
-.diagram { color: #7dff9e; font-size: 12px; line-height: 17px; }
-.rnote { color: rgba(64,255,94,0.55); font-size: 10px; line-height: 14px; margin-top: 4px; }
-.rail { display: flex; flex-direction: column; margin-left: 8px; width: 218px; }
-.step { color: #7dff9e; font-size: 12px; font-weight: 500; line-height: 16px; }
-.tip { color: rgba(125,255,158,0.92); font-size: 12px; line-height: 17px; margin-top: 3px; }
-.checks { color: rgba(64,255,94,0.7); font-size: 11px; line-height: 15px; margin-top: 3px; }
-.rail2 { color: rgba(64,255,94,0.6); font-size: 10px; line-height: 13px; margin-top: 3px; }
-.acts { display: flex; flex-direction: row; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.tag { color: #7dff9e; background-color: #03130a; border: 2px solid rgba(125,255,158,0.6); border-radius: 12px; padding: 4px 8px; font-size: 11px; text-align: center; }
-.tag.hot { color: #03130a; background-color: #40ff5e; border: 2px solid #7dff9e; font-weight: 500; }
-.line { color: rgba(125,255,158,0.88); font-size: 11px; line-height: 15px; margin-top: 2px; }
-.dim { color: rgba(64,255,94,0.55); }
-.foot { color: rgba(64,255,94,0.55); font-family: monospace; font-size: 10px; line-height: 12px; margin-top: 3px; }
+.page{width:480px;height:352px;background-color:#000000;padding:8px 14px;box-sizing:border-box;position:relative;}
+.band{background-color:#0a2a12;color:#7dff9e;font-size:17px;font-weight:bold;padding:4px 10px;border:2px solid #40ff5e;border-radius:8px;text-align:center;}
+.status{color:#7dff9e;font-size:11px;margin-top:4px;text-align:center;white-space:nowrap;overflow:hidden;}
+.cv{width:452px;height:252px;margin-top:2px;background-color:#000000;}
+.info{color:#40ff5e;font-size:11px;margin-top:2px;text-align:center;white-space:nowrap;overflow:hidden;}
+.foot{position:absolute;left:14px;top:334px;width:452px;color:rgba(64,255,94,0.6);font-family:monospace;font-size:9px;white-space:nowrap;overflow:hidden;}
 </style>
