@@ -1,88 +1,103 @@
 # Australia Summer Games
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-australia-summer-games
 ```
 
-[australia-summer-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/australia-summer-games.aix)
+AIX direct download（v1.1.0）：[australia-summer-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/australia-summer-games.aix)
+
+![Drawn interface](../../screenshots/australia-summer-games/proposal-australia-summer-games-drawn.png)
+
+A summer beach on a diagonal shoreline: surf flags, umbrella, esky, cricket stumps on the sand, kangaroo and koala watching; the 20 games are beach, surf, barbecue, cricket, shell, boomerang, reef and pavlova glyphs along the shoreline curve, the chosen one ringed. GA66, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-An Australian family waiting through summer plays 20 summer games on one pair of glasses, each settled with a score and kept across sessions.
+Beach Count, Surf Direction, Barbie Quiz, Cricket Steps, Sausage Math, Shell Count, Boomerang Direction, Reef Quiz, Bushwalk Steps, Lamington Math, Koala Count, Wave Direction, Outback Quiz, Sand Steps, Pavlova Math, Kangaroo Count, Surfboard Direction, Wildlife Quiz, BBQ Steps, Summer Record
 
-## Scene
+## Scenario
 
-An Australian family waiting through summer plays summer games on glasses, settling each game with a score.
+A summer beach on a diagonal shoreline: surf flags, umbrella, esky, cricket stumps on the sand, kangaroo and koala watching; the 20 games are beach, surf, barbecue, cricket, shell, boomerang, reef and pavlova glyphs along the shoreline curve, the chosen one ringed
 
-## Direction composition
+## Direction design
 
-Australia local scene x game x directional x attention.
+A summer beach on a diagonal shoreline: surf flags, umbrella, esky, cricket stumps on the sand, kangaroo and koala watching; the 20 games are beach, surf, barbecue, cricket, shell, boomerang, reef and pavlova glyphs along the shoreline curve, the chosen one ringed
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-Head-direction coordination + nod as main confirm: games are played by turning the head and nodding, with no phone in hand. Wiring: onHeadGesture nod to primaryTap on every game page; _startSensor on direction pages g02, g07, g12, g17.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 20-game hub list |
-| pages/g01 | Beach Count |
-| pages/g02 | Surf Direction |
-| pages/g03 | Barbie Quiz |
-| pages/g04 | Cricket Steps |
-| pages/g05 | Sausage Math |
-| pages/g06 | Shell Count |
-| pages/g07 | Boomerang Direction |
-| pages/g08 | Reef Quiz |
-| pages/g09 | Bushwalk Steps |
-| pages/g10 | Lamington Math |
-| pages/g11 | Koala Count |
-| pages/g12 | Wave Direction |
-| pages/g13 | Outback Quiz |
-| pages/g14 | Sand Steps |
-| pages/g15 | Pavlova Math |
-| pages/g16 | Kangaroo Count |
-| pages/g17 | Surfboard Direction |
-| pages/g18 | Wildlife Quiz |
-| pages/g19 | BBQ Steps |
-| pages/g20 | Summer Record |
+| g01 | g01 |
+| g02 | g02 |
+| g03 | g03 |
+| g04 | g04 |
+| g05 | g05 |
+| g06 | g06 |
+| g07 | g07 |
+| g08 | g08 |
+| g09 | g09 |
+| g10 | g10 |
+| g11 | g11 |
+| g12 | g12 |
+| g13 | g13 |
+| g14 | g14 |
+| g15 | g15 |
+| g16 | g16 |
+| g17 | g17 |
+| g18 | g18 |
+| g19 | g19 |
+| g20 | g20 |
+| index | A summer beach on a diagonal shoreline: surf flags, umbrella, esky, cricket stumps on the sand, kangaroo and koala watching; the 20 games are beach, surf, barbecue, cricket, shell, boomerang, reef and pavlova glyphs along the shoreline curve, the chosen one ringed |
 
 ## Content set
 
-20 tools: 19 games (count 4, quiz 4, direction 4, sequence 4, math 3) + 1 record tool. Counting targets 10/12/8/15; direction 6 rounds each; sequence 5 steps each.
+Beach Count, Surf Direction, Barbie Quiz, Cricket Steps, Sausage Math, Shell Count, Boomerang Direction, Reef Quiz, Bushwalk Steps, Lamington Math, Koala Count, Wave Direction, Outback Quiz, Sand Steps, Pavlova Math, Kangaroo Count, Surfboard Direction, Wildlife Quiz, BBQ Steps, Summer Record
 
-## Cross-session storage
+## Persistence
 
-Storage key `australiaSummerGamesV1` (picked game, best per game, settled records, lastError).
+`australiaSummerGamesV1`
 
 ## Permissions
 
-No declared permissions. Speech is host-managed and needs no declaration.
+None
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7001` Head sensor unavailable or read failed
+E3005, E5001, E5002, E7001, E8001
 
-- Scores come only from real taps and nods; no score is invented.
-- Direction games fall back to buttons when the head sensor is off, and sensor failure shows E7001.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-australia-summer-games-index.png](../../screenshots/australia-summer-games/preview-australia-summer-games-index.png)
+![preview-australia-summer-games-g01-s2.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g01-s2.png)
 ![preview-australia-summer-games-g01.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g01.png)
 ![preview-australia-summer-games-g02.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g02.png)
 ![preview-australia-summer-games-g03.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g03.png)
@@ -103,38 +118,26 @@ No declared permissions. Speech is host-managed and needs no declaration.
 ![preview-australia-summer-games-g18.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g18.png)
 ![preview-australia-summer-games-g19.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g19.png)
 ![preview-australia-summer-games-g20.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g20.png)
-![preview-australia-summer-games-g01-s2.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g01-s2.png)
-
-## Review Submission
-
-### Feature Description
-
-An Australian family waiting through summer plays 20 summer games on one pair of glasses, each settled with a score and kept across sessions.
-
-### Opening Message
-
-G'day! Pick a game, nod to play, and I will keep your score.
-
-### Preview Media
-
-[preview-australia-summer-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/australia-summer-games/preview-australia-summer-games-video.mp4)
 ![preview-australia-summer-games-index.png](../../screenshots/australia-summer-games/preview-australia-summer-games-index.png)
-![preview-australia-summer-games-g01.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g01.png)
-![preview-australia-summer-games-g02.png](../../screenshots/australia-summer-games/preview-australia-summer-games-g02.png)
 
-### Change Log
+## Review submission
 
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Feature Description: A summer beach on a diagonal shoreline: surf flags, umbrella, esky, cricket stumps on the sand, kangaroo and koala watching; the 20 games are beach, surf, barbecue, cricket, shell, boomerang, reef and pavlova glyphs along the shoreline curve, the chosen one ringed。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+Opening Message: Australia Summer Games — A summer beach on a diagonal shoreline: surf flags, umbrella, esky, cricket stumps on the sand, kangaroo and koala watching; the 20 games are beach, surf, barbecue, cricket, shell, boomerang, reef and pavlova glyphs along the shoreline curve, the chosen one ringed
+
+Preview Media: [preview-australia-summer-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/australia-summer-games/preview-australia-summer-games-video.mp4)
+
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Australia Summer Games |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | GA66 |
+| Status | Not yet device-verified |
