@@ -6,99 +6,101 @@
 https://github.com/sakai55/rokid/tree/agent-china-zhouzhuang-meet
 ```
 
-[china-zhouzhuang-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-zhouzhuang-meet.aix)
+AIX 直链下载（v1.1.0）：[china-zhouzhuang-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-zhouzhuang-meet.aix)
+
+![绘制图](../screenshots/china-zhouzhuang-meet/proposal-china-zhouzhuang-meet-drawn.png)
+
+周庄井字水巷俯瞰：两纵两横河道把白墙黑瓦切成街坊，富安桥与贞丰桥双桥跨河，沈厅走马楼、张厅、全福寺塔与迷楼沿岸而立，乌篷船泊在中河；六处集合点小景，光束指向选中处。DI103，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+周庄古镇年长游客与家人走散，双手扶栏不用掏手机，凭 GPS 八方位与距离走回登记的集合点确认到齐。把这个场景的全部步骤收进眼前一幅画里：不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅水巷，耳机只能听不能看方位与进度；眼镜把水巷画在视线正前方，双手全程空着扶栏。
 
 ## 功能
 
-周庄古镇年长游客与家人走散，双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
+富安桥、沈厅、张厅、全福寺、贞丰桥、迷楼六处集合点：选一处登记此刻位置，之后随时测位置得八方位与距离（10 米取整估算），回到集合点记一笔到达记录。
 
 ## 场景
 
-周庄古镇年长游客与家人走散，双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点。
+古镇里与家人走散、或约定集合时先在集合点登记，逛散了抬头看方位距离走回去。
 
 ## 方向构成
 
-中国在地 × 指向性 GPS × 路缘坡（年长游客）。
+眼前指引用相对方位（八方位 cardinal + 距离），锚定地点的集合任务用 GPS 位置登记；光束从画面下方的人形指向选中集合点。
 
 ## 眼镜独占能力
 
-锚定地点的方向：GPS cardinal 方位＋距离的返程指引，手机放口袋里看不到眼前指引。接线：app.json 声明 GEOLOCATION，guide 页 getCurrentPosition 带存在性守卫，_calc 八方位换算与 haversine 距离（R=6371000，10 米取整）。
+第一视角解放双手：滑动只移焦点、单击或点头才执行；GEOLOCATION 定位接线见下，失败一律报裸码不静默，未登记或定位不可用时不编造位置。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 6 处集合点 |
-| pages/guide | GPS 登记＋八方位＋距离 |
-| pages/record | 到达记录 |
+| guide | 选中集合点大景 + 方位距离 |
+| index | 井字水巷俯瞰，六处集合点小景 |
+| record | 六处小景点亮已到达数 |
 
 ## 内容集
 
-集合点 6 处：富安桥、沈厅、张厅、全福寺、贞丰桥、迷楼。
+富安桥、沈厅、张厅、全福寺、贞丰桥、迷楼
 
 ## 跨会话持久化
 
-存储键 `chinaZhouzhuangMeetV1`（已选集合点、已登记集合点、到达记录、lastError）。
+`chinaZhouzhuangMeetV1`（已选集合点、已登记集合点、到达记录、lastError）
 
 ## 权限
 
-声明 GEOLOCATION。相机与媒体权限不用。
+GEOLOCATION
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7002` 定位不可用
-- `E7003` 定位被拒绝
+E3005、E5001、E5002、E7002、E7003、E8001
 
-- 距离为估算值，按 10 米取整；屋内或 GPS 弱区如实显示测不到，不编造位置。
-- 未登记集合点时不给方位指引。
+## 判定说明
+
+判定只认本机记录与定位读数，不编造位置、时间或结果；距离为估算值按 10 米取整，屋内或 GPS 弱区如实显示测不到。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
-![preview-china-zhouzhuang-meet-index.png](../screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-index.png)
 ![preview-china-zhouzhuang-meet-guide.png](../screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-guide.png)
+![preview-china-zhouzhuang-meet-index.png](../screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-index.png)
 ![preview-china-zhouzhuang-meet-record.png](../screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-record.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 周庄古镇集合点：六处地标选一处登记位置，走散后凭八方位与距离走回，井字水巷俯瞰图画在眼前，双手不用掏手机，到达自动记一笔。
 
-周庄古镇年长游客与家人走散，双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
+Opening Message: 周庄集合点 — 先登记，再凭方位距离走回来。
 
-### Opening Message
+Preview Media: [preview-china-zhouzhuang-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-video.mp4)
 
-周庄古镇年长游客与家人走散，双手扶栏不用掏手机，凭 GPS 方位距离回到登记的集合点，到达记一次。
-
-### Preview Media
-
-[preview-china-zhouzhuang-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-video.mp4)
-![preview-china-zhouzhuang-meet-index.png](../screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-index.png)
-![preview-china-zhouzhuang-meet-guide.png](../screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-guide.png)
-![preview-china-zhouzhuang-meet-record.png](../screenshots/china-zhouzhuang-meet/preview-china-zhouzhuang-meet-record.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 周庄集合点 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | DI103 |
+| 状态 | 未真机验证 |
