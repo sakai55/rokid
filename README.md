@@ -6,103 +6,102 @@
 https://github.com/sakai55/rokid/tree/agent-china-hutong-photo
 ```
 
-[china-hutong-photo.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-hutong-photo.aix)
+AIX 直链下载（v1.1.0）：[china-hutong-photo.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-hutong-photo.aix)
+
+![绘制图](../screenshots/china-hutong-photo/proposal-china-hutong-photo-drawn.png)
+
+老北京胡同：灰瓦屋顶成排、窄巷纵深、牌楼与银锭桥、教堂尖顶；六处胡同小景沿巷排开，光束指向选中处，十二处拍照点逐一核对。DI89，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-北京胡同参观者双手拿导览册，看向胡同、点头触发拍照核对 12 个拍照点，差一处不算走完。
+南锣鼓巷、烟袋斜街、五道营胡同、国子监街、琉璃厂、东交民巷
 
 ## 场景
 
-北京胡同参观者双手拿导览册，看向胡同、点头触发拍照核对 12 个拍照点。
+老北京胡同：灰瓦屋顶成排、窄巷纵深、牌楼与银锭桥、教堂尖顶；六处胡同小景沿巷排开，光束指向选中处，十二处拍照点逐一核对
 
 ## 方向构成
 
-中国在地 × 指向性（视线拍照核对）× 注意力。
+老北京胡同：灰瓦屋顶成排、窄巷纵深、牌楼与银锭桥、教堂尖顶；六处胡同小景沿巷排开，光束指向选中处，十二处拍照点逐一核对
 
 ## 眼镜独占能力
 
-解放双手的第一视角即时捕获：双手拿导览册，看向胡同、点头触发拍照，拍照是走完放行的必经步。接线：app.json 声明 CAMERA，photo 页 photoTap（getUserMedia＋ImageCapture.takePhoto），Blob 转 data URL 用 arrayBuffer＋分块 btoa，FileReader＝0；没拍照不能确认走完。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 6 处胡同 |
-| pages/photo | 12 个拍照点核对 |
-| pages/record | 走完记录 |
+| index | 老北京胡同：灰瓦屋顶成排、窄巷纵深、牌楼与银锭桥、教堂尖顶；六处胡同小景沿巷排开，光束指向选中处，十二处拍照点逐一核对 |
+| photo | photo |
+| record | record |
 
 ## 内容集
 
-胡同 6 处×拍照点 12 个：南锣鼓巷（南锣鼓巷牌楼／雨儿胡同口）、烟袋斜街（烟袋斜街牌楼／银锭桥）、五道营胡同（五道营胡同牌楼／胡同老门楼）、国子监街（国子监牌楼／孔庙大成门）、琉璃厂（琉璃厂牌楼／荣宝斋门脸）、东交民巷（东交民巷老使馆门／圣弥厄尔教堂）。
+南锣鼓巷、烟袋斜街、五道营胡同、国子监街、琉璃厂、东交民巷
 
 ## 跨会话持久化
 
-存储键 `chinaHutongPhotoV1`（已选胡同、已打勾拍照点、拍照时间与字节数、走完记录、lastError）。照片本身只在会话内保留，不持久化。
+`chinaHutongPhotoV1`
 
 ## 权限
 
-声明 CAMERA（拍照核对用）。定位与媒体权限不用。
+CAMERA
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7001` 头部传感器不可用或读数失败
-- `E8004` 拍照接口缺失（相机接口不存在）
-- `E2001` 拍照失败（takePhoto 抛错）
-- `E2013` 照片编码失败（arrayBuffer／分块 btoa 转码抛错）
+E2001、E2013、E3005、E5001、E5002、E7001、E8001、E8004
 
-- 照片只作本人核对，不识别他人正脸，不声称自动识别景点。
-- 没拍照不能确认走完，未打勾的拍照点只提醒，不写记录。
-- 预览无相机时拍照如实失败，绝不伪造成成功。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
 ![preview-china-hutong-photo-index.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-index.png)
-![preview-china-hutong-photo-photo.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-photo.png)
 ![preview-china-hutong-photo-photo-s2.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-photo-s2.png)
+![preview-china-hutong-photo-photo.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-photo.png)
 ![preview-china-hutong-photo-record.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-record.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 老北京胡同：灰瓦屋顶成排、窄巷纵深、牌楼与银锭桥、教堂尖顶；六处胡同小景沿巷排开，光束指向选中处，十二处拍照点逐一核对。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-北京胡同参观者双手拿导览册，看向胡同、点头触发拍照核对 12 个拍照点，差一处不算走完。
+Opening Message: 胡同拍照核对 — 老北京胡同：灰瓦屋顶成排、窄巷纵深、牌楼与银锭桥、教堂尖顶；六处胡同小景沿巷排开，光束指向选中处，十二处拍照点逐一核对
 
-### Opening Message
+Preview Media: [preview-china-hutong-photo-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-hutong-photo/preview-china-hutong-photo-video.mp4)
 
-导览册拿好，看向胡同、点头拍照，12 处拍完才算走完。
-
-### Preview Media
-
-[preview-china-hutong-photo-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-hutong-photo/preview-china-hutong-photo-video.mp4)
-![preview-china-hutong-photo-index.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-index.png)
-![preview-china-hutong-photo-photo.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-photo.png)
-![preview-china-hutong-photo-photo-s2.png](../screenshots/china-hutong-photo/preview-china-hutong-photo-photo-s2.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 胡同拍照核对 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | DI89 |
+| 状态 | 未真机验证 |
