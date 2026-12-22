@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "冬至游戏集", "keywords": [], "license": "ISC", "main": "app.js", "name": "china-dongzhi-games", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "冬至游戏集",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "china-dongzhi-games",
+  "version": "1.1.0"
+}
