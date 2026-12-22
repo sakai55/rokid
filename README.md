@@ -1,104 +1,106 @@
 # Scotland Highlands Meet
 
-**Studio import address** (copy into the Global AIUI Studio Import Project box):
+**Studio import address**（copy into the Global AIUI Studio Import Project box）：
 
 ```
 https://github.com/sakai55/rokid/tree/agent-scotland-highlands-meet
 ```
 
-[scotland-highlands-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/scotland-highlands-meet.aix)
+AIX direct download（v1.1.0）：[scotland-highlands-meet.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/scotland-highlands-meet.aix)
+
+![Drawn interface](../screenshots/scotland-highlands-meet/proposal-scotland-highlands-meet-drawn.png)
+
+Highland glen and long loch: Ben Nevis, Glen Coe, Loch Ness with its monster, Eilean Donan Castle, Skye ferry and Cairngorms; beam to the chosen meeting point. DI84, v1.1.0 anti-cliche refactor: the interface is drawn, no selection boxes or item rows; mechanism, content, storage key and error codes unchanged from v1.0.0.
+
+## Why this exists
+
+The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
+
+## Why glasses
+
+A phone means looking down, a watch screen is too small for the whole scene, and earbuds cannot show direction or progress; glasses draw the scene in your line of sight with both hands free.
 
 ## Features
 
-A Scotland Highlands hiker separated from friends at a trail junction registers a meeting point by GPS, then follows cardinal direction and distance back to it, and logs arrival.
+Ben Nevis Base、Glen Coe Visitor Centre、Loch Ness Shore、Eilean Donan Castle、Isle of Skye Ferry Port、Cairngorms Car Park
 
-## Scene
+## Scenario
 
-A Scotland Highlands hiker separated from friends at a trail junction, both hands on trekking poles, follows GPS cardinal direction and distance back to the registered trailhead meeting point.
+Highland glen and long loch: Ben Nevis, Glen Coe, Loch Ness with its monster, Eilean Donan Castle, Skye ferry and Cairngorms; beam to the chosen meeting point
 
-## Direction composition
+## Direction design
 
-Scotland local scene x directional (GPS-anchored) x curb-cut (hands-full hiker separated from friends).
+Highland glen and long loch: Ben Nevis, Glen Coe, Loch Ness with its monster, Eilean Donan Castle, Skye ferry and Cairngorms; beam to the chosen meeting point
 
-## Glasses-only capability
+## Glasses-exclusive capability
 
-GPS-anchored direction: cardinal direction plus distance to a registered point, which a phone in a pocket cannot show in view. Wiring: app.json GEOLOCATION, guide page getCurrentPosition, _calc bearing to 8 cardinals and haversine distance.
+First-person and hands-free: head orientation plus nod-to-confirm, swipe moves focus only, tap or nod executes; sensor and location wiring below, failures report bare error codes, never silent.
 
 ## Pages
 
-| Pages | Pages |
+| page | scene |
 |---|---|
-| pages/index | 6 meeting points |
-| pages/guide | GPS register + cardinal + distance |
-| pages/record | Arrival records |
+| guide | guide |
+| index | Highland glen and long loch: Ben Nevis, Glen Coe, Loch Ness with its monster, Eilean Donan Castle, Skye ferry and Cairngorms; beam to the chosen meeting point |
+| record | record |
 
 ## Content set
 
-6 meeting points (Ben Nevis Base, Glen Coe Visitor Centre, Loch Ness Shore, Eilean Donan Castle, Isle of Skye Ferry Port, Cairngorms Car Park).
+Ben Nevis Base、Glen Coe Visitor Centre、Loch Ness Shore、Eilean Donan Castle、Isle of Skye Ferry Port、Cairngorms Car Park
 
-## Cross-session storage
+## Persistence
 
-Storage key `scotlandHighlandsMeetV1` (picked point, registered point, arrival records, lastError).
+`scotlandHighlandsMeetV1`
 
 ## Permissions
 
-GEOLOCATION declared. No camera or media permission is used.
+GEOLOCATION
 
-## Gesture map
+## Gesture mapping
 
-| Single tap | Enter | Main confirm |
-| Swipe up / down | ArrowUp / ArrowDown | Change selection |
-| Nod | onHeadGesture('nod') | Same as main confirm |
-| Double tap | Backspace | Back |
+| gesture | action |
+|---|---|
+| Swipe | Move focus only, never execute |
+| Tap | Execute focused item |
+| Double-tap | Back one layer only |
+| Nod | Primary confirm |
 
 ## Error codes
 
-- `E5001` Storage write failed
-- `E5002` Storage read failed
-- `E3005` Speech failed
-- `E8001` Navigation failed
-- `E7002` Location unavailable
-- `E7003` Location permission denied
+E3005, E5001, E5002, E7002, E7003, E8001
 
-- Distance is an estimate, rounded to 10 metres; indoors or in weak GPS areas the page says so and invents no position.
-- No position is given before a point is registered.
+## Judgement notes
+
+Judgement uses only on-device records and sensor readings; no invented positions, times or results. States unreachable in preview (location, orientation, device gestures) are labelled as such.
+
+## Honest limits
+
+Preview shots are simulator frames; location, orientation sensing and device gestures are not yet device-verified. Monochrome green, designed for 480x352.
 
 ## Preview screenshots
 
-![preview-scotland-highlands-meet-index.png](../screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-index.png)
 ![preview-scotland-highlands-meet-guide.png](../screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-guide.png)
+![preview-scotland-highlands-meet-index.png](../screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-index.png)
 ![preview-scotland-highlands-meet-record.png](../screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-record.png)
 
-## Review Submission
+## Review submission
 
-### Feature Description
+Feature Description: Highland glen and long loch: Ben Nevis, Glen Coe, Loch Ness with its monster, Eilean Donan Castle, Skye ferry and Cairngorms; beam to the chosen meeting point。The whole scene fits in one drawn picture in front of your eyes: no phone to pull out, no list to scroll, just look, choose, confirm and keep the record.
 
-A Scotland Highlands hiker separated from friends at a trail junction registers a meeting point by GPS, then follows cardinal direction and distance back to it, and logs arrival.
+Opening Message: Scotland Highlands Meet — Highland glen and long loch: Ben Nevis, Glen Coe, Loch Ness with its monster, Eilean Donan Castle, Skye ferry and Cairngorms; beam to the chosen meeting point
 
-### Opening Message
+Preview Media: [preview-scotland-highlands-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-video.mp4)
 
-A Scotland Highlands hiker separated from friends at a trail junction registers a meeting point by GPS, then follows cardinal direction and distance back to it, and logs arrival.
-
-### Preview Media
-
-[preview-scotland-highlands-meet-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-video.mp4)
-![preview-scotland-highlands-meet-index.png](../screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-index.png)
-![preview-scotland-highlands-meet-guide.png](../screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-guide.png)
-![preview-scotland-highlands-meet-record.png](../screenshots/scotland-highlands-meet/preview-scotland-highlands-meet-record.png)
-
-### Change Log
-
-- Features：First release features as above.
-- Improvements：None.
-- Fixes：None.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## Device test info
 
-| Studio name | To be filled |
+| item | value |
 |---|---|
-| Studio name | To be filled |
-| Version / Build | To be filled |
-| App Category | To be filled |
-| Intent Description | To be filled |
-| Agent ID | To be filled |
-| Status | To be filled |
+| Studio name | Scotland Highlands Meet |
+| Version | 1.1.0 |
+| App Category | TBD |
+| Agent ID | DI84 |
+| Status | Not yet device-verified |
