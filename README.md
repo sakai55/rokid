@@ -6,83 +6,98 @@
 https://github.com/sakai55/rokid/tree/agent-china-zigong-lantern-games
 ```
 
-[china-zigong-lantern-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-zigong-lantern-games.aix)
+AIX 直链下载（v1.1.0）：[china-zigong-lantern-games.aix](https://raw.githubusercontent.com/sakai55/rokid/main/aix/china-zigong-lantern-games.aix)
+
+![绘制图](../screenshots/china-zigong-lantern-games/proposal-china-zigong-lantern-games-drawn.png)
+
+自贡灯会夜：巨型恐龙灯居中，舞龙灯蜿蜒，盐井天车高耸，彩灯成串；20 个游戏挂在灯串与龙身上，选中一盏发光。GA79，v1.1.0 反俗套重构：界面自己绘制，不要选择框与条目行；机制、内容集、存储键与错误码与 v1.0.0 一致。
+
+## 为什么做它
+
+把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
+
+## 为什么是眼镜
+
+手机要掏出来低头看，手表屏幕太小装不下整幅场景，耳机只能听不能看方位与进度；眼镜把场景画在视线正前方，双手全程空着。
 
 ## 功能
 
-自贡灯会等待时间，一家人用一副眼镜玩 20 个灯会游戏，每个游戏结算计分、成绩跨会话保存。
+恐龙灯数数, 彩灯方向, 自贡问答, 扎灯步骤, 彩灯算数, 盐井数数, 灯组方向, 恐龙问答, 逛灯会步骤, 门票算数, 灯组数数, 盐井方向, 灯会问答, 舞龙步骤, 恐龙算数, 彩灯数数, 恐龙方向, 彩灯问答, 盐井步骤, 自贡灯会记录
 
 ## 场景
 
-自贡灯会等待时间，一家人用眼镜玩灯会游戏，每个游戏结算计分。
+自贡灯会夜：巨型恐龙灯居中，舞龙灯蜿蜒，盐井天车高耸，彩灯成串；20 个游戏挂在灯串与龙身上，选中一盏发光
 
 ## 方向构成
 
-中国在地 × 游戏 × 指向性 × 注意力。
+自贡灯会夜：巨型恐龙灯居中，舞龙灯蜿蜒，盐井天车高耸，彩灯成串；20 个游戏挂在灯串与龙身上，选中一盏发光
 
 ## 眼镜独占能力
 
-视线与头部方向协调＋点头主确认：方向游戏靠转头选方向、点头确认，不用掏手机。接线：每游戏页 onHeadGesture 点头触发 primaryTap，方向页 g02/g07/g12/g17 的 _startSensor＋_onYaw；命中判定用 ["左", "中", "右"].indexOf 比较。
+第一视角解放双手：界面按头部朝向与点头确认设计，滑动只移焦点、单击或点头才执行；定位/传感器接线见下，失败一律报裸码不静默。
 
 ## 页面
 
-| 页面 | 页面 |
+| page | scene |
 |---|---|
-| pages/index | 20 个游戏总览 |
-| pages/g01 | 恐龙灯数数 |
-| pages/g02 | 彩灯方向 |
-| pages/g03 | 自贡问答 |
-| pages/g04 | 扎灯步骤 |
-| pages/g05 | 彩灯算数 |
-| pages/g06 | 盐井数数 |
-| pages/g07 | 灯组方向 |
-| pages/g08 | 恐龙问答 |
-| pages/g09 | 逛灯会步骤 |
-| pages/g10 | 门票算数 |
-| pages/g11 | 灯组数数 |
-| pages/g12 | 盐井方向 |
-| pages/g13 | 灯会问答 |
-| pages/g14 | 舞龙步骤 |
-| pages/g15 | 恐龙算数 |
-| pages/g16 | 彩灯数数 |
-| pages/g17 | 恐龙方向 |
-| pages/g18 | 彩灯问答 |
-| pages/g19 | 盐井步骤 |
-| pages/g20 | 自贡灯会记录 |
+| g01 | g01 |
+| g02 | g02 |
+| g03 | g03 |
+| g04 | g04 |
+| g05 | g05 |
+| g06 | g06 |
+| g07 | g07 |
+| g08 | g08 |
+| g09 | g09 |
+| g10 | g10 |
+| g11 | g11 |
+| g12 | g12 |
+| g13 | g13 |
+| g14 | g14 |
+| g15 | g15 |
+| g16 | g16 |
+| g17 | g17 |
+| g18 | g18 |
+| g19 | g19 |
+| g20 | g20 |
+| index | 自贡灯会夜：巨型恐龙灯居中，舞龙灯蜿蜒，盐井天车高耸，彩灯成串；20 个游戏挂在灯串与龙身上，选中一盏发光 |
 
 ## 内容集
 
-20 个工具：19 个游戏（数数 4、问答 4、方向 4、步骤 4、算数 3）＋1 个记录工具。数数目标 10/12/8/15，方向每局 6 轮，步骤每局 5 步，算数 8+6、7+5、9+4。
+恐龙灯数数, 彩灯方向, 自贡问答, 扎灯步骤, 彩灯算数, 盐井数数, 灯组方向, 恐龙问答, 逛灯会步骤, 门票算数, 灯组数数, 盐井方向, 灯会问答, 舞龙步骤, 恐龙算数, 彩灯数数, 恐龙方向, 彩灯问答, 盐井步骤, 自贡灯会记录
 
 ## 跨会话持久化
 
-存储键 `chinaZigongLanternGamesV1`（已选游戏、每游戏最佳、已结算记录、lastError）。
+`chinaZigongLanternGamesV1`
 
 ## 权限
 
-无清单权限。语音播报不需要清单权限，相机与定位不用。
+无
 
 ## 手势映射
 
-| 单指点按 | Enter | 主确认 |
-| 上滑／下滑 | ArrowUp / ArrowDown | 切换选项 |
-| 点头 | onHeadGesture('nod') | 等同主确认 |
-| 双击 | Backspace | 返回上一页 |
+| gesture | action |
+|---|---|
+| 滑动 | 移动焦点（只移焦点，不执行） |
+| 单击 | 执行当前焦点 |
+| 双击 | 返回上一层（只退一层） |
+| 点头 | 主确认 |
 
 ## 错误码
 
-- `E5001` 存储写入失败
-- `E5002` 存储读取失败
-- `E3005` 语音播报失败
-- `E8001` 页面跳转失败
-- `E7001` 头部传感器不可用或读数失败
+E3005、E5001、E5002、E7001、E8001
 
-- 分数只来自真实点头与点按，不虚构分数。
-- 无传感器时方向游戏可用按钮选方向，传感器失败显示 E7001。
+## 判定说明
+
+判定只认本机记录与传感器读数，不编造位置、时间或结果；预览环境不可达的状态（定位、朝向、真机手势）如实标注，不冒充已验证。
+
+## 诚实边界
+
+预览截图为模拟器画面；定位、朝向传感器与真机手势未经真机验证。单色绿显示，绘制按 480×352 设计。
 
 ## 预览截图
 
-![preview-china-zigong-lantern-games-index.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-index.png)
+![preview-china-zigong-lantern-games-g01-s2.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g01-s2.png)
 ![preview-china-zigong-lantern-games-g01.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g01.png)
 ![preview-china-zigong-lantern-games-g02.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g02.png)
 ![preview-china-zigong-lantern-games-g03.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g03.png)
@@ -103,38 +118,26 @@ https://github.com/sakai55/rokid/tree/agent-china-zigong-lantern-games
 ![preview-china-zigong-lantern-games-g18.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g18.png)
 ![preview-china-zigong-lantern-games-g19.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g19.png)
 ![preview-china-zigong-lantern-games-g20.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g20.png)
-![preview-china-zigong-lantern-games-g01-s2.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g01-s2.png)
+![preview-china-zigong-lantern-games-index.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-index.png)
 
 ## 提审资料
 
-### Feature Description
+Feature Description: 自贡灯会夜：巨型恐龙灯居中，舞龙灯蜿蜒，盐井天车高耸，彩灯成串；20 个游戏挂在灯串与龙身上，选中一盏发光。把这个场景的全部步骤收进眼前一幅画里：不用掏手机、不用低头翻列表，抬头就能选、能确认、能留下记录。
 
-自贡灯会等待时间，一家人用一副眼镜玩 20 个灯会游戏，每个游戏结算计分、成绩跨会话保存。
+Opening Message: 自贡灯会游戏集 — 自贡灯会夜：巨型恐龙灯居中，舞龙灯蜿蜒，盐井天车高耸，彩灯成串；20 个游戏挂在灯串与龙身上，选中一盏发光
 
-### Opening Message
+Preview Media: [preview-china-zigong-lantern-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-video.mp4)
 
-自贡灯会开场了，选个游戏、点头开玩，我帮你记分。
-
-### Preview Media
-
-[preview-china-zigong-lantern-games-video.mp4](https://raw.githubusercontent.com/sakai55/rokid/main/screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-video.mp4)
-![preview-china-zigong-lantern-games-index.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-index.png)
-![preview-china-zigong-lantern-games-g01.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g01.png)
-![preview-china-zigong-lantern-games-g02.png](../screenshots/china-zigong-lantern-games/preview-china-zigong-lantern-games-g02.png)
-
-### Change Log
-
-- Features：首版功能见上文页面表。
-- Improvements：无。
-- Fixes：无.
+Change Log:
+- Build 1.1.0: drawn interface (anti-cliche refactor), keyup ledger with GlobalHook ignored, proposal README. Mechanism, content, storage key and error codes unchanged.
+- Build 1.0.0: first release.
 
 ## 设备测试信息
 
-| Studio 名称 | 待填 |
+| item | value |
 |---|---|
-| Studio 名称 | 待填 |
-| Version / Build | 待填 |
+| Studio name | 自贡灯会游戏集 |
+| 版本 | 1.1.0 |
 | App Category | 待填 |
-| Intent Description | 待填 |
-| Agent ID | 待填 |
-| 状态 | 待填 |
+| Agent ID | GA79 |
+| 状态 | 未真机验证 |

@@ -1,1 +1,10 @@
-{"author": "", "dependencies": {}, "description": "自贡灯会游戏集", "keywords": [], "license": "ISC", "main": "app.js", "name": "china-zigong-lantern-games", "version": "1.0.0"}
+{
+  "author": "",
+  "dependencies": {},
+  "description": "自贡灯会游戏集",
+  "keywords": [],
+  "license": "ISC",
+  "main": "app.js",
+  "name": "china-zigong-lantern-games",
+  "version": "1.1.0"
+}
