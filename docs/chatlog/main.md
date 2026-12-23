@@ -1,5 +1,5 @@
 # 主聊
-chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-12-20 18:00（Asia/Tokyo） | 消息数：273（GO 54 条 + Muse 219 条） | 脱敏处数：主机名 5 处、内网地址 3 处、邮箱 10 处，共 18 处 | 本文为脱敏稿，用于回顾思考过程，非原始记录
+chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-12-23 18:00（Asia/Tokyo） | 消息数：284（GO 54 条 + Muse 230 条） | 脱敏处数：主机名 5 处、内网地址 3 处、邮箱 10 处，共 18 处 | 本文为脱敏稿，用于回顾思考过程，非原始记录
 ---
 
 ## Muse — 2026-10-23 22:09
@@ -1819,3 +1819,117 @@ AIX050 模板那条也做完了，已推 main，存量 Agent 文件未动。
 共改 8 处：仓库 `skills/rokid-agent-sop/` 与 `skills/rokid-boutique-acceptance/` 各三语，本地镜像两份同步。提交 **fc74c340**（6 文件、+49/−10 行），远端 main 已确认。grep 验证 AIX050 在 SOP 三语各 3 处、验收三语各 2 处，版本号仓库与镜像一致。
 
 还悬着的是注册表 v2.5.0 草稿那三点裁决（拆五条还是合并、探针行登记与否、推送时归档体例），你看完草稿一句话定，我再推。
+
+## Muse — 2026-12-22 23:58
+
+真彩 logo 第二波完成，已推送。
+
+本波 24 台（跨家族混编）：trail-back、voice-subtitle-lab、qr-capacity-probe、stand-move、pack-sweep、cue-fridge、my-bus-watch、parking-return、gaze-translate、queue-roam、meeting-filter、china-kite-game、seat-catch、kaiten-sushi-order、onsen-gate（无 icon 新建）、jjimjil-rest（无 icon 新建）、yutnori-game、route-replay、gift-clue、trace-knots、china-hotpot-watch、head-nav、nod-quiz、daruma-otoshi。
+
+每台主体从自身场景长出，真彩大主体、无文字、不用统一语言与 DNA 线条，全部 1024×1024 PNG 覆盖 icons/<slug>.png。自审两遍：并排无雷同（queue-roam 首版票面太空已重生成）、64px 小尺寸逐张可辨。
+
+commit **79a4c0be** 已推送 origin main（只 add 本波 24 张 icons）。累计 **53/473**，剩余 420，预计再 18 波。
+
+## Muse — 2026-12-23 01:58
+
+真彩 logo 第三波完成，已推送。
+
+本波 24 台（跨家族混编）：light-change、av-sync-check、glasses-benchmark、snack-aware、room-sweep、cue-door、color-order-check、allergen-guard、china-panda-photo、cook-along、bag-watch、lecture-filter、color-catch、china-tangram-game、code-hold、bosai-kit、ekiben-erabi、kendama-game、gamcheon-photo、kimjang-steps、shop-replay、chat-catchup、trace-brush、china-dumpling-watch。
+
+自审两遍：并排无雷同同脸、无文字；小尺寸均可辨（ekiben 列车形偏车身但便当主体明确、dumpling 偏小笼包形，仍一眼可认），本波无重生成。1024×1024 PNG 已覆盖 icons/<slug>.png，只 add 本波 24 个文件。
+
+commit **b6c503fe** 已推送 origin main。累计 **77/473**，剩余 396。
+
+## Muse — 2026-12-23 03:58
+
+真彩 logo 第四波完成，已推送。
+
+本波 24 台（跨家族混编）：tomorrow-stage、chunk-rec-studio、key-probe（新建）、last-glance、cue-bag、alarm-triage-visual、assemble-guide、play-watch、buy-filter、barcode-bingo、route-hold、coin-laundry、bukhansan-hike-meet、attention-diary、guest-watch、trace-kana、aussie-bbq-watch、baby-care-hands、china-diabolo-game、depachika-guide、gyeongbok-palace、real-mud-probe（新建）、cue-mirror、sign-filter。
+
+自审两遍：并排无雷同、小尺寸可辨（sign-filter 首版背景有小字母，已重生成）。1024×1024 PNG，只 add 本波 24 个 icons 文件。
+
+commit **583386df** 已推送 origin main。累计 **101/473**，剩余 372。
+
+## Muse — 2026-12-23 05:56
+
+真彩 logo 第五波完成，已推送。
+
+本波 24 台：dual-shot-verify、sim-gap-probe、shelf-sweep、cue-desk、change-check、badge-reader、china-greatwall-photo、cross-street、tour-watch、china-dragonboat-games、voice-list、eki-dekake、gomi-sort、ramen-order、hanbok-rental、noraebang-rotation、talk-replay、standup-echo、trace-plating、china-baozi-watch、door-watch、plant-doctor、follow-dot、jeju-trip-hub。
+
+自审两遍：并排无雷同同脸、无文字；小尺寸主体可辨。1024×1024 PNG 已覆盖 icons/<slug>.png，只 add 本波 24 张。
+
+commit **45d8e64a** 已推送 main。累计 **125/473**，剩余 348。
+
+## Muse — 2026-12-23 08:00
+
+真彩 logo 第六波完成，已推送。
+
+本波 24 台：hotword-forge、storage-probe、proof-sweep、drop-search（首版钥匙太小，已重生成）、quiet-corner、ambient-captions、canada-niagara-meet、china-forbidden-city-photo、fall-guard、meter-reader、china-jianzi-game、nod-count、traffic-light、fukuwarai、karuta-tori、matsuri-taiko、tuho-game、hangang-cycle、trace-sketch、china-noodle-watch、india-curry-watch、kenya-safari-meet、scotland-highland-games、sakura-hanami-photo。
+
+自审两遍：并排无雷同同脸、无文字；小尺寸主体可辨。只提交本波 24 张 icons（1024×1024）。
+
+commit **317e5007** 已推送 origin main。累计 **149/473**，剩余 324。
+
+## Muse — 2026-12-23 09:57
+
+真彩 logo 第七波完成，已推送。
+
+本波 24 台：mic-mode-arena、my-agent、first-sentence、high-shelf-ask、board-capture、china-harbin-meet、expiry-check、garden-hands、hotel-checkin、manual-lens、photo-level、china-lion-dance-game、memory-seq、nod-catch、byouin-uketsuke、furoshiki-steps、hanabi-kaeri、konbini-basket、busan-trip-hub、haeundae-meet、jegichagi-game、trace-reality、canada-aurora-watch、china-crab-watch。
+
+自审两遍：并排无雷同同脸、无文字；小尺寸主体均可辨，无需重生成。1024×1024 PNG，只 add 本波 24 个 icons 文件。
+
+commit **6a6d298f** 已推送 origin main。累计 **173/473**，剩余 300，预计再约 13 波。
+
+## Muse — 2026-12-23 11:57
+
+真彩 logo 第八波完成，已推送。
+
+本波 24 台：motion-frame-watch、stream-probe、freeze-step-cue、retrace-steps、australia-beach-meet、china-huangshan-meet、clean-check、find-my-thing、market-radar、sign-reader、canada-hockey-games、china-taiji-game、frame-align、nz-haka-game、snap-hunt、ekiden-cheer、ginkou-atm-guide、hatsumode-steps、origami-steps、gwangjang-market、hanok-stay、taekwondo-game、trace-probe-seals、china-roastduck-watch。
+
+自审两遍：并排无雷同、小尺寸可辨，无文字。只 add 本波 24 个 icons 文件。
+
+commit **8166c5e7** 已推送 origin main。累计 **197/473**，剩余 276，预计再 12 波。
+
+## Muse — 2026-12-23 13:08
+
+Spatial Joy 策划案审核结果刚到，今天 11:59 JST 起逐件发的，五件结果齐了：**3 过 2 不过**。
+
+通过：Samgyeop Fine（反馈：Need to verify the recognition accuracy）、RealMUD 真境漫游（反馈：传感器精度、拍照识别稳定性、内容生成质量是主要风险）、Sound Compass（无反馈）。通过件邮件里都提示可去申请开发样机，数量有限、先到先得——这个要抢时间。
+
+未通过，可改后重交，截止 2027-01-28 18:00：
+- Say by Looking —— "Speaker volume is insufficient; the requirement cannot be met."（扬声器音量不够，需求达不到）
+- Exit Radar —— "Real sensors cannot meet indoor accuracy requirements; a fallback solution is needed."（真实传感器达不到室内精度，需要 fallback 方案）
+
+我的读法：两件被否的都是硬件上限，不是概念本身。重交稿要正面认下上限再给降级路径——Say by Looking 改成近距离对话定位、句子同时大字上屏给对方看、点头复述；Exit Radar 改成只记相对方位、回锚点重新校准、拍出口标志照片留证，明说不做室内导航。两件的 Agent 本体都已建成，改的是策划案说法与降级设计，不用推倒重做。
+
+今早我问的「要不要再查赛事站」不用答了，结果已经以邮件到了。下一步你定：
+
+## Muse — 2026-12-23 13:58
+
+真彩 logo 第九波完成，已推送。
+
+本波 24 台：tri-shot-lab、one-hand-open、step-count-down、china-hutong-photo、london-bus-meet、parcel-sort、posture-guard、singapore-hawker-guide、teleprompter-gaze、chin-tuck、dengmi-game、ireland-dance-step、memory-six、us-july4-games、bosai-hinan、kasa-share、nabe-cook-steps、shinkansen-quiet、jagalchi-guide、pcbang-session、templestay-guide、trace-probe-sign、bath-watch、signal-watch。
+
+自审两遍（并排查雷同 + 小尺寸可辨）全部通过，无重生成；主体各从场景长出（三镜、单手开罐、胡同门楼、伦敦红巴士、灯谜红灯笼、新干线车头、浴缸小黄鸭等），无文字、无统一语言。
+
+commit **7056a3e7** 已推送 origin main（只 add 本波 24 张 icons）。累计 **221/473**，剩余 252，预计再约 11 波。
+
+## Muse — 2026-12-23 15:58
+
+真彩 logo 第十波完成，已推送。
+
+本波 24 台：system-audio-capture、greet-name-hold、aussie-market-photo、canada-rockies-meet、china-dunhuang-photo、china-flower-market、cry-watch、food-safe、home-find、ireland-cliff-meet、med-look、queue-sense、repair-buddy、shelf-compare、word-look、australia-christmas-games、china-lantern-games、daily-routine、find-target、neck-clock、eki-barrier、gomi-calendar、kotowaza-quiz、busan-eomuk-watch。
+
+自审两遍：无文字、无雷同同脸；小尺寸主体可辨。1024×1024 PNG，只 add 本波 24 个 icons 文件。
+
+commit **fac7d737** 已推送 origin main。累计 **245/473**，剩余 228。
+
+## Muse — 2026-12-23 17:58
+
+真彩 logo 第十一波完成，已推送。
+
+本波 24 台：last-sentence、task-anchor、australia-coast-meet、china-garden-photo、elder-day、homework-lens、meet-point、receipt-keeper、barbados-crop-over-game、breathe-turn、ear-tilt、level-keep、odd-one-out、rhythm-nod、eki-coin-locker、hikkoshi-hub、okusuri-techou、takkyubin-uketori、dongdaemun-guide、insadong-tea-watch、samgyeop-flip、canada-maple-watch、laundry-watch、stove-watch。
+
+自审两遍：receipt-keeper（首版卷纸像数字 2）、takkyubin-uketori（全黄低对比）、eki-coin-locker（单柜太小）、okusuri-techou（太淡）、dongdaemun-guide（主体偏小）已重生成；第二遍无文字、无雷同、小尺寸可辨。24 张 1024×1024 PNG，只 add 本波文件。
+
+commit **9336b49e** 已推送 main。累计 **269/473**，剩余 204。
