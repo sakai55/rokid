@@ -1,5 +1,5 @@
 # 主聊
-chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-12-23 18:00（Asia/Tokyo） | 消息数：284（GO 54 条 + Muse 230 条） | 脱敏处数：主机名 5 处、内网地址 3 处、邮箱 10 处，共 18 处 | 本文为脱敏稿，用于回顾思考过程，非原始记录
+chat_id：0f637d03-53d5-4698-a2df-f1222196c01e | 类型：主聊 | 备份时间：2026-12-24 18:00（Asia/Tokyo） | 消息数：297（GO 54 条 + Muse 243 条） | 脱敏处数：主机名 5 处、内网地址 3 处、邮箱 10 处，共 18 处 | 本文为脱敏稿，用于回顾思考过程，非原始记录
 ---
 
 ## Muse — 2026-10-23 22:09
@@ -1933,3 +1933,118 @@ commit **fac7d737** 已推送 origin main。累计 **245/473**，剩余 228。
 自审两遍：receipt-keeper（首版卷纸像数字 2）、takkyubin-uketori（全黄低对比）、eki-coin-locker（单柜太小）、okusuri-techou（太淡）、dongdaemun-guide（主体偏小）已重生成；第二遍无文字、无雷同、小尺寸可辨。24 张 1024×1024 PNG，只 add 本波文件。
 
 commit **9336b49e** 已推送 main。累计 **269/473**，剩余 204。
+
+## Muse — 2026-12-23 19:06
+
+Spatial Joy 两件未通过的重交修订稿备好了，本地草稿、什么都没提交。
+
+先纠正我下午一处错误：Say by Looking「大字上屏给对方看」做不到，眼镜屏只有佩戴者看得见，修订稿已删掉这条。两件的改法都是认硬件上限、把降级做成机制：Say by Looking 收窄为面对面近距离对话，加逐词慢说与大字已说态供佩戴者确认重说，并写明 0.5/1/2 米可懂度实测验收；Exit Radar 加锚点定零与复校仪式吸收漂移、置信度衰减时只报左右粗方位、转到正对后与登记照片对照核对，明说不做室内定位与导航。两件本体都已建成，需新增的只有这几处小机制。顺序上建议先抢通过件的开发样机（先到先得，拖延有真实代价），重交截止 2027-01-28 不急今晚。
+
+## Muse — 2026-12-23 19:58
+
+真彩 logo 第十二波完成，已推送。
+
+本波 24 台（跨 curb-cut/directional/games/japan/korea/watch 混编）：left-home-proof、speak-up-cue、canada-ski-meet、china-emei-meet、china-huangguoshu-photo、china-night-market、far-ear、nz-milford-meet、usa-liberty-photo、guess-direction、pace-turn、scene-memory、snap-diff、tilt-match、eki-shuugou、hinamatsuri-game-shuu、kaiten-tally、omiyage-cover、taxfree-ledger、deungsan-pace、namsan-meet、pojangmacha-guide、china-egg-watch、uk-pancake-watch。
+
+自审两遍：首版 6 张不合格重生成（left-home-proof/china-night-market 主体偏小、tilt-match 低对比、scene-memory 脑形像花、kaiten-tally 像马卡龙、uk-pancake-watch 翻面形状怪）；第二遍并排无雷同、无文字，小尺寸主体可辨。
+
+commit **30a15496** 已推送 origin main（只含本波 24 个 icons 文件）。累计 **293/473**，剩余 180，预计再 8 波。
+
+## Muse — 2026-12-23 21:58
+
+真彩 logo 第十三波完成，已推送。
+
+本波 24 台：line-by-line、canada-trail-meet、china-chengdu-meet、china-market-photo、fresh-pick、ireland-coast-guide、nz-alps-meet、outfit-check、australia-summer-games、china-board-games-shuu、china-midautumn-games、hold-ramp、size-sort、trinidad-carnival-game、gakkou-oshirase、jitensha-guard、osechi-steps、yuubin-kyoku、china-bbq-watch、england-sunday-roast-watch、nz-hangi-watch、singapore-laksa-watch、gangneung-trip-hub、sijang-basket。
+
+自审两遍：无文字、各长各脸、小尺寸可辨；size-sort（杯子偏小）、trinidad-carnival-game（羽毛像盆栽）、gangneung-trip-hub（火车太小）首版不合格，已重生成。24 张 1024×1024 PNG，只提交本波 icons。
+
+commit **1db82a62** 已推送 origin main。累计 **317/473**，剩余 156，预计再 7 波。
+
+## Muse — 2026-12-23 23:58
+
+真彩 logo 第十四波完成，已推送。
+
+本波 24 台：china-greatwall-meet、china-morning-market、home-patrol、speaker-focus、uk-lake-meet（首版船太小，已重生成大船前景版）、usa-yellowstone-meet、canada-winter-games、china-ropejump-game、china-square-dance、slow-scan、uk-bonfire-games、us-easter-games、aki-matsuri-game-shuu、jinja-hatsumode、kenkou-shindan、nomikai-kanji、shiyakusho-tetsuzuki、gwangjang-guide、gye-circle、jeju-market-guide、seoul-transfer、china-claypot-watch、china-mooncake-watch、fiji-lovo-watch。
+
+自审两遍：并排无雷同/同脸、无文字，小尺寸仍可辨。24 张 1024×1024 PNG，只 add 本波 icons 文件。
+
+commit **9fc80d59** 已推送 origin main。累计 **341/473**，剩余 132，预计再 6 波。
+
+## Muse — 2026-12-24 01:58
+
+真彩 logo 第十五波完成，已推送。
+
+本波 24 台（directional 7 / games 5 / japan 4 / korea 3 / watch 5）：china-gulangyu-meet、china-jiuzhaigou-meet、china-oldtown-photo、china-pickup-photo、china-rail-meet、china-tea-market、memory-anchor、china-chongyang-games、china-ice-games、china-qixi-games、steady-hold、texture-hunt、bon-odori-games-shuu、home-narabi、koen-shuugou、narai-okuri、gyeongju-trip-hub、hangang-base、kimjang-batch、china-congee-watch、china-mantou-watch、china-tangyuan-watch、ghana-stew-watch、nz-ferry-photo。
+
+自审两遍：无文字、主体各长各脸无雷同、小尺寸可辨。1024×1024 PNG，只 add 本波 24 个文件。
+
+commit **1a4c1e1d** 已推送 origin main。累计 **365/473**，剩余 108。
+
+## Muse — 2026-12-24 03:55
+
+真彩 logo 第十六波没做成：生图额度耗尽。
+
+- 台账核对：累计仍 **365/473**，剩余 108。
+- 本波已选 24 台跨家族混编：china-huashan-meet、china-panjiayuan-market、china-westlake-meet、name-call、scotland-edinburgh-meet、singapore-botanic-meet、us-canyon-meet、australia-games-shuu、china-peking-opera-games-shuu、stop-center、turn-dodge、uk-christmas-games、word-spot、kairanban-relay、nihon-tabi-hub、shichigosan-game、toshokan-kaeshi、yamanote-courtesy、jeonju-trip-hub、noryangjin-guide、china-rice-watch、china-zongzi-watch、scotland-shortbread-watch、south-africa-braai-watch。
+- 首批 8 台生图全部回额度耗尽，无一生成；没有重试、没有绕道其他生图途径。
+- 未覆盖 icons/、无总览图、无 commit，仓库仍停在第十五波 1a4c1e1d。
+
+选台清单与受阻记录已写入台账，下一波额度恢复后按此清单续做第十六波，不用重新选。
+
+## Muse — 2026-12-24 05:57
+
+真彩 logo 第十六波完成，已推送——上一波被生图额度挡下的清单，这波额度恢复后全部续做完了。
+
+本波 24 台：china-huashan-meet（华山栈道）、china-panjiayuan-market（青花瓷瓶）、china-westlake-meet（雷峰塔荷花）、name-call（红喇叭）、scotland-edinburgh-meet（爱丁堡城堡）、singapore-botanic-meet（兰花）、us-canyon-meet（大峡谷）、australia-games-shuu（袋鼠回旋镖）、china-peking-opera-games-shuu（京剧脸谱）、stop-center（靶心）、turn-dodge（狐狸躲巨石）、uk-christmas-games（圣诞布丁）、word-spot（放大镜找字）、kairanban-relay（回览板盖章）、nihon-tabi-hub（富士山鸟居新干线）、shichigosan-game（和服女孩）、toshokan-kaeshi（书堆返却口）、yamanote-courtesy（山手线环线列车）、jeonju-trip-hub（韩屋拌饭）、noryangjin-guide（水产市场）、china-rice-watch（电饭煲）、china-zongzi-watch（粽子）、scotland-shortbread-watch（黄油酥饼）、south-africa-braai-watch（烤肉架）。
+
+自审两遍：无雷同、无文字、小尺寸可辨。4 台首版不合格已重生成（edinburgh 太暗太小、word-spot 字母块变素方块、jeonju 屋顶像灯罩、yamanote 环线无火车像胶片）。
+
+commit **dfc38809** 已推送 main（只动本波 24 张 icons）。累计 **389/473**，剩余 84，预计再 4 波。
+
+## Muse — 2026-12-24 07:59
+
+真彩 logo 第十七波完成，已推送。
+
+本波 24 台：china-lijiang-meet、china-pingyao-photo、china-seafood-market、china-terracotta-meet、philippines-manila-meet、site-patrol、uk-coast-meet、china-dongzhi-games、china-tang-poetry-games-shuu、ireland-st-patricks-games、stretch-hold、us-fair-games、fuyu-game-shuu、ouen-rhythm、senior-kurashi-hub、teiki-mamori、tsugaku-mimamori、jongnyang-gauge、noise-diary、seoul-palace-photo、sijang-shopping、china-herbal-watch、china-tofu-watch、ireland-stew-watch。
+
+自审两遍（并排查雷同、小尺寸可辨）全过，无一重生成。1024×1024 PNG 已覆盖 icons/<slug>.png。
+
+commit **91267c99** 已推送 origin main（只动本波 24 个 icons 文件）。累计 **413/473**，剩余 60。
+
+## Muse — 2026-12-24 08:10
+
+Spatial Joy 样机先别急着抢，我今晨核了公开政策，有一条改昨晚的建议。
+
+赛事站公开的「赛事样机政策」里写着：参赛方如已有设备，官方不再提供。你已有真机在测，按字面申请可能不成立、或须如实申报已有设备——昨晚「先抢」的紧迫性我先收回。另外政策以「一套/参赛者」表述，提示不是 3 件通过各一台；发放前须签借用合同，损坏或丢失照价赔偿，2027-04-01 前归还。公开页没显示剩余数量和申请截止；申请入口与表单字段要登录账号内才看得到，今晨只读核查停在登录前，什么都没填、没提交。核实细节整理成一页了。
+
+## Muse — 2026-12-24 08:10
+
+已有真机，样机还申不申？
+
+## Muse — 2026-12-24 09:57
+
+真彩 logo 第十八波完成，已推送。
+
+本波 24 台：china-mountain-meet、china-park-meet、china-qiandao-meet、china-school-meet、china-subway-meet、china-suzhou-meet、scotland-highlands-meet、story-look、china-folk-games、china-qingming-games、ireland-games-shuu、jamaica-games-shuu、turn-count、uk-boxing-day-games、machi-game-set、nichijo-set、sakura-game-shuu、touhyou-guide、seoul-life-hub、china-kitchen-watch、china-soup-watch、china-wonton-watch、nz-roast-watch、singapore-hawker-watch。其中 china-suzhou-meet（白边过大）与 china-folk-games（羽毛像插瓶）首版不合格已重生成。
+
+自审两遍通过（无文字、主体大、不雷同、小尺寸可辨），1024×1024 PNG 覆盖 icons/。
+
+commit **2a5d9fcc** 已推送 origin main。累计 **437/473**，剩余 36，预计再两波完成。
+
+## Muse — 2026-12-24 11:57
+
+真彩 logo 第十九波完成，已推送。
+
+本波 24 台：china-summerpalace-meet、china-temple-photo、china-wuzhen-photo、china-yungang-photo、china-zhangjiajie-meet（首版柱体像水晶，重生成岩柱松树）、south-africa-capetown-meet、transit-direction、wales-coast-meet、china-festival-game-shuu、china-winter-games、ireland-stpatrick-games、us-valentines-games、usa-thanksgiving-games、matsuri-game-shuu、setsbun-game-shuu、tanabata-game-shuu、undoukai-shuugou、samgyeopsal-watch、china-chongqing-hotpot-watch、china-tea-brew-watch、ireland-soda-bread-watch、nz-hut-cook-watch、uk-roast-watch、us-turkey-watch。
+
+自审两遍：无文字、无雷同同脸，小尺寸可辨。只提交本波 24 张 icons。
+
+commit **6d02d5e4** 已推送 main。累计 **461/473**，剩余 12 台，下一波末波收官。
+
+## Muse — 2026-12-24 13:57
+
+全舰队真彩 logo 更换工程完成：累计 **473/473**，剩余 0。
+
+第二十波（末波）12 台：china-taishan-meet（泰山石阶日出）、china-terracotta-photo（兵马俑头像）、china-xitang-photo（西塘拱桥乌篷船）、china-zhouzhuang-meet（周庄双桥夜灯笼，首版桥体偏小已重生成）、china-laba-games（腊八粥红碗）、china-zigong-lantern-games（自贡孔雀灯）、us-thanksgiving-games（南瓜派）、oshogatsu-game-shuu（镜饼）、undoukai-game-shuu（接力棒＋头巾）、korea-folk-games-shuu（韩式陀螺）、china-steamedfish-watch（蒸鱼，首版主体偏小已重生成）、usa-turkey-watch（整只烤火鸡）。
+
+自审两遍通过：无文字、互不雷同（西塘白天单桥船 vs 周庄夜双桥、感恩节派 vs 火鸡已错开），小尺寸全部可辨。只提交本波 12 张 icons，commit **a13a081d** 已推送 origin main；仓库 icons/ 现 473 张。台账已更新，波次计划已停用，目标已关闭。
