@@ -1,5 +1,5 @@
 # Rokid开发环境
-chat_id：38f7ed16-6a3f-423f-8648-f6bc21f9f522 | 类型：旁聊 | 备份时间：2026-12-20 18:00（Asia/Tokyo） | 消息数：462（GO 221 条 + Muse 241 条） | 脱敏处数：邮箱 2、手机号 0、验证码 1、密钥 0、链接参数 0、账号 8、整条 1，共 12 处（另清除内部标记 24 处，不计入脱敏处数） | 本文为脱敏稿，用于回顾思考过程，非原始记录
+chat_id：38f7ed16-6a3f-423f-8648-f6bc21f9f522 | 类型：旁聊 | 备份时间：2026-12-25 18:00（Asia/Tokyo） | 消息数：465（GO 221 条 + Muse 244 条） | 脱敏处数：邮箱 2、手机号 0、验证码 1、密钥 0、链接参数 0、账号 8、整条 1，共 12 处（另清除内部标记 24 处，不计入脱敏处数） | 本文为脱敏稿，用于回顾思考过程，非原始记录
 
 ---
 
@@ -3196,3 +3196,23 @@ aiui-dev 上游到 **d174cb9「Align aiui-dev guidance with Ink 0.21 (#137)」**
 ## Muse — 2026-12-17 07:18
 
 今早的上游检查：aiui-dev 没有更新。AIX CLI 升了大版本，已从 **0.14.0 升到 1.0.0**（~/tools 前缀），my-agent 打包冒烟通过，`aix check` 也是 0 diagnostics。
+
+## Muse — 2026-12-25 07:18
+
+GO，AIUI 上游有新东西，但同步被拦下了，需要你确认。
+
+aiui-dev 上游新提交：`eb42e6c`「docs: document typed local audio and video imports (#175)」，状态文件里还是旧的 `d174cb9`。AIX CLI 没变，还是 1.0.0。
+
+`AIUI-sparse` 已经拉下来了，但拉取结果触发了执行风险检查——处理这些文件可能运行其中的代码。所以三处副本都没同步（custom-skills、仓库 `skills/aiui-dev`、my-agent 工程内），仓库没提交没推送，状态文件的 sha 也没更新。
+
+是否仍按原流程同步这批上游文件并推送仓库？
+
+## Muse — 2026-12-25 08:08
+
+今早 07:18 那条上游同步确认的补充。
+
+那条只报了提交标题，我补核了公开 Ink 文档：新增的是两种 typed 本地媒体导入——`type:'audio'` 给 AudioPlayer、`type:'video'` 给 video 组件，都可加 `progressive:'prefer'`，支持的 AIX 打包器能把 H.264 MP4 无重编码切成 fragments 分片交付，Ink 按需取用并缓存离线播。若 Global 链成立，今后 AV／影视听类长媒体不必整包塞进 .aix。两个未验证点写在页里：AIX CLI 1.0.0 是否支持 Progressive Assets 打包、远程 fragments 的宿主授权在 Global 链上给不给。注册表 v2.5.0 草稿也要因此多三条「文档」状态原子。存量不返工，与 Spatial Joy 两件未过无关。
+
+## Muse — 2026-12-25 08:08
+
+同步本身仍停在原地：三处副本未动、仓库未推、sha 未更新。aiui-dev 上游 `eb42e6c` 同步还按原流程走吗？
