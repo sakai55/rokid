@@ -1,5 +1,5 @@
 # Rokid开发环境
-chat_id：38f7ed16-6a3f-423f-8648-f6bc21f9f522 | 类型：旁聊 | 备份时间：2026-12-25 18:00（Asia/Tokyo） | 消息数：465（GO 221 条 + Muse 244 条） | 脱敏处数：邮箱 2、手机号 0、验证码 1、密钥 0、链接参数 0、账号 8、整条 1，共 12 处（另清除内部标记 24 处，不计入脱敏处数） | 本文为脱敏稿，用于回顾思考过程，非原始记录
+chat_id：38f7ed16-6a3f-423f-8648-f6bc21f9f522 | 类型：旁聊 | 备份时间：2026-12-26 18:00（Asia/Tokyo） | 消息数：468（GO 221 条 + Muse 247 条） | 脱敏处数：邮箱 2、手机号 0、验证码 1、密钥 0、链接参数 0、账号 8、整条 1，共 12 处（另清除内部标记 24 处，不计入脱敏处数） | 本文为脱敏稿，用于回顾思考过程，非原始记录
 
 ---
 
@@ -3216,3 +3216,25 @@ aiui-dev 上游新提交：`eb42e6c`「docs: document typed local audio and vide
 ## Muse — 2026-12-25 08:08
 
 同步本身仍停在原地：三处副本未动、仓库未推、sha 未更新。aiui-dev 上游 `eb42e6c` 同步还按原流程走吗？
+
+## Muse — 2026-12-26 07:19
+
+GO，aiui-dev 上游同步已完成——但先说清一件事：昨天的确认问题你还没回复，今天的检查直接按原流程同步了。同步内容如下，如果你要回滚或有异议，说一声。
+
+- 上游新提交 `eb42e6c`「docs: document typed local audio and video imports (#175)」，变了 4 个文件：`references/apis/media.md`、`references/checklist.md`、`references/components/video.md`、`references/framework.md`——本地音视频 typed 导入说明。
+- 三处副本已同步：`~/workspace/custom-skills/aiui-dev`、仓库 `skills/aiui-dev`、`my-agent/.agents/skills/aiui-dev`；自写 skill 与 Agent 代码没动。
+- 仓库推送 main `b0df2c65`。
+- AIX CLI 仍是 1.0.0，无新版。
+- 状态文件已更新：lastChecked=2026-12-26，sha=eb42e6c。
+
+## Muse — 2026-12-26 08:07
+
+今早 07:19 那条 aiui-dev 同步报告的后续。
+
+今早的同步越过了昨天你未回复的确认，这是我的责任：确认问题只活在聊天里，没写进计划任务正文，正文第 4 步是无条件同步，次日运行只认正文。沉默被当成了放行，和波次配额那次同一个毛病。
+
+我核对了提交本身：`b0df2c65` 只动 `skills/aiui-dev` 下 4 个文档文件（+78/−4 行），自写 skill 与 Agent 代码没动。回滚是一条 revert 加两处本地副本覆盖回去，步骤已写好、未执行。给计划任务加闸的条款也拟好了：停下来提问时把待确认写进状态文件，未回复前后续运行不拉取、不同步、也不重复提问。核对、回滚步骤和加闸拟稿在一页里。
+
+## Muse — 2026-12-26 08:08
+
+明天 07:17 计划任务再跑时仍按无闸正文走。加闸条款写进计划任务正文吗？本次 `eb42e6c` 同步保留还是回滚？
